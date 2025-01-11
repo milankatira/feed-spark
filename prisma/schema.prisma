@@ -1,14 +1,87 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
 
 generator client {
   provider = "prisma-client-js"
 }
 
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+model User {
+  id         String     @id @default(auto()) @map("_id") @db.ObjectId
+  name       String?
+  externalId String     @unique
+  feedbacks  Feedback[]
+}
+
+model Theme {
+  id             String @id @default(auto()) @map("_id") @db.ObjectId
+  primaryColor   String
+  secondaryColor String
+  borderRadius   String
+
+  // ✅ Removed `fields` and `references` to fix cyclic relation
+  feedback Feedback?
+
+  updatedAt DateTime @updatedAt
+}
+
+enum FeedbackStatus {
+  PENDING
+  UNDER_REVIEW
+  COMPLETED
+  REJECTED
+}
+
+model Section {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  enabled     Boolean  @default(true)
+  feedbackId  String   @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // ❌ Removed onDelete here
+  formFields FormField[] // One-to-many relation with FormField
+
+  feedback Feedback @relation(fields: [feedbackId], references: [id])
+}
+
+model FormField {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  label       String
+  type        FieldType
+  placeholder String?
+  required    Boolean   @default(false)
+  sectionId   String    @db.ObjectId
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // ✅ Added onDelete: Cascade here
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+}
+
+model Feedback {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  status      FeedbackStatus @default(PENDING)
+  userId      String         @db.ObjectId
+  themeId     String?        @unique @db.ObjectId
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relations
+  user     User      @relation(fields: [userId], references: [id])
+  theme    Theme?    @relation(fields: [themeId], references: [id])
+  sections Section[]
+}
+
+enum FieldType {
+  TEXT
+  EMAIL
+  TEXTAREA
+  RATING
+  IMAGE
 }
