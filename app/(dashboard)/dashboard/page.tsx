@@ -17,8 +17,8 @@ const Page = () => {
         console.log("userData", userId)
 
         const userData = userId && await syncUserInDb({ id: userId });
-        
-        userData && setUser(userData)
+        if (!userData) return
+        setUser(userData)
         if (!userId) return;
 
       } catch (error) {

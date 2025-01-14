@@ -1,18 +1,20 @@
 'use server';
 
+import { defaultSections } from '@/constant/defaultData';
 import prisma from '@/lib/prisma';
+import { FeedbackWithDetails, SectionData, ThemeData } from '@/types/feedback';
+import { Feedback, Theme} from '@prisma/client';
 import { ObjectId } from 'mongodb';
 
 export async function createFeedback(
     userId: string,
     title: string,
     description: string
-) {
+): Promise<Feedback> {
     try {
         const validUserId = new ObjectId(userId.trim());
 
-        // 1️⃣ Create a Default Theme
-        const theme = await prisma.theme.create({
+        const theme: Theme = await prisma.theme.create({
             data: {
                 primaryColor: '#0000FF',
                 secondaryColor: '#FFFFFF',
@@ -20,8 +22,7 @@ export async function createFeedback(
             },
         });
 
-        // 2️⃣ Create the Feedback linked with the theme
-        const feedback = await prisma.feedback.create({
+        const feedback: Feedback = await prisma.feedback.create({
             data: {
                 title,
                 description,
@@ -30,105 +31,7 @@ export async function createFeedback(
             },
         });
 
-        // 3️⃣ Define Default Sections with Form Fields
-        const defaultSections = [
-            {
-                title: 'General Feedback',
-                description: 'Give general feedback on this page',
-                enabled: true,
-                formFields: [
-                    {
-                        label: 'Your Name',
-                        type: 'TEXT',
-                        placeholder: 'Enter your name',
-                        required: true,
-                    },
-                    {
-                        label: 'Email Address',
-                        type: 'EMAIL',
-                        placeholder: 'name@example.com',
-                        required: true,
-                    },
-                    {
-                        label: 'Your Feedback',
-                        type: 'TEXTAREA',
-                        placeholder: 'Tell us what you think...',
-                        required: true,
-                    },
-                ],
-            },
-            {
-                title: 'Report a Bug',
-                description: "Let us know what's broken",
-                enabled: true,
-                formFields: [
-                    {
-                        label: 'Issue Title',
-                        type: 'TEXT',
-                        placeholder: 'Brief description of the issue',
-                        required: true,
-                    },
-                    {
-                        label: 'Issue Details',
-                        type: 'TEXTAREA',
-                        placeholder: 'Explain the issue in detail...',
-                        required: true,
-                    },
-                    {
-                        label: 'Screenshot',
-                        type: 'IMAGE',
-                        placeholder: 'Upload a screenshot (optional)',
-                        required: false,
-                    },
-                ],
-            },
-            {
-                title: 'Request a Feature',
-                description: 'Tell us how we can improve',
-                enabled: true,
-                formFields: [
-                    {
-                        label: 'Feature Title',
-                        type: 'TEXT',
-                        placeholder: 'Briefly describe the feature',
-                        required: true,
-                    },
-                    {
-                        label: 'Feature Details',
-                        type: 'TEXTAREA',
-                        placeholder: 'Explain how this feature would help...',
-                        required: true,
-                    },
-                ],
-            },
-            {
-                title: 'Contact Us',
-                description: 'Tell us how we can help',
-                enabled: true,
-                formFields: [
-                    {
-                        label: 'Your Name',
-                        type: 'TEXT',
-                        placeholder: 'Enter your name',
-                        required: true,
-                    },
-                    {
-                        label: 'Your Email',
-                        type: 'EMAIL',
-                        placeholder: 'name@example.com',
-                        required: true,
-                    },
-                    {
-                        label: 'Your Message',
-                        type: 'TEXTAREA',
-                        placeholder: 'How can we assist you?',
-                        required: true,
-                    },
-                ],
-            },
-        ];
 
-        // 4️⃣ Create Sections and Form Fields
         for (const section of defaultSections) {
             await prisma.section.create({
                 data: {
@@ -137,12 +40,14 @@ export async function createFeedback(
                     enabled: section.enabled,
                     feedbackId: feedback.id,
                     formFields: {
-                        create: section.formFields.map((field) => ({
+                        create: section.fields.map((field) => ({
                             label: field.label,
                             type: field.type,
-                            placeholder: field.placeholder,
-                            required: field.required,
-                        })) as any,
+                            placeholder:
+                                field.type === 'URL' ? null : field.placeholder,
+                            url: field.type === 'URL' ? field.url : null,
+                            required: field.required ?? false,
+                        })),
                     },
                 },
             });
@@ -173,29 +78,25 @@ export async function getFeedbackByUser(userId: string) {
     }
 }
 
-interface ThemeData {
-    primaryColor: string;
-    secondaryColor: string;
-    borderRadius: string;
-}
-
 export async function updateFeedbackTheme(
     feedbackId: string,
     themeData: ThemeData
-) {
+): Promise<Theme> {
     try {
         const validFeedbackId = new ObjectId(feedbackId.trim());
 
-        // Fetch feedback to check if it already has a theme
         const feedback = await prisma.feedback.findUnique({
             where: { id: validFeedbackId.toString() },
             include: { theme: true },
         });
 
-        let theme;
+        if (!feedback) {
+            throw new Error('Feedback not found.');
+        }
 
-        if (feedback?.themeId) {
-            // ✅ Update existing Theme
+        let theme: Theme;
+
+        if (feedback.themeId) {
             theme = await prisma.theme.update({
                 where: { id: feedback.themeId },
                 data: {
@@ -205,7 +106,6 @@ export async function updateFeedbackTheme(
                 },
             });
         } else {
-            // ✅ Create a new Theme and link it to Feedback
             theme = await prisma.theme.create({
                 data: {
                     primaryColor: themeData.primaryColor,
@@ -214,12 +114,9 @@ export async function updateFeedbackTheme(
                 },
             });
 
-            // Link the new theme to the feedback
             await prisma.feedback.update({
                 where: { id: validFeedbackId.toString() },
-                data: {
-                    themeId: theme.id,
-                },
+                data: { themeId: theme.id },
             });
         }
 
@@ -260,28 +157,19 @@ export async function getFeedbackTheme(feedbackId: string) {
     }
 }
 
-interface FormFieldData {
-    label: string;
-    placeholder?: string;
-    type: 'TEXT' | 'EMAIL' | 'TEXTAREA' | 'RATING' | 'IMAGE';
-    required?: boolean;
-}
-
-interface SectionData {
-    title: string;
-    description: string;
-    enabled: boolean;
-    fields: FormFieldData[];
-}
-
 export async function updateFeedbackFormFields(
     feedbackId: string,
     sections: SectionData[]
-) {
+): Promise<{ message: string }> {
     try {
+        // ✅ Validate Feedback ID
+        if (!feedbackId || !ObjectId.isValid(feedbackId.trim())) {
+            throw new Error('Invalid feedback ID provided.');
+        }
+
         const validFeedbackId = new ObjectId(feedbackId.trim());
 
-        // 🔴 1. Manually delete all form fields linked to the feedback's sections
+        // ✅ 1. Find all sections for the feedback
         const existingSections = await prisma.section.findMany({
             where: { feedbackId: validFeedbackId.toString() },
             select: { id: true },
@@ -289,89 +177,98 @@ export async function updateFeedbackFormFields(
 
         const sectionIds = existingSections.map((section) => section.id);
 
-        await prisma.formField.deleteMany({
-            where: { sectionId: { in: sectionIds } },
-        });
+        // ✅ 2. Manually delete form fields linked to the sections
+        if (sectionIds.length > 0) {
+            await prisma.formField.deleteMany({
+                where: { sectionId: { in: sectionIds } },
+            });
 
-        // 🔴 2. Now safely delete existing sections
-        await prisma.section.deleteMany({
-            where: { feedbackId: validFeedbackId.toString() },
-        });
+            // ✅ 3. Delete the sections
+            await prisma.section.deleteMany({
+                where: { id: { in: sectionIds } },
+            });
+        }
 
-        // ✅ 3. Create new sections and their form fields
-        const createdSections = await Promise.all(
-            sections.map(async (section) => {
-                const createdSection = await prisma.section.create({
-                    data: {
-                        title: section.title,
-                        description: section.description,
-                        enabled: section.enabled,
-                        feedbackId: validFeedbackId.toString(),
-                        formFields: {
-                            create: section.fields.map((field) => ({
-                                label: field.label,
-                                placeholder: field.placeholder,
-                                type: field.type,
-                                required: field.required || false,
-                            })),
-                        },
+        // ✅ 4. Create new sections and form fields
+        for (const section of sections) {
+            await prisma.section.create({
+                data: {
+                    title: section.title,
+                    description: section.description,
+                    enabled: section.enabled,
+                    feedbackId: validFeedbackId.toString(),
+                    formFields: {
+                        create: section.fields.map((field) => ({
+                            label: field.label,
+                            type: field.type,
+                            placeholder:
+                                field.type === 'URL' ? null : field.placeholder,
+                            url: field.type === 'URL' ? field.url : null,
+                            required: field.required ?? false,
+                        })),
                     },
-                    include: { formFields: true },
-                });
+                },
+            });
+        }
 
-                return createdSection;
-            })
-        );
-
-        return createdSections;
+        return { message: 'Feedback form fields updated successfully.' };
     } catch (error) {
-        console.error(
-            'Error updating feedback sections and form fields:',
-            error
-        );
-        throw new Error('Failed to update feedback sections and form fields.');
+        console.error('Error updating feedback form fields:', error);
+        throw new Error('Failed to update feedback form fields.');
     }
 }
 
-export async function getFeedbackFormById(feedbackId: string) {
+export async function getFeedbackFormById(
+    feedbackId: string
+): Promise<FeedbackWithDetails> {
     try {
+        // ✅ Validate Feedback ID
+        if (!feedbackId || !ObjectId.isValid(feedbackId.trim())) {
+            throw new Error('Invalid feedback ID.');
+        }
+
         const validFeedbackId = new ObjectId(feedbackId.trim());
 
-        // Fetch Feedback with related Sections and their Form Fields
+        // ✅ Fetch Feedback with Sections and FormFields
         const feedbackForm = await prisma.feedback.findUnique({
             where: { id: validFeedbackId.toString() },
             include: {
                 sections: {
                     include: {
-                        formFields: true, // Include form fields within each section
+                        formFields: true, // ✅ Include formFields for each section
                     },
+                    orderBy: { createdAt: 'asc' }, // ✅ Sort sections by creation date
                 },
-                theme: true, // Include theme for additional styling info (optional)
+                theme: true, // ✅ Include associated theme
             },
         });
 
-        // Handle if feedback not found
+        // ❗ Handle Missing Feedback
         if (!feedbackForm) {
             throw new Error('Feedback form not found.');
         }
 
-        return feedbackForm;
+        return feedbackForm as FeedbackWithDetails;
     } catch (error) {
         console.error('Error fetching feedback form:', error);
-        throw new Error('Failed to fetch feedback form.');
+        throw new Error(
+            error instanceof Error
+                ? error.message
+                : 'Failed to fetch feedback form.'
+        );
     }
 }
 
-export async function deleteFeedback(feedbackId: string) {
+export async function deleteFeedback(
+    feedbackId: string
+): Promise<{ success: boolean; message: string }> {
     try {
         const validFeedbackId = new ObjectId(feedbackId.trim());
 
         const feedback = await prisma.feedback.findUnique({
             where: { id: validFeedbackId.toString() },
             include: {
-                sections: {
-                    select: { id: true },
-                },
+                sections: true,
                 theme: true,
             },
         });
@@ -380,26 +277,19 @@ export async function deleteFeedback(feedbackId: string) {
             throw new Error('Feedback not found.');
         }
 
-        const sectionIds = feedback.sections.map((section) => section.id);
-        if (sectionIds.length > 0) {
-            await prisma.formField.deleteMany({
-                where: { sectionId: { in: sectionIds } },
+        await prisma.$transaction(async (prisma) => {
+            await prisma.section.deleteMany({
+                where: { feedbackId: validFeedbackId.toString() },
             });
-        }
 
-        await prisma.section.deleteMany({
-            where: { feedbackId: validFeedbackId.toString() },
-        });
-
-        await prisma.feedback.delete({
-            where: { id: validFeedbackId.toString() },
-        });
-
-        if (feedback.theme) {
-            await prisma.theme.delete({
-                where: { id: feedback.theme.id },
+            await prisma.feedback.delete({
+                where: { id: validFeedbackId.toString() },
             });
-        }
+
+            if (feedback.themeId) {
+                await prisma.theme.delete({ where: { id: feedback.themeId } });
+            }
+        });
 
         return { success: true, message: 'Feedback deleted successfully.' };
     } catch (error) {

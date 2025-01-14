@@ -4,7 +4,6 @@ import { useState } from "react";
 import FieldSelector from "@/components/Feedback/field-selector";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 
 interface Field {
   type: string;

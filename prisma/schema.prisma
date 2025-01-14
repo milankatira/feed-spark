@@ -42,7 +42,7 @@ model Section {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  // ❌ Removed onDelete here
+  type       SectionType @default(GENERAL_FEEDBACK)
   formFields FormField[] // One-to-many relation with FormField
 
   feedback Feedback @relation(fields: [feedbackId], references: [id])
@@ -55,10 +55,11 @@ model FormField {
   placeholder String?
   required    Boolean   @default(false)
   sectionId   String    @db.ObjectId
+  order       Int       @default(0)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  url         String?
 
-  // ✅ Added onDelete: Cascade here
   section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 }
 
@@ -84,4 +85,12 @@ enum FieldType {
   TEXTAREA
   RATING
   IMAGE
+  URL
+}
+
+enum SectionType {
+  GENERAL_FEEDBACK
+  REPORT_BUG
+  FEATURE_REQUEST
+  CONTACT_US
 }

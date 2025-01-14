@@ -21,14 +21,16 @@ import { Dialog, DialogContent } from "@/components/ui/dialog"
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import PreviewDialog from '@/components/Feedback/preview-dialog'
 import { getFeedbackFormById, getFeedbackTheme, updateFeedbackFormFields, updateFeedbackTheme } from '@/actions/feedback.action'
-
+import { Trash2 } from 'lucide-react';
+import MarkdownRenderer from '@/components/markdown-renderer'
 interface FieldConfig {
     label: string
     placeholder: string
-    type: 'text' | 'email' | 'textarea' | 'rating' | 'image'
+    type: 'text' | 'email' | 'textarea' | 'rating' | 'image' | 'url'
+    url?: string
 }
 
-const FormField = ({ config }: { config: FieldConfig }) => {
+const FormField = ({ config, onUpdate }: { config: FieldConfig, onUpdate?: (value: string) => void }) => {
     switch (config.type) {
         case 'textarea':
             return (
@@ -68,6 +70,19 @@ const FormField = ({ config }: { config: FieldConfig }) => {
                     </div>
                 </div>
             )
+
+        case 'url':
+            return (
+                <div className="space-y-2">
+                    <Label>{config.label}</Label>
+                    <Input
+                        type="url"
+                        placeholder="Enter URL"
+                        value={config.url || ''}
+                        onChange={(e) => onUpdate?.(e.target.value)}
+                    />
+                </div>
+            );
         default:
             return (
                 <div className="space-y-2">
@@ -93,9 +108,10 @@ interface PageProps {
 interface FormFieldData {
     id: string;
     label: string;
-    type: 'TEXT' | 'EMAIL' | 'TEXTAREA' | 'RATING' | 'IMAGE';
+    type: 'TEXT' | 'EMAIL' | 'TEXTAREA' | 'RATING' | 'IMAGE' | 'URL';
     placeholder?: string;
     required?: boolean;
+    url?: string
 }
 
 interface SectionData {
@@ -127,9 +143,6 @@ export default function FeedBackForm({ params }: PageProps) {
     const [loading, setLoading] = useState<boolean>(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-    console.log(feedbackData, "feedbackData");
-
-
     useEffect(() => {
         const fetchTheme = async () => {
             if (params.feedbackId) {
@@ -149,24 +162,39 @@ export default function FeedBackForm({ params }: PageProps) {
     // ✅ Fetch feedback form data on component load
     useEffect(() => {
         const fetchFeedbackForm = async () => {
-            if (params.feedbackId) {
-                try {
-                    const data = await getFeedbackFormById(params.feedbackId);
-                    if (data) {
-                        const updatedSections = data.sections.map(section => ({
-                            ...section,
-                            formFields: section.formFields.map(field => ({
+            if (!params.feedbackId) return;
+
+            setLoading(true);
+
+            try {
+                const data = await getFeedbackFormById(params.feedbackId);
+
+                if (data && data.sections) {
+                    const updatedSections = data.sections.map(section => ({
+                        ...section,
+                        formFields: section.formFields
+                            .filter(field => ['TEXT', 'EMAIL', 'TEXTAREA', 'RATING', 'IMAGE', 'URL'].includes(field.type))
+                            .map(field => ({
                                 ...field,
-                                placeholder: field.placeholder || undefined
+                                placeholder: field.type === 'URL' ? undefined : field.placeholder || '',
+                                url: field.type === 'URL' ? field.url || '' : undefined,
                             }))
-                        }));
-                        setFeedbackData({ ...data, sections: updatedSections, theme: data.theme || undefined });
-                    }
-                } catch (error) {
-                    console.error('Error fetching feedback form:', error);
-                } finally {
-                    setLoading(false);
+                    }));
+
+                    console.log({ ...data, sections: updatedSections, theme: data.theme || undefined }, "Updated Sections");
+
+                    setFeedbackData({
+                        ...data,
+                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                        // @ts-expect-error
+                        sections: updatedSections,
+                        theme: data.theme || undefined,
+                    });
                 }
+            } catch (error) {
+                console.error('Error fetching feedback form:', error);
+            } finally {
+                setLoading(false);
             }
         };
 
@@ -235,19 +263,20 @@ export default function FeedBackForm({ params }: PageProps) {
     };
 
     const updateField = (sectionId: string, fieldIndex: number, updates: Partial<FormFieldData>) => {
-        if (!feedbackData) return;  // ✅ Prevents errors if feedbackData is null
+        if (!feedbackData) return;
+        console.log(sectionId, fieldIndex, updates, "sectionId_fieldIndex_updates")
         setFeedbackData({
             ...feedbackData,
-            sections: feedbackData.sections.map(section => {
+            sections: feedbackData.sections.map((section) => {
                 if (section.id === sectionId) {
-                    const newFields = [...section.formFields]
-                    newFields[fieldIndex] = { ...newFields[fieldIndex], ...updates }
-                    return { ...section, formFields: newFields }
+                    const newFields = [...section.formFields];
+                    newFields[fieldIndex] = { ...newFields[fieldIndex], ...updates };
+                    return { ...section, formFields: newFields };
                 }
-                return section
-            })
-        })
-    }
+                return section;
+            }),
+        });
+    };
 
     const toggleSection = (sectionId: string) => {
         if (!feedbackData) return;  // ✅ Prevents errors if feedbackData is null
@@ -272,12 +301,13 @@ export default function FeedBackForm({ params }: PageProps) {
                     enabled: section.enabled,
                     fields: section.formFields.map(field => ({
                         label: field.label,
+                        url: field.url || '',
                         placeholder: field.placeholder,
-                        type: field.type.toUpperCase() as 'TEXT' | 'EMAIL' | 'TEXTAREA' | 'RATING' | 'IMAGE',
+                        type: field.type.toUpperCase() as 'TEXT' | 'EMAIL' | 'TEXTAREA' | 'RATING' | 'IMAGE' | 'URL',
                         required: true,
                     })),
                 }));
-
+                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
                 await updateFeedbackFormFields(params.feedbackId, sectionsData);
                 setSuccessMessage('Form fields updated successfully!');
             }
@@ -290,6 +320,40 @@ export default function FeedBackForm({ params }: PageProps) {
         }
     };
 
+
+    const deleteFieldFromSection = (sectionId: string, fieldIndex: number) => {
+        if (!feedbackData) return;
+
+        setFeedbackData((prevData) => {
+            if (!prevData) return prevData;
+
+            return {
+                ...prevData,
+                sections: prevData.sections.map((section) => {
+                    if (section.id === sectionId) {
+                        // ⚠️ Prevent deletion if only one field exists
+                        if (section.formFields.length <= 1) {
+                            alert("Each section must have at least one form field.");
+                            return section;
+                        }
+
+                        // ✅ Remove the selected field
+                        const updatedFields = section.formFields.filter((_, index) => index !== fieldIndex);
+                        return { ...section, formFields: updatedFields };
+                    }
+                    return section;
+                }),
+            };
+        });
+    };
+
+
+    const markdownContent = `
+\`\`\`html
+<my-widget project-id="6782a536118d7bbcf8387a51"></my-widget>
+<script src="http://localhost:4173/widget.umd.js"></script>
+\`\`\`
+`;
 
     return (
         <div className="min-h-screen bg-background">
@@ -350,58 +414,88 @@ export default function FeedBackForm({ params }: PageProps) {
                                                                 {section.formFields && section.formFields?.length > 0 && section.formFields
                                                                     .map((field, fieldIndex) => (
                                                                         <Card key={fieldIndex}>
-                                                                            <CardHeader>
-                                                                                <CardTitle className="text-sm">Field {fieldIndex + 1}</CardTitle>
-                                                                            </CardHeader>
+                                                                            {field.type !== 'URL' &&
+                                                                                <CardHeader className='flex flex-row justify-between'>
+                                                                                    <CardTitle className="text-sm">Field {fieldIndex + 1}</CardTitle>
+                                                                                    {section.formFields.length > 1 && (
+                                                                                        <Button
+                                                                                            variant="ghost"
+                                                                                            size="icon"
+                                                                                            onClick={() => deleteFieldFromSection(section.id, fieldIndex)}
+                                                                                        >
+                                                                                            <Trash2 className="w-4 h-4 text-red-500" />
+                                                                                        </Button>
+                                                                                    )}
+                                                                                </CardHeader>
+                                                                            }
                                                                             <CardContent className="space-y-4">
-                                                                                <div className="space-y-2">
-                                                                                    <Label>Type</Label>
-                                                                                    <Select
-                                                                                        value={field.type.toLocaleLowerCase()}
-                                                                                        onValueChange={(value: FieldConfig['type']) =>
-                                                                                            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                                                                                            // @ts-expect-error
-                                                                                            updateField(section.id, fieldIndex, { type: value })
-                                                                                        }
-                                                                                    >
-                                                                                        <SelectTrigger>
-                                                                                            <SelectValue />
-                                                                                        </SelectTrigger>
-                                                                                        <SelectContent>
-                                                                                            <SelectItem value="text">Text</SelectItem>
-                                                                                            <SelectItem value="email">Email</SelectItem>
-                                                                                            <SelectItem value="textarea">Text Area</SelectItem>
-                                                                                            <SelectItem value="rating">Rating</SelectItem>
-                                                                                            <SelectItem value="image">Image</SelectItem>
-                                                                                        </SelectContent>
-                                                                                    </Select>
-                                                                                </div>
+                                                                                {field.type !== 'URL' &&
+                                                                                    <>
+                                                                                        <div className="space-y-2">
+                                                                                            <Label>Type</Label>
+                                                                                            <Select
+                                                                                                value={field.type.toLocaleLowerCase()}
+                                                                                                onValueChange={(value: FieldConfig['type']) =>
+                                                                                                    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                                                                                                    // @ts-expect-error
+                                                                                                    updateField(section.id, fieldIndex, { type: value })
+                                                                                                }
+                                                                                            >
+                                                                                                <SelectTrigger>
+                                                                                                    <SelectValue />
+                                                                                                </SelectTrigger>
+                                                                                                <SelectContent>
+                                                                                                    <SelectItem value="text">Text</SelectItem>
+                                                                                                    <SelectItem value="email">Email</SelectItem>
+                                                                                                    <SelectItem value="textarea">Text Area</SelectItem>
+                                                                                                    <SelectItem value="rating">Rating</SelectItem>
+                                                                                                    <SelectItem value="image">Image</SelectItem>
+                                                                                                    <SelectItem value="url">Url</SelectItem>
+                                                                                                </SelectContent>
+                                                                                            </Select>
+                                                                                        </div>
 
-                                                                                <div className="space-y-2">
-                                                                                    <Label>Label</Label>
-                                                                                    <Input
-                                                                                        value={field.label}
-                                                                                        onChange={(e) =>
-                                                                                            updateField(section.id, fieldIndex, { label: e.target.value })
-                                                                                        }
-                                                                                    />
-                                                                                </div>
+                                                                                        <div className="space-y-2">
+                                                                                            <Label>Label</Label>
+                                                                                            <Input
+                                                                                                value={field.label}
+                                                                                                onChange={(e) =>
+                                                                                                    updateField(section.id, fieldIndex, { label: e.target.value })
+                                                                                                }
+                                                                                            />
+                                                                                        </div>
+                                                                                    </>
 
-                                                                                <div className="space-y-2">
-                                                                                    <Label>Placeholder</Label>
-                                                                                    <Input
-                                                                                        value={field.placeholder}
-                                                                                        onChange={(e) =>
-                                                                                            updateField(section.id, fieldIndex, { placeholder: e.target.value })
-                                                                                        }
-                                                                                    />
-                                                                                </div>
+                                                                                }
 
-                                                                                <div className="border rounded-lg p-4 bg-muted/50">
 
-                                                                                    {/* @ts-expect-error FieldConfig type mismatch */}
-                                                                                    <FormField config={field} />
-                                                                                </div>
+                                                                                {field.type === 'URL' ? (
+                                                                                    <div className="space-y-2 mt-4">
+                                                                                        <Label>URL</Label>
+                                                                                        <Input
+                                                                                            value={field.url || ''}
+                                                                                            onChange={(e) => updateField(section.id, fieldIndex, { url: e.target.value })}
+                                                                                        />
+                                                                                    </div>
+                                                                                ) : (
+                                                                                    <div className="space-y-2">
+                                                                                        <Label>Placeholder</Label>
+                                                                                        <Input
+                                                                                            value={field.placeholder}
+                                                                                            onChange={(e) =>
+                                                                                                updateField(section.id, fieldIndex, { placeholder: e.target.value })
+                                                                                            }
+                                                                                        />
+                                                                                    </div>
+                                                                                )}
+                                                                                {field.type !== 'URL' &&
+
+                                                                                    < div className="border rounded-lg p-4 bg-muted/50">
+
+                                                                                        {/* @ts-expect-error FieldConfig type mismatch */}
+                                                                                        <FormField config={field} onUpdate={(value) => updateField(section.id, fieldIndex, { url: value })} />
+                                                                                    </div>
+                                                                                }
                                                                             </CardContent>
                                                                         </Card>
                                                                     ))}
@@ -490,6 +584,10 @@ export default function FeedBackForm({ params }: PageProps) {
                                 </div>
                             </TabsContent>
 
+
+                            <TabsContent value="code" className="space-y-6">
+                                <MarkdownRenderer content={markdownContent} />
+                            </TabsContent>
                             {/* Theme tab content remains the same */}
                         </Tabs>
                     </div>
@@ -551,7 +649,7 @@ export default function FeedBackForm({ params }: PageProps) {
                     Preview
                 </Button>
             </div>
-        </div>
+        </div >
     )
 }
 
