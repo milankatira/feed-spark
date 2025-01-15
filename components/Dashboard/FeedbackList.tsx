@@ -50,15 +50,15 @@ export default function FeedbackList({ userId }: FeedbackListProps) {
   }
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md">
+    <div className="p-6 rounded-lg shadow-md">
       <h2 className="text-xl font-semibold mb-4">📋 Your Feedback</h2>
       <ul className="space-y-4">
         {feedbacks.map((feedback) => (
           <Link key={feedback.id} href={`/feedback/${feedback.id}`}>
-            <li className="p-4 bg-gray-100 rounded-lg">
+            <li className="p-4 rounded-lg">
               <h3 className="font-medium">{feedback.title}</h3>
-              <p className="text-sm text-gray-600">{feedback.description}</p>
-              <p className="text-xs text-gray-400">Status: {feedback.status}</p>
+              <p className="text-sm0">{feedback.description}</p>
+              <p className="text-xs opacity-70">Status: {feedback.status}</p>
             </li>
           </Link>
         ))}

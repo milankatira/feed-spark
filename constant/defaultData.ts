@@ -4,6 +4,7 @@ export const defaultSections: SectionData[] = [
     {
         title: 'General Feedback',
         description: 'Give general feedback on this page',
+        type: 'GENERAL_FEEDBACK',
         enabled: true,
         fields: [
             {
@@ -29,6 +30,7 @@ export const defaultSections: SectionData[] = [
     {
         title: 'Report a Bug',
         description: "Let us know what's broken",
+        type: 'REPORT_BUG',
         enabled: true,
         fields: [
             {
@@ -54,6 +56,7 @@ export const defaultSections: SectionData[] = [
     {
         title: 'Request a Feature',
         description: 'Tell us how we can improve',
+        type: 'FEATURE_REQUEST',
         enabled: true,
         fields: [
             {
@@ -73,6 +76,7 @@ export const defaultSections: SectionData[] = [
     {
         title: 'Contact Us',
         description: 'Tell us how we can help',
+        type: 'CONTACT_US',
         enabled: true,
         fields: [
             {

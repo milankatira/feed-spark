@@ -120,6 +120,7 @@ interface SectionData {
     description: string;
     enabled: boolean;
     formFields: FormFieldData[];
+    type: "GENERAL_FEEDBACK" | "REPORT_BUG" | "FEATURE_REQUEST" | "CONTACT_US";
 }
 
 interface ThemeData {
@@ -299,6 +300,7 @@ export default function FeedBackForm({ params }: PageProps) {
                     title: section.title,
                     description: section.description,
                     enabled: section.enabled,
+                    type: section.type,
                     fields: section.formFields.map(field => ({
                         label: field.label,
                         url: field.url || '',
@@ -307,7 +309,6 @@ export default function FeedBackForm({ params }: PageProps) {
                         required: true,
                     })),
                 }));
-                // eslint-disable-next-line @typescript-eslint/ban-ts-comment
                 await updateFeedbackFormFields(params.feedbackId, sectionsData);
                 setSuccessMessage('Form fields updated successfully!');
             }
@@ -349,11 +350,11 @@ export default function FeedBackForm({ params }: PageProps) {
 
 
     const markdownContent = `
-\`\`\`html
-<my-widget project-id="6782a536118d7bbcf8387a51"></my-widget>
-<script src="http://localhost:4173/widget.umd.js"></script>
-\`\`\`
-`;
+                            \`\`\`html
+                            <my-widget project-id="6782a536118d7bbcf8387a51"></my-widget>
+                            <script src="http://localhost:4173/widget.umd.js"></script>
+                            \`\`\`
+                            `;
 
     return (
         <div className="min-h-screen bg-background">
@@ -393,10 +394,10 @@ export default function FeedBackForm({ params }: PageProps) {
                                                         <AccordionTrigger className="hover:no-underline">
                                                             <div className="flex items-center gap-4">
                                                                 <div className="flex items-center gap-2">
-                                                                    <div className="rounded bg-muted p-2">{sectionIndex + 1}</div>
+                                                                    <div className="rounded bg-muted p-4">{sectionIndex + 1}</div>
                                                                     <div>
                                                                         <CardTitle>{section.title}</CardTitle>
-                                                                        <CardDescription>{section.description}</CardDescription>
+                                                                        <CardDescription className='mt-1'>{section.description}</CardDescription>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -598,15 +599,13 @@ export default function FeedBackForm({ params }: PageProps) {
                                 <CardHeader className="border-b">
                                     <div className="flex items-center justify-between">
                                         <CardTitle>Preview</CardTitle>
-                                        <Button variant="outline" size="sm" onClick={() => setShowPreview(true)}>
-                                            <Eye className="h-4 w-4 mr-2" />
-                                            Preview
-                                        </Button>
                                     </div>
                                 </CardHeader>
 
-
-                                <PreviewDialog />
+                                {
+                                    feedbackData &&
+                                    <PreviewDialog sections={feedbackData?.sections} />
+                                }
 
                             </Card>
                         </div>

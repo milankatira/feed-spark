@@ -6,7 +6,7 @@ const feedbackData = [
 
   const FeedbackTable = () => {
     return (
-      <div className="bg-white p-6 rounded-lg shadow-md">
+      <div className="p-6 rounded-lg shadow-md">
         <h2 className="text-xl font-semibold mb-4">📝 Recent Feedback</h2>
         <table className="w-full">
           <thead>

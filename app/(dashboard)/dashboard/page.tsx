@@ -30,7 +30,7 @@ const Page = () => {
   }, [userId]);
 
   return (
-    <div className="p-8 space-y-8 bg-gray-100 min-h-screen">
+    <div className="p-8 space-y-8 min-h-screen">
       <Header />
       <StatsCards />
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">

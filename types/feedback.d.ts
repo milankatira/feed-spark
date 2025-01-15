@@ -21,6 +21,7 @@ export interface SectionData {
     description: string;
     enabled: boolean;
     fields: FormFieldData[];
+    type: GENERAL_FEEDBACK | REPORT_BUG | FEATURE_REQUEST | CONTACT_US;
 }
 
 // ✅ Extend Section to include FormFields
