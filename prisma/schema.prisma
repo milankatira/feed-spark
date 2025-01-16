@@ -8,20 +8,60 @@ generator client {
 }
 
 model User {
-  id         String     @id @default(auto()) @map("_id") @db.ObjectId
-  name       String?
-  externalId String     @unique
-  feedbacks  Feedback[]
+  id              String           @id @default(auto()) @map("_id") @db.ObjectId
+  name            String?
+  externalId      String           @unique
+  feedbacks       Feedback[]
+  discordWebhooks DiscordWebhook[]
+  slackAccounts   Slack[]
+  connections     Connections[]
+}
+
+model DiscordWebhook {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  webhookId   String        @unique
+  url         String        @unique
+  name        String
+  guildName   String
+  guildId     String
+  channelId   String        @unique
+  userId      String        @db.ObjectId
+  user        User          @relation(fields: [userId], references: [id])
+  connections Connections[]
+}
+
+model Slack {
+  id               String        @id @default(auto()) @map("_id") @db.ObjectId
+  appId            String
+  authedUserId     String
+  authedUserToken  String        @unique
+  slackAccessToken String        @unique
+  botUserId        String
+  teamId           String
+  teamName         String
+  userId           String        @db.ObjectId
+  user             User          @relation(fields: [userId], references: [id])
+  connections      Connections[]
+}
+
+model Connections {
+  id               String  @id @default(auto()) @map("_id") @db.ObjectId
+  type             String
+  discordWebhookId String? @db.ObjectId
+  slackId          String? @db.ObjectId
+  userId           String? @db.ObjectId
+
+  DiscordWebhook DiscordWebhook? @relation(fields: [discordWebhookId], references: [id])
+  Slack          Slack?          @relation(fields: [slackId], references: [id])
+  User           User?           @relation(fields: [userId], references: [id])
 }
 
 model Theme {
-  id             String @id @default(auto()) @map("_id") @db.ObjectId
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
   primaryColor   String
   secondaryColor String
   borderRadius   String
-
-  // ✅ Removed `fields` and `references` to fix cyclic relation
-  feedback Feedback?
+  feedback       Feedback?
 
   updatedAt DateTime @updatedAt
 }
@@ -43,10 +83,9 @@ model Section {
   updatedAt   DateTime @updatedAt
 
   type       SectionType @default(GENERAL_FEEDBACK)
-  formFields FormField[] // One-to-many relation with FormField
-
-  feedback Feedback   @relation(fields: [feedbackId], references: [id])
-  Response Response[]
+  formFields FormField[]
+  feedback   Feedback    @relation(fields: [feedbackId], references: [id])
+  Response   Response[]
 }
 
 model FormField {
@@ -76,7 +115,6 @@ model Feedback {
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
 
-  // Relations
   user       User         @relation(fields: [userId], references: [id])
   theme      Theme?       @relation(fields: [themeId], references: [id])
   sections   Section[]
@@ -126,19 +164,19 @@ model GuestUser {
 
   submissions Submission[]
 
-  /// ❗ Prevents the same guest from submitting the same form field multiple times
   @@unique([entityId, formFieldId])
 }
 
 model Response {
-  id           String     @id @default(auto()) @map("_id") @db.ObjectId
-  submissionId String     @db.ObjectId
-  sectionId    String     @db.ObjectId
-  formFieldId  String     @db.ObjectId
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  submissionId String   @db.ObjectId
+  sectionId    String   @db.ObjectId
+  formFieldId  String   @db.ObjectId
   answer       String
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
-  section      Section    @relation(fields: [sectionId], references: [id])
-  formField    FormField  @relation(fields: [formFieldId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  section    Section    @relation(fields: [sectionId], references: [id])
+  formField  FormField  @relation(fields: [formFieldId], references: [id])
 }

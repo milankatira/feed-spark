@@ -7,7 +7,9 @@ import {
     Users,
     Workflow,
     LogOut,
-} from "lucide-react";
+    Zap,
+    Layers,
+} from "lucide-react"; // Added Zap and Layers icons for Automation and Integration
 
 import {
     Sidebar,
@@ -20,15 +22,18 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
+
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { UserButton } from "@clerk/nextjs";
 
-// Updated Menu Items
+import { UserButton } from "@clerk/nextjs";
+import Link from "next/link";
+
+// Updated Menu Items with Automation and Integration
 const items = [
     {
         title: "Dashboard",
@@ -51,9 +56,19 @@ const items = [
         icon: Workflow,
     },
     {
-        title: "Analytics",
-        url: "/analytics",
+        title: "Insight",
+        url: "/insight",
         icon: BarChart2,
+    },
+    {
+        title: "Automation",
+        url: "/automation",
+        icon: Zap, // New Icon for Automation
+    },
+    {
+        title: "Integration",
+        url: "/integration",
+        icon: Layers, // New Icon for Integration
     },
     {
         title: "Settings",
@@ -67,16 +82,16 @@ export function AppSidebar() {
         <Sidebar>
             <SidebarContent>
                 <SidebarGroup>
-                    <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+                    <SidebarGroupLabel>Feed spark</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {items.map((item) => (
                                 <SidebarMenuItem key={item.title}>
                                     <SidebarMenuButton asChild>
-                                        <a href={item.url} className="flex items-center space-x-2">
+                                        <Link href={item.url} className="flex items-center space-x-2">
                                             <item.icon size={18} />
                                             <span>{item.title}</span>
-                                        </a>
+                                        </Link>
                                     </SidebarMenuButton>
                                 </SidebarMenuItem>
                             ))}

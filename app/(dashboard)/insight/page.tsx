@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -107,7 +108,7 @@ export default function FeedbackDashboard() {
                     <CardTitle>Select Feedback Form</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <Select onValueChange={(value) => setSelectedFeedbackId(value)} >
+                    <Select defaultValue={selectedFeedbackId || ''} onValueChange={(value) => setSelectedFeedbackId(value)} >
                         <SelectTrigger>
                             <SelectValue placeholder="Select Feedback Form" />
                         </SelectTrigger>
@@ -233,7 +234,7 @@ export default function FeedbackDashboard() {
                 )}
             </div>
 
-            <CardContent>
+            <div>
                 {sections.length > 0 ? (
                     <Tabs defaultValue={sections[0].id}>
                         <TabsList >
@@ -284,7 +285,7 @@ export default function FeedbackDashboard() {
                 ) : (
                     <p>No sections available for this feedback.</p>
                 )}
-            </CardContent>
+            </div>
         </div>
     );
 }
