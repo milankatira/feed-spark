@@ -5,7 +5,6 @@ import {
     MessageSquare,
     Settings,
     Users,
-    Workflow,
     LogOut,
     Zap,
     Layers,
@@ -49,11 +48,6 @@ const items = [
         title: "Feedback",
         url: "/feedback",
         icon: MessageSquare,
-    },
-    {
-        title: "User Flows",
-        url: "/user-flows",
-        icon: Workflow,
     },
     {
         title: "Insight",
