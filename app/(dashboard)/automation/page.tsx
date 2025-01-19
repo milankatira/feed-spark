@@ -2,91 +2,101 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation"; // To handle redirection
+import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
-import { Button } from "@/components/ui/button"; // Import Button
+import { Button } from "@/components/ui/button";
 import { fetchUserWorkflows, toggleWorkflowPublishStatus } from "@/actions/workflowActions";
 import { SlackIcon } from "@/components/icons/SlackIcon";
 import { DiscordIcon } from "@/components/icons/DiscordIcon";
 
 export default function WorkflowPage() {
-    const [workflows, setWorkflows] = useState<any[]>([]);
-    const [loading, setLoading] = useState(false);
-    const router = useRouter(); // Initialize useRouter for navigation
+  const [workflows, setWorkflows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-    // Load workflows on mount
-    useEffect(() => {
-        const loadWorkflows = async () => {
-            setLoading(true);
-            const userId = "6781593cfac0e50db1c027a6"; // Replace with actual user ID
-            const data = await fetchUserWorkflows(userId);
-            setWorkflows(data);
-            setLoading(false);
-        };
-
-        loadWorkflows();
-    }, []);
-
-    // Handle enabling/disabling a workflow
-    const handleTogglePublish = async (workflowId: string, publish: boolean) => {
-        try {
-            const updatedWorkflow = await toggleWorkflowPublishStatus(workflowId, publish);
-            setWorkflows((prevWorkflows) =>
-                prevWorkflows.map((workflow) =>
-                    workflow.id === workflowId ? { ...workflow, publish: updatedWorkflow.publish } : workflow
-                )
-            );
-        } catch (error) {
-            console.error("Error updating workflow status:", error);
-        }
+  useEffect(() => {
+    const loadWorkflows = async () => {
+      setLoading(true);
+      const userId = "6781593cfac0e50db1c027a6"; // Replace with actual user ID
+      const data = await fetchUserWorkflows(userId);
+      setWorkflows(data);
+      setLoading(false);
     };
 
+    loadWorkflows();
+  }, []);
 
-    const handleAddWorkflow = () => {
-        router.push("/automation/create");
+  const handleTogglePublish = async (workflowId: string, publish: boolean) => {
+    try {
+      const updatedWorkflow = await toggleWorkflowPublishStatus(workflowId, publish);
+      setWorkflows((prevWorkflows) =>
+        prevWorkflows.map((workflow) =>
+          workflow.id === workflowId ? { ...workflow, publish: updatedWorkflow.publish } : workflow
+        )
+      );
+    } catch (error) {
+      console.error("Error updating workflow status:", error);
     }
+  };
 
-    return (
-        <div className="p-6 space-y-4">
-            <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold">Automations</h1>
-                <Button onClick={handleAddWorkflow}>+ Add Workflow</Button>
-            </div>
+  const handleAddWorkflow = () => {
+    router.push("/automation/create");
+  };
 
-            <div className="grid grid-cols-1 gap-4">
-                {loading ? (
-                    <p>Loading workflows...</p>
-                ) : workflows.length > 0 ? (
-                    workflows.map((workflow) => (
-                        <Card
-                            key={workflow._id}
-                            className="flex items-center justify-between p-4 transition rounded-lg shadow-md"
-                        >
-                            <div>
-                                <CardHeader>
-                                    <CardTitle className="text-lg font-semibold">{workflow.title}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="text-sm text-gray-600">
-                                    <div className="flex items-center space-x-2">
-                                        {/* Show destination icon */}
-                                        {workflow.destination === "Slack" && <SlackIcon />}
-                                        {workflow.destination === "Discord" && <DiscordIcon />}
-                                        <span>{workflow.destination}</span>
-                                    </div>
-                                    <p>Custom Message: {workflow.customMessage}</p>
-                                </CardContent>
-                            </div>
-                            <Switch
-                                checked={workflow.publish}
-                                onCheckedChange={(checked) => handleTogglePublish(workflow.id, checked)}
-                            />
-                        </Card>
-                    ))
-                ) : (
-                    <p>No workflows found.</p>
-                )}
-            </div>
-        </div>
-    );
+  return (
+    <div className="p-6 min-h-screen">
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-3xl font-extrabold ">Automations</h1>
+        <Button  onClick={handleAddWorkflow}>
+          + Add Workflow
+        </Button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {loading ? (
+          <p>Loading workflows...</p>
+        ) : workflows.length > 0 ? (
+          workflows.map((workflow) => (
+            <Card
+              key={workflow._id}
+              className="flex flex-col justify-between p-6  shadow-md rounded-lg hover:shadow-lg transition"
+            >
+              <div>
+                <CardHeader className="mb-4">
+                  <CardTitle className="text-lg font-bold ">{workflow.title}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="flex items-center space-x-3 mb-4">
+                    {workflow.destination === "Slack" && (
+                      <div className="p-2  rounded-full">
+                        <SlackIcon  />
+                      </div>
+                    )}
+                    {workflow.destination === "Discord" && (
+                      <div className="p-2  rounded-full">
+                        <DiscordIcon  />
+                      </div>
+                    )}
+                    <span className="font-medium">{workflow.destination}</span>
+                  </div>
+                  <p className="text-sm leading-relaxed">
+                    <strong>Custom Message:</strong> {workflow.customMessage}
+                  </p>
+                </CardContent>
+              </div>
+              <div className="flex justify-end mt-4">
+                <Switch
+                  checked={workflow.publish}
+                  onCheckedChange={(checked) => handleTogglePublish(workflow.id, checked)}
+                />
+              </div>
+            </Card>
+          ))
+        ) : (
+          <p >No workflows found.</p>
+        )}
+      </div>
+    </div>
+  );
 }
