@@ -33,6 +33,7 @@ const nextConfig = {
             'a.slack-edge.com', // Slack logo domain
             'discord.com', // Discord logo domain
             'cdn.discordapp.com', // Discord CDN for images
+            'upload.wikimedia.org',
         ],
     },
 };

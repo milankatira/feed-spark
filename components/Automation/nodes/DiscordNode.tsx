@@ -1,11 +1,29 @@
 import { Handle, Position } from "reactflow";
+import { Card, CardTitle, CardDescription } from "@/components/ui/card";
+import { DiscordIcon } from "@/components/icons/DiscordIcon";
 
-export default function DiscordNode({ data }: any) {
-    return (
-        <div className="p-4 bg-gray-700 text-white rounded-md shadow-md">
-            <div className="font-bold">Discord</div>
-            <p className="text-xs">Post messages to Discord servers.</p>
-            <Handle type="target" position={Position.Top} />
+export default function DiscordNode() {
+  return (
+    <>
+      {/* Input Handle */}
+      <Handle type="target" position={Position.Top} style={{ background: "#555" }} />
+
+      <Card >
+        <div className="flex flex-row gap-4 items-center border-1 p-4 ">
+          <div>
+            <DiscordIcon />
+          </div>
+
+          <div>
+
+            <CardTitle>Discord</CardTitle>
+            <CardDescription>Post messages to Discord servers.</CardDescription>
+          </div>
         </div>
-    );
+      </Card>
+
+      {/* Output Handle */}
+      <Handle type="source" position={Position.Bottom} style={{ background: "#555" }} />
+    </>
+  );
 }

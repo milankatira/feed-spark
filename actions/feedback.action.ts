@@ -297,3 +297,51 @@ export async function deleteFeedback(
         throw new Error('Failed to delete feedback.');
     }
 }
+
+
+export async function fetchFieldsBySectionId(sectionId: string) {
+    try {
+        const fields = await prisma.formField.findMany({
+            where: {
+                sectionId: sectionId,
+            },
+            select: {
+                id: true,
+                label: true,
+                type: true,
+                required: true,
+            },
+        });
+
+        return fields;
+    } catch (error) {
+        console.error('Error fetching fields:', error);
+        throw new Error('Failed to fetch fields for the selected section.');
+    }
+}
+
+export async function fetchCampaignsWithSections() {
+    try {
+        const sections = await prisma.section.findMany({
+            include: {
+                feedback: {
+                    select: {
+                        title: true, // Fetch only the feedback title
+                    },
+                },
+            },
+        });
+
+        // Format the result to include section data with feedback title
+        return sections.map((section) => ({
+            id: section.id,
+            title: section.title,
+            description: section.description,
+            feedbackTitle: section.feedback?.title || "No Title",
+        }));
+    } catch (error) {
+        console.error("Error fetching sections with feedback title:", error);
+        throw new Error("Failed to fetch sections");
+    }
+}
+

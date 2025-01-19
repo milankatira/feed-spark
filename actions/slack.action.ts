@@ -1,6 +1,9 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use server';
 
 import prisma from '@/lib/prisma';
+import axios from 'axios';
 
 interface SlackAuthInfo {
   appId: string;
@@ -11,6 +14,16 @@ interface SlackAuthInfo {
   teamId: string;
   teamName: string;
   userId: string;
+}
+
+export interface Option {
+  value: string
+  label: string
+  disable?: boolean
+  /** fixed option that can't be removed. */
+  fixed?: boolean
+  /** Group the options by providing key. */
+  [key: string]: string | boolean | undefined
 }
 
 export async function storeSlackUserInfo(auth: SlackAuthInfo) {

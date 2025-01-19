@@ -54,7 +54,6 @@ export default function FeedbackPage() {
     };
 
     const handleDelete = async (id: string) => {
-        console.log("Delete feedback:", id);
         await deleteFeedback(id)
         await fetchFeedbacks()
     };
