@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { startTransition, useState } from 'react';
@@ -19,7 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface FeedbackDialogProps {
   children: React.ReactNode;
-  onSuccess?: () => void;
+  onSuccess?: (data: any) => void;
 }
 
 export default function FeedbackDialog({
@@ -55,14 +56,14 @@ export default function FeedbackDialog({
     startTransition(async () => {
       try {
         const userId = '6781593cfac0e50db1c027a6';
-        await createFeedback(userId, title, description);
+        const data = await createFeedback(userId, title, description);
 
         toast({
           title: 'Feedback Created 🎉',
           description: 'Your feedback has been successfully created!',
         });
 
-        await onSuccess?.();
+        await onSuccess?.(data);
         setTitle('');
         setDescription('');
       } catch {

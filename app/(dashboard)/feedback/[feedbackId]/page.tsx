@@ -522,11 +522,11 @@ export default function FeedBackForm({ params }: PageProps) {
                                                   onValueChange={(
                                                     value: FieldConfig['type']
                                                   ) =>
-                                                    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                                                    // @ts-expect-error
                                                     updateField(
                                                       section.id,
                                                       fieldIndex,
+                                                      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                                                      // @ts-expect-error
                                                       { type: value }
                                                     )
                                                   }
@@ -607,8 +607,8 @@ export default function FeedBackForm({ params }: PageProps) {
                                           )}
                                           {field.type !== 'URL' && (
                                             <div className='border rounded-lg p-4 bg-muted/50'>
-                                              {/* @ts-expect-error FieldConfig type mismatch */}
                                               <FormField
+                                                //  @ts-expect-error FieldConfig type mismatch
                                                 config={field}
                                                 onUpdate={(value) =>
                                                   updateField(
@@ -710,11 +710,10 @@ export default function FeedBackForm({ params }: PageProps) {
                       {['4px', '8px', '12px', '16px'].map((radius) => (
                         <Label
                           key={radius}
-                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${
-                            selectedBorderRadius === radius
-                              ? 'border-primary'
-                              : 'border-muted'
-                          }`}
+                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${selectedBorderRadius === radius
+                            ? 'border-primary'
+                            : 'border-muted'
+                            }`}
                         >
                           <RadioGroupItem value={radius} className='sr-only' />
                           {radius}
@@ -769,10 +768,10 @@ export default function FeedBackForm({ params }: PageProps) {
                   </div>
                   <div className='space-y-4'>
                     {section.formFields.map((field, index) => (
-                      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                      // @ts-expect-error
                       <FormField
                         key={index}
+                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+                        // @ts-expect-error
                         config={{
                           ...field,
                           placeholder: field.placeholder || '',
