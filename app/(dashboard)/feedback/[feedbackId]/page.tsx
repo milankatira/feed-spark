@@ -710,10 +710,11 @@ export default function FeedBackForm({ params }: PageProps) {
                       {['4px', '8px', '12px', '16px'].map((radius) => (
                         <Label
                           key={radius}
-                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${selectedBorderRadius === radius
-                            ? 'border-primary'
-                            : 'border-muted'
-                            }`}
+                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${
+                            selectedBorderRadius === radius
+                              ? 'border-primary'
+                              : 'border-muted'
+                          }`}
                         >
                           <RadioGroupItem value={radius} className='sr-only' />
                           {radius}
