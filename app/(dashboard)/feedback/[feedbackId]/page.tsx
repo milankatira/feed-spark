@@ -473,15 +473,15 @@ export default function FeedBackForm({ params }: PageProps) {
                                   </div>
                                 </div>
                               </div>
+                              <div className='ml-auto mr-4'>
+                                <Switch
+                                  checked={section.enabled}
+                                  onCheckedChange={() =>
+                                    toggleSection(section.id)
+                                  }
+                                />
+                              </div>
                             </AccordionTrigger>
-                            <div className='absolute right-6 top-6'>
-                              <Switch
-                                checked={section.enabled}
-                                onCheckedChange={() =>
-                                  toggleSection(section.id)
-                                }
-                              />
-                            </div>
                           </CardHeader>
                           <AccordionContent>
                             <CardContent className='pt-4'>
@@ -710,11 +710,10 @@ export default function FeedBackForm({ params }: PageProps) {
                       {['4px', '8px', '12px', '16px'].map((radius) => (
                         <Label
                           key={radius}
-                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${
-                            selectedBorderRadius === radius
-                              ? 'border-primary'
-                              : 'border-muted'
-                          }`}
+                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${selectedBorderRadius === radius
+                            ? 'border-primary'
+                            : 'border-muted'
+                            }`}
                         >
                           <RadioGroupItem value={radius} className='sr-only' />
                           {radius}

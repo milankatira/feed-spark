@@ -68,12 +68,6 @@ model Theme {
   updatedAt DateTime @updatedAt
 }
 
-enum FeedbackStatus {
-  PENDING
-  UNDER_REVIEW
-  COMPLETED
-  REJECTED
-}
 
 model Section {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
@@ -111,7 +105,6 @@ model Feedback {
   id          String         @id @default(auto()) @map("_id") @db.ObjectId
   title       String
   description String
-  status      FeedbackStatus @default(PENDING)
   userId      String         @db.ObjectId
   themeId     String?        @unique @db.ObjectId
   createdAt   DateTime       @default(now())

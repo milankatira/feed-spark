@@ -256,13 +256,25 @@ export async function deleteFeedback(
   feedbackId: string
 ): Promise<{ success: boolean; message: string }> {
   try {
+    // Validate and format the feedback ID
     const validFeedbackId = new ObjectId(feedbackId.trim());
 
+    // Fetch the feedback with related data
     const feedback = await prisma.feedback.findUnique({
       where: { id: validFeedbackId.toString() },
       include: {
-        sections: true,
+        sections: {
+          include: {
+            formFields: true,
+          },
+        },
         theme: true,
+        Submission: {
+          include: {
+            responses: true,
+            guestUser: true,
+          },
+        },
       },
     });
 
@@ -270,27 +282,77 @@ export async function deleteFeedback(
       throw new Error('Feedback not found.');
     }
 
-    await prisma.$transaction(async (prisma) => {
-      await prisma.section.deleteMany({
+    // Start a Prisma transaction to delete all related entities
+    await prisma.$transaction(async (transaction) => {
+      // 1. Delete all responses related to the feedback
+      await transaction.response.deleteMany({
+        where: {
+          OR: [
+            {
+              submissionId: {
+                in: feedback.Submission.map((submission) => submission.id),
+              },
+            },
+            {
+              formFieldId: {
+                in: feedback.sections.flatMap((section) =>
+                  section.formFields.map((field) => field.id)
+                ),
+              },
+            },
+          ],
+        },
+      });
+
+      // 2. Delete all guest users related to submissions
+      await transaction.guestUser.deleteMany({
+        where: {
+          formFieldId: {
+            in: feedback.sections.flatMap((section) =>
+              section.formFields.map((field) => field.id)
+            ),
+          },
+        },
+      });
+
+      // 3. Delete all submissions related to feedback
+      await transaction.submission.deleteMany({
         where: { feedbackId: validFeedbackId.toString() },
       });
 
-      await prisma.feedback.delete({
-        where: { id: validFeedbackId.toString() },
+      // 4. Delete all form fields related to sections
+      await transaction.formField.deleteMany({
+        where: {
+          sectionId: {
+            in: feedback.sections.map((section) => section.id),
+          },
+        },
       });
 
+      // 5. Delete all sections related to feedback
+      await transaction.section.deleteMany({
+        where: { feedbackId: validFeedbackId.toString() },
+      });
+
+      // 6. Delete the theme if associated with feedback
       if (feedback.themeId) {
-        await prisma.theme.delete({ where: { id: feedback.themeId } });
+        await transaction.theme.delete({
+          where: { id: feedback.themeId },
+        });
       }
+
+      // 7. Finally, delete the feedback itself
+      await transaction.feedback.delete({
+        where: { id: validFeedbackId.toString() },
+      });
     });
 
-    return { success: true, message: 'Feedback deleted successfully.' };
+    return { success: true, message: 'Feedback and all related data deleted successfully.' };
   } catch (error) {
     console.error('Error deleting feedback:', error);
     throw new Error('Failed to delete feedback.');
   }
 }
-
 export async function fetchFieldsBySectionId(sectionId: string) {
   try {
     const fields = await prisma.formField.findMany({

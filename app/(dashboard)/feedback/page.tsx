@@ -28,7 +28,6 @@ interface Feedback {
   id: string;
   title: string;
   description: string;
-  status: 'PENDING' | 'UNDER_REVIEW' | 'COMPLETED' | 'REJECTED';
 }
 
 export default function FeedbackPage() {
@@ -112,11 +111,11 @@ export default function FeedbackPage() {
           No feedbacks found.
         </div>
       ) : (
-        <div className='space-y-4'>
+        <div className='flex flex-row gap-4 flex-wrap'>
           {filteredFeedbacks.map((feedback) => (
             <Card
               key={feedback.id}
-              className='flex justify-between items-center px-4 py-3 transition rounded-lg cursor-pointer'
+              className='flex justify-between items-center px-4 py-3 transition rounded-lg cursor-pointer w-full max-w-96'
             >
               <div className='flex items-center gap-4'>
                 <div className='h-8 w-8 flex items-center justify-center rounded-full uppercase'>
@@ -131,23 +130,6 @@ export default function FeedbackPage() {
               </div>
 
               <div className='flex items-center gap-2'>
-                {feedback.status === 'COMPLETED' ? (
-                  <Badge
-                    variant='secondary'
-                    className='flex items-center gap-1'
-                  >
-                    <Dot className='h-4 w-4 text-green-500' />
-                    Live
-                  </Badge>
-                ) : (
-                  <Badge
-                    variant='secondary'
-                    className='flex items-center gap-1'
-                  >
-                    <Dot className='h-4 w-4 text-gray-400' />
-                    Draft
-                  </Badge>
-                )}
 
                 {/* 3-Dot Menu */}
                 <DropdownMenu>
