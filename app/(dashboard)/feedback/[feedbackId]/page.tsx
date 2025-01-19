@@ -409,11 +409,11 @@ export default function FeedBackForm({ params }: PageProps) {
   };
 
   const markdownContent = `
-                            \`\`\`html
-                            <my-widget project-id="6782a536118d7bbcf8387a51"></my-widget>
-                            <script src="http://localhost:4173/widget.umd.js"></script>
-                            \`\`\`
-                            `;
+ \`\`\`html
+<my-widget project-id="6782a536118d7bbcf8387a51"></my-widget>
+<script src="http://localhost:4173/widget.umd.js"></script>
+\`\`\`
+`;
 
   return (
     <div className='min-h-screen bg-background'>
@@ -725,7 +725,7 @@ export default function FeedBackForm({ params }: PageProps) {
                 </div>
               </TabsContent>
 
-              <TabsContent value='code' className='space-y-6'>
+              <TabsContent value='code'>
                 <MarkdownRenderer content={markdownContent} />
               </TabsContent>
               {/* Theme tab content remains the same */}

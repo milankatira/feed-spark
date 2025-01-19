@@ -78,7 +78,7 @@ export default function FeedbackPage() {
       {/* Header */}
       <div className='flex items-center justify-between mb-8'>
         <div>
-          <h1 className='text-2xl font-semibold text-white'>Feedback Flow</h1>
+          <h1 className='text-2xl font-semibold'>Feedback Flow</h1>
           <p className='text-muted-foreground'>
             Manage your feedback campaigns effortlessly.
           </p>
@@ -116,14 +116,14 @@ export default function FeedbackPage() {
           {filteredFeedbacks.map((feedback) => (
             <Card
               key={feedback.id}
-              className='flex justify-between items-center px-4 py-3 bg-[#1a1a1a] hover:bg-[#2a2a2a] transition rounded-lg cursor-pointer'
+              className='flex justify-between items-center px-4 py-3 transition rounded-lg cursor-pointer'
             >
               <div className='flex items-center gap-4'>
-                <div className='h-8 w-8 flex items-center justify-center bg-purple-500 text-white rounded-full uppercase'>
+                <div className='h-8 w-8 flex items-center justify-center rounded-full uppercase'>
                   {feedback.title.charAt(0)}
                 </div>
                 <div>
-                  <h2 className='font-medium text-white'>{feedback.title}</h2>
+                  <h2 className='font-medium'>{feedback.title}</h2>
                   <p className='text-xs text-muted-foreground'>
                     {feedback.description}
                   </p>
@@ -152,32 +152,28 @@ export default function FeedbackPage() {
                 {/* 3-Dot Menu */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button
-                      variant='ghost'
-                      size='icon'
-                      className='hover:bg-muted/50'
-                    >
-                      <MoreVertical className='h-5 w-5 text-muted-foreground' />
+                    <Button variant='ghost' size='icon'>
+                      <MoreVertical className='h-5 w-5' />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end' className='bg-[#1a1a1a]'>
+                  <DropdownMenuContent align='end'>
                     <DropdownMenuItem
                       onClick={() => handleEdit(feedback.id)}
-                      className='cursor-pointer hover:bg-[#2a2a2a]'
+                      className='cursor-pointer'
                     >
                       <Pencil className='h-4 w-4 mr-2' />
                       Edit
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => handleDelete(feedback.id)}
-                      className='cursor-pointer hover:bg-[#2a2a2a] text-red-500'
+                      className='cursor-pointer text-red-500'
                     >
                       <Trash2 className='h-4 w-4 mr-2' />
                       Delete
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => handleView(feedback.id)}
-                      className='cursor-pointer hover:bg-[#2a2a2a]'
+                      className='cursor-pointer'
                     >
                       <Eye className='h-4 w-4 mr-2' />
                       View

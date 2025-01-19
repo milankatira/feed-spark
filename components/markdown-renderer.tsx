@@ -26,9 +26,7 @@ const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({ content }) => {
               value={String(children).replace(/\n$/, '')}
             />
           ) : (
-            <code className='bg-gray-200 rounded px-1 py-0.5 text-sm'>
-              {children}
-            </code>
+            <code className='rounded px-1 py-0.5 text-sm'>{children}</code>
           );
         },
       }}
@@ -58,9 +56,9 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ language, value }) => {
 
   return (
     <div
-      className='relative group my-4 p-4 rounded-lg'
+      className='relative group rounded-lg'
       style={{
-        backgroundColor: 'rgba(255,255,255,0.1)',
+        backgroundColor: 'rgba(255, 255, 255, 0.1)',
       }}
     >
       <button
@@ -78,20 +76,21 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ language, value }) => {
       <SyntaxHighlighter
         language={language}
         style={atomDark}
-        customStyle={{
-          margin: 0,
-          padding: 0,
-          background: 'transparent',
-          fontSize: '0.875rem', // text-sm equivalent
-        }}
+        // customStyle={{
+        //   margin: 0,
+        //   padding: '0rem',
+        //   background: 'transparent',
+        //   fontSize: '0.875rem', // text-sm equivalent
+        //   overflowX: 'auto', // Ensure horizontal scroll if needed
+        // }}
         wrapLines={true}
         showLineNumbers={false}
-        lineProps={() => ({
-          style: {
-            display: 'block',
-            width: '100%',
-          },
-        })}
+        // lineProps={() => ({
+        //   style: {
+        //     display: 'block',
+        //     width: '100%',
+        //   },
+        // })}
         PreTag='div'
       >
         {value}
