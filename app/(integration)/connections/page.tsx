@@ -72,7 +72,8 @@ const Page = (props: Props) => {
         // Show error toast
         toast({
           title: 'Connection Failed',
-          description: 'There was an error connecting your accounts. Please try again.',
+          description:
+            'There was an error connecting your accounts. Please try again.',
           variant: 'destructive',
         });
 
@@ -87,11 +88,11 @@ const Page = (props: Props) => {
 
   if (isLoading) {
     return (
-      <div className="flex w-full flex-1 items-center justify-center h-screen px-4">
-        <div className="relative z-10 flex -translate-y-1/2 flex-col items-center gap-6 text-center">
-          <LoadingSpinner size="md" />
+      <div className='flex w-full flex-1 items-center justify-center h-screen px-4'>
+        <div className='relative z-10 flex -translate-y-1/2 flex-col items-center gap-6 text-center'>
+          <LoadingSpinner size='md' />
           <h1>Connecting your accounts...</h1>
-          <p className="text-base/7 text-gray-600 max-w-prose">
+          <p className='text-base/7 text-gray-600 max-w-prose'>
             Please wait while we connect your accounts.
           </p>
         </div>

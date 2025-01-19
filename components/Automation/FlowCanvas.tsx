@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-"use client";
+'use client';
 
-import React, { useEffect, useCallback } from "react";
+import React, { useEffect, useCallback } from 'react';
 import ReactFlow, {
   addEdge,
   Background,
@@ -11,10 +11,10 @@ import ReactFlow, {
   Connection,
   Edge,
   MiniMap,
-} from "reactflow";
-import "reactflow/dist/style.css";
-import DiscordNode from "./nodes/DiscordNode";
-import SlackNode from "./nodes/SlackNode";
+} from 'reactflow';
+import 'reactflow/dist/style.css';
+import DiscordNode from './nodes/DiscordNode';
+import SlackNode from './nodes/SlackNode';
 
 const nodeTypes = {
   discord: DiscordNode,
@@ -29,7 +29,13 @@ interface FlowCanvasProps {
   onNodeAdded: (type: string) => void;
 }
 
-export default function FlowCanvas({ nodes, edges, setNodes, setEdges, onNodeAdded }: FlowCanvasProps) {
+export default function FlowCanvas({
+  nodes,
+  edges,
+  setNodes,
+  setEdges,
+  onNodeAdded,
+}: FlowCanvasProps) {
   const [internalNodes, updateNodes, onNodesChange] = useNodesState(nodes);
   const [internalEdges, updateEdges, onEdgesChange] = useEdgesState(edges);
 
@@ -44,7 +50,7 @@ export default function FlowCanvas({ nodes, edges, setNodes, setEdges, onNodeAdd
   const onDrop = useCallback(
     (event: React.DragEvent) => {
       event.preventDefault();
-      const type = event.dataTransfer.getData("application/reactflow");
+      const type = event.dataTransfer.getData('application/reactflow');
       const position = { x: event.clientX, y: event.clientY };
 
       const newNode = {
@@ -78,12 +84,12 @@ export default function FlowCanvas({ nodes, edges, setNodes, setEdges, onNodeAdd
       nodeTypes={nodeTypes}
       fitView
     >
-      <Controls position="top-left" />
-      <MiniMap position="bottom-left" zoomable pannable />
+      <Controls position='top-left' />
+      <MiniMap position='bottom-left' zoomable pannable />
       <Background
         //  eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore
-        variant="dots"
+        variant='dots'
         gap={12}
         size={1}
       />

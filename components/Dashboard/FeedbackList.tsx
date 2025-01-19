@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { getFeedbackByUser } from "@/actions/feedback.action";
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { getFeedbackByUser } from '@/actions/feedback.action';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
 
 interface Feedback {
   id: string;
@@ -24,13 +24,15 @@ export default function FeedbackList({ userId }: FeedbackListProps) {
     const fetchFeedbacks = async () => {
       try {
         const data = await getFeedbackByUser(userId);
-        if (!data) return
-        setFeedbacks(data.map(feedback => ({
-          ...feedback,
-          createdAt: feedback.createdAt.toISOString()
-        })));
+        if (!data) return;
+        setFeedbacks(
+          data.map((feedback) => ({
+            ...feedback,
+            createdAt: feedback.createdAt.toISOString(),
+          }))
+        );
       } catch (error) {
-        console.error("Failed to load feedbacks:", error);
+        console.error('Failed to load feedbacks:', error);
       } finally {
         setLoading(false);
       }
@@ -50,15 +52,15 @@ export default function FeedbackList({ userId }: FeedbackListProps) {
   }
 
   return (
-    <div className="p-6 rounded-lg shadow-md">
-      <h2 className="text-xl font-semibold mb-4">📋 Your Feedback</h2>
-      <ul className="space-y-4">
+    <div className='p-6 rounded-lg shadow-md'>
+      <h2 className='text-xl font-semibold mb-4'>📋 Your Feedback</h2>
+      <ul className='space-y-4'>
         {feedbacks.map((feedback) => (
           <Link key={feedback.id} href={`/feedback/${feedback.id}`}>
-            <li className="p-4 rounded-lg">
-              <h3 className="font-medium">{feedback.title}</h3>
-              <p className="text-sm0">{feedback.description}</p>
-              <p className="text-xs opacity-70">Status: {feedback.status}</p>
+            <li className='p-4 rounded-lg'>
+              <h3 className='font-medium'>{feedback.title}</h3>
+              <p className='text-sm0'>{feedback.description}</p>
+              <p className='text-xs opacity-70'>Status: {feedback.status}</p>
             </li>
           </Link>
         ))}

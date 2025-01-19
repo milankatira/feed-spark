@@ -1,21 +1,24 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
-"use client";
+'use client';
 
-import { useState, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useState, useEffect, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectTrigger,
   SelectValue,
   SelectContent,
   SelectItem,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { useToast } from "@/hooks/use-toast";
-import { saveWorkflowAutomation } from "@/actions/workflowActions";
-import { fetchCampaignsWithSections, fetchFieldsBySectionId } from "@/actions/feedback.action";
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/hooks/use-toast';
+import { saveWorkflowAutomation } from '@/actions/workflowActions';
+import {
+  fetchCampaignsWithSections,
+  fetchFieldsBySectionId,
+} from '@/actions/feedback.action';
 
 interface Campaign {
   id: string;
@@ -43,19 +46,21 @@ interface Condition {
 }
 
 export default function WorkflowDetailsPage() {
-  const [title, setTitle] = useState<string>("");
-  const [alertType, setAlertType] = useState<string>("Feedback Complete");
+  const [title, setTitle] = useState<string>('');
+  const [alertType, setAlertType] = useState<string>('Feedback Complete');
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
-  const [selectedCampaign, setSelectedCampaign] = useState<string>("");
-  const [destination, setDestination] = useState<string>("Slack");
+  const [selectedCampaign, setSelectedCampaign] = useState<string>('');
+  const [destination, setDestination] = useState<string>('Slack');
   const [selectedFields, setSelectedFields] = useState<FieldSuggestion[]>([]);
-  const [customMessage, setCustomMessage] = useState<string>("");
+  const [customMessage, setCustomMessage] = useState<string>('');
 
   const [conditions, setConditions] = useState<Condition[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [availableFields, setAvailableFields] = useState<FieldSuggestion[]>([]);
   const [showSuggestions, setShowSuggestions] = useState<boolean>(false);
-  const [filteredSuggestions, setFilteredSuggestions] = useState<FieldSuggestion[]>([]);
+  const [filteredSuggestions, setFilteredSuggestions] = useState<
+    FieldSuggestion[]
+  >([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const { toast } = useToast(); // Hook for toast notifications
@@ -68,9 +73,9 @@ export default function WorkflowDetailsPage() {
         setCampaigns(data as Campaign[]);
       } catch (error) {
         toast({
-          title: "Error",
-          description: "Failed to load campaigns. Please try again later.",
-          variant: "destructive",
+          title: 'Error',
+          description: 'Failed to load campaigns. Please try again later.',
+          variant: 'destructive',
         });
       }
     };
@@ -80,11 +85,13 @@ export default function WorkflowDetailsPage() {
   const handleFieldSelection = (field: FieldSuggestion) => {
     setSelectedFields((prev) => {
       const exists = prev.some((f) => f.id === field.id);
-      const updatedFields = exists ? prev.filter((f) => f.id !== field.id) : [...prev, field];
+      const updatedFields = exists
+        ? prev.filter((f) => f.id !== field.id)
+        : [...prev, field];
 
       const updatedMessage = updatedFields
         .map((f) => `${f.label}: @${f.label}`)
-        .join("\n");
+        .join('\n');
       setCustomMessage(updatedMessage);
 
       return updatedFields;
@@ -92,10 +99,17 @@ export default function WorkflowDetailsPage() {
   };
 
   const addCondition = () => {
-    setConditions((prev) => [...prev, { field: "", operator: "equals", value: "" }]);
+    setConditions((prev) => [
+      ...prev,
+      { field: '', operator: 'equals', value: '' },
+    ]);
   };
 
-  const updateCondition = (index: number, key: keyof Condition, value: string) => {
+  const updateCondition = (
+    index: number,
+    key: keyof Condition,
+    value: string
+  ) => {
     const updatedConditions = [...conditions];
     updatedConditions[index][key] = value;
     setConditions(updatedConditions);
@@ -114,27 +128,29 @@ export default function WorkflowDetailsPage() {
         conditions,
       });
       toast({
-        title: "Success",
-        description: "Workflow saved successfully.",
+        title: 'Success',
+        description: 'Workflow saved successfully.',
         variant: 'default',
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to save workflow. Please try again.",
-        variant: "destructive",
+        title: 'Error',
+        description: 'Failed to save workflow. Please try again.',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCustomMessageChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleCustomMessageChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>
+  ) => {
     const { value } = e.target;
     setCustomMessage(value);
 
     const lastChar = value.slice(-1);
-    if (lastChar === "@") {
+    if (lastChar === '@') {
       setShowSuggestions(true);
       setFilteredSuggestions(availableFields);
     } else {
@@ -148,7 +164,9 @@ export default function WorkflowDetailsPage() {
 
     const cursorPos = textarea.selectionStart;
     const newText =
-      customMessage.slice(0, cursorPos) + `@${field.label}` + customMessage.slice(cursorPos);
+      customMessage.slice(0, cursorPos) +
+      `@${field.label}` +
+      customMessage.slice(cursorPos);
 
     setCustomMessage(newText);
     setShowSuggestions(false);
@@ -159,13 +177,14 @@ export default function WorkflowDetailsPage() {
     const loadFields = async () => {
       if (selectedCampaign) {
         try {
-          const fieldsData: FieldSuggestion[] = await fetchFieldsBySectionId(selectedCampaign);
+          const fieldsData: FieldSuggestion[] =
+            await fetchFieldsBySectionId(selectedCampaign);
           setAvailableFields(fieldsData);
         } catch (error) {
           toast({
-            title: "Error",
-            description: "Failed to load fields. Please try again.",
-            variant: "destructive",
+            title: 'Error',
+            description: 'Failed to load fields. Please try again.',
+            variant: 'destructive',
           });
         }
       }
@@ -174,39 +193,41 @@ export default function WorkflowDetailsPage() {
   }, [selectedCampaign, toast]);
 
   return (
-    <div className="p-6 min-h-screen">
-      <h1 className="text-2xl font-bold mb-6">Create an Automation</h1>
+    <div className='p-6 min-h-screen'>
+      <h1 className='text-2xl font-bold mb-6'>Create an Automation</h1>
 
       {/* Title */}
-      <div className="mb-4">
-        <label className="block mb-2 font-medium">Title</label>
+      <div className='mb-4'>
+        <label className='block mb-2 font-medium'>Title</label>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Enter workflow title"
+          placeholder='Enter workflow title'
         />
       </div>
 
       {/* Alert Type */}
-      <div className="mb-4">
-        <label className="block mb-2 font-medium">Alert Type</label>
+      <div className='mb-4'>
+        <label className='block mb-2 font-medium'>Alert Type</label>
         <Select onValueChange={setAlertType} value={alertType}>
           <SelectTrigger>
-            <SelectValue placeholder="Select alert type" />
+            <SelectValue placeholder='Select alert type' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="Feedback Complete">Feedback Complete</SelectItem>
-            <SelectItem value="Feedback Incomplete">Feedback Incomplete</SelectItem>
+            <SelectItem value='Feedback Complete'>Feedback Complete</SelectItem>
+            <SelectItem value='Feedback Incomplete'>
+              Feedback Incomplete
+            </SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {/* Campaign Dropdown */}
-      <div className="mb-4">
-        <label className="block mb-2 font-medium">Campaign</label>
+      <div className='mb-4'>
+        <label className='block mb-2 font-medium'>Campaign</label>
         <Select onValueChange={setSelectedCampaign} value={selectedCampaign}>
           <SelectTrigger>
-            <SelectValue placeholder="Select a campaign" />
+            <SelectValue placeholder='Select a campaign' />
           </SelectTrigger>
           <SelectContent>
             {campaigns.map((campaign) => (
@@ -219,51 +240,51 @@ export default function WorkflowDetailsPage() {
       </div>
 
       {/* Destination */}
-      <div className="mb-4">
-        <label className="block mb-2 font-medium">Destination</label>
+      <div className='mb-4'>
+        <label className='block mb-2 font-medium'>Destination</label>
         <Select onValueChange={setDestination} value={destination}>
           <SelectTrigger>
-            <SelectValue placeholder="Select destination" />
+            <SelectValue placeholder='Select destination' />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="Slack">Slack</SelectItem>
-            <SelectItem value="Discord">Discord</SelectItem>
+            <SelectItem value='Slack'>Slack</SelectItem>
+            <SelectItem value='Discord'>Discord</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       {/* Select Fields */}
-      <div className="mb-4">
-        <label className="block mb-2 font-medium">Select Fields</label>
+      <div className='mb-4'>
+        <label className='block mb-2 font-medium'>Select Fields</label>
         {availableFields.map((field) => (
-          <div key={field.id} className="flex items-center mb-1">
+          <div key={field.id} className='flex items-center mb-1'>
             <input
-              type="checkbox"
+              type='checkbox'
               checked={selectedFields.some((f) => f.id === field.id)}
               onChange={() => handleFieldSelection(field)}
             />
-            <span className="ml-2">{field.label}</span>
+            <span className='ml-2'>{field.label}</span>
           </div>
         ))}
       </div>
 
       {/* Customize Message */}
-      <div className="mb-4 relative">
-        <label className="block mb-2 font-medium">Customize your message</label>
+      <div className='mb-4 relative'>
+        <label className='block mb-2 font-medium'>Customize your message</label>
         <Textarea
           ref={textareaRef}
           value={customMessage}
           onChange={handleCustomMessageChange}
-          placeholder="Type @ to mention fields"
-          className="w-full p-2 border rounded-md focus:outline-none focus:ring"
+          placeholder='Type @ to mention fields'
+          className='w-full p-2 border rounded-md focus:outline-none focus:ring'
           rows={5}
         />
         {showSuggestions && (
-          <div className="absolute bg-white border rounded shadow-md max-h-40 overflow-y-auto z-10">
+          <div className='absolute bg-white border rounded shadow-md max-h-40 overflow-y-auto z-10'>
             {filteredSuggestions.map((field) => (
               <div
                 key={field.id}
-                className="p-2 hover:bg-gray-200 cursor-pointer"
+                className='p-2 hover:bg-gray-200 cursor-pointer'
                 onClick={() => handleSuggestionClick(field)}
               >
                 {field.label}
@@ -274,16 +295,16 @@ export default function WorkflowDetailsPage() {
       </div>
 
       {/* Conditions */}
-      <div className="mb-6">
-        <label className="block mb-2 font-medium">Conditions</label>
+      <div className='mb-6'>
+        <label className='block mb-2 font-medium'>Conditions</label>
         {conditions.map((condition, index) => (
-          <div key={index} className="flex space-x-2 mb-2">
+          <div key={index} className='flex space-x-2 mb-2'>
             <Select
-              onValueChange={(val) => updateCondition(index, "field", val)}
+              onValueChange={(val) => updateCondition(index, 'field', val)}
               value={condition.field}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select field" />
+                <SelectValue placeholder='Select field' />
               </SelectTrigger>
               <SelectContent>
                 {availableFields.map((field) => (
@@ -295,28 +316,28 @@ export default function WorkflowDetailsPage() {
             </Select>
 
             <Select
-              onValueChange={(val) => updateCondition(index, "operator", val)}
+              onValueChange={(val) => updateCondition(index, 'operator', val)}
               value={condition.operator}
             >
               <SelectTrigger>
-                <SelectValue placeholder="Select operator" />
+                <SelectValue placeholder='Select operator' />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="equals">Equals</SelectItem>
-                <SelectItem value="not_equals">Not Equals</SelectItem>
-                <SelectItem value="greater_than">Greater Than</SelectItem>
-                <SelectItem value="less_than">Less Than</SelectItem>
-                <SelectItem value="starts_with">Starts With</SelectItem>
-                <SelectItem value="ends_with">Ends With</SelectItem>
-                <SelectItem value="contains">Contains</SelectItem>
-                <SelectItem value="regex">Regular Expression</SelectItem>
+                <SelectItem value='equals'>Equals</SelectItem>
+                <SelectItem value='not_equals'>Not Equals</SelectItem>
+                <SelectItem value='greater_than'>Greater Than</SelectItem>
+                <SelectItem value='less_than'>Less Than</SelectItem>
+                <SelectItem value='starts_with'>Starts With</SelectItem>
+                <SelectItem value='ends_with'>Ends With</SelectItem>
+                <SelectItem value='contains'>Contains</SelectItem>
+                <SelectItem value='regex'>Regular Expression</SelectItem>
               </SelectContent>
             </Select>
 
             <Input
               value={condition.value}
-              onChange={(e) => updateCondition(index, "value", e.target.value)}
-              placeholder="Condition value"
+              onChange={(e) => updateCondition(index, 'value', e.target.value)}
+              placeholder='Condition value'
             />
           </div>
         ))}
@@ -326,7 +347,7 @@ export default function WorkflowDetailsPage() {
       {/* Save Button */}
       <div>
         <Button onClick={handleSaveWorkflow} disabled={loading}>
-          {loading ? "Saving..." : "Save Automation"}
+          {loading ? 'Saving...' : 'Save Automation'}
         </Button>
       </div>
     </div>

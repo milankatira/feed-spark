@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import FieldSelector from "@/components/Feedback/field-selector";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { useState } from 'react';
+import FieldSelector from '@/components/Feedback/field-selector';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 
 interface Field {
   type: string;
@@ -24,7 +24,10 @@ interface SectionEditorProps {
   updateSection: (section: Section) => void;
 }
 
-export default function SectionEditor({ section, updateSection }: SectionEditorProps) {
+export default function SectionEditor({
+  section,
+  updateSection,
+}: SectionEditorProps) {
   const [title, setTitle] = useState(section.title);
   const [description, setDescription] = useState(section.description);
 
@@ -36,9 +39,9 @@ export default function SectionEditor({ section, updateSection }: SectionEditorP
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-md space-y-4">
+    <div className='bg-white p-6 rounded-lg shadow-md space-y-4'>
       <Input
-        placeholder="Title"
+        placeholder='Title'
         value={title}
         onChange={(e) => {
           setTitle(e.target.value);
@@ -46,7 +49,7 @@ export default function SectionEditor({ section, updateSection }: SectionEditorP
         }}
       />
       <Textarea
-        placeholder="Description"
+        placeholder='Description'
         value={description}
         onChange={(e) => {
           setDescription(e.target.value);

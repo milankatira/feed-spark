@@ -1,16 +1,13 @@
-"use client"
+'use client';
 
-import { SignIn } from "@clerk/nextjs"
+import { SignIn } from '@clerk/nextjs';
 
 const Page = () => {
-
   return (
     <>
-      <SignIn
-        fallbackRedirectUrl="/welcome" forceRedirectUrl="/welcome"
-      />
+      <SignIn fallbackRedirectUrl='/welcome' forceRedirectUrl='/welcome' />
     </>
-  )
-}
+  );
+};
 
-export default Page
+export default Page;

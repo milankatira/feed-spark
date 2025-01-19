@@ -17,13 +17,13 @@ interface SlackAuthInfo {
 }
 
 export interface Option {
-  value: string
-  label: string
-  disable?: boolean
+  value: string;
+  label: string;
+  disable?: boolean;
   /** fixed option that can't be removed. */
-  fixed?: boolean
+  fixed?: boolean;
   /** Group the options by providing key. */
-  [key: string]: string | boolean | undefined
+  [key: string]: string | boolean | undefined;
 }
 
 export async function storeSlackUserInfo(auth: SlackAuthInfo) {
