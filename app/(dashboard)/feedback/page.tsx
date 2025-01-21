@@ -4,11 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import {
   Search,
   Loader2,
-  Dot,
   MoreVertical,
   Pencil,
   Trash2,
@@ -37,8 +35,7 @@ export default function FeedbackPage() {
 
   const fetchFeedbacks = async () => {
     try {
-      const userId = '6781593cfac0e50db1c027a6';
-      const data = await getFeedbackByUser(userId);
+      const data = await getFeedbackByUser();
       if (!data) return;
       setFeedbacks(data);
     } catch (error) {
@@ -130,7 +127,6 @@ export default function FeedbackPage() {
               </div>
 
               <div className='flex items-center gap-2'>
-
                 {/* 3-Dot Menu */}
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>

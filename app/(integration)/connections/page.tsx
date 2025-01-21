@@ -31,8 +31,6 @@ const Page = (props: Props) => {
     guild_id,
   } = props.searchParams || {};
 
-  const userId = '6781593cfac0e50db1c027a6';
-
   useEffect(() => {
     const connectAccounts = async () => {
       try {
@@ -45,7 +43,6 @@ const Page = (props: Props) => {
           botUserId: bot_user_id,
           teamId: team_id,
           teamName: team_name,
-          userId,
         });
 
         // Store Discord user info
@@ -54,7 +51,6 @@ const Page = (props: Props) => {
           webhookId: webhook_id!,
           webhookName: webhook_name!,
           webhookUrl: webhook_url!,
-          userId,
           guildName: guild_name!,
           guildId: guild_id!,
         });

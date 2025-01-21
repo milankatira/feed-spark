@@ -1,11 +1,13 @@
 'use server';
 
 import prisma from '@/lib/prisma';
+import { fetchCurrentUser } from './auth.action';
 
-export async function findConnectionByUserId(userId: string) {
+export async function findConnectionByUserId() {
   try {
+    const auth = await fetchCurrentUser();
     const connection = await prisma.connections.findMany({
-      where: { userId: userId },
+      where: { userId: auth.id },
     });
 
     return connection;

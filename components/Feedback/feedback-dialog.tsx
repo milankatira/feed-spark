@@ -55,8 +55,7 @@ export default function FeedbackDialog({
 
     startTransition(async () => {
       try {
-        const userId = '6781593cfac0e50db1c027a6';
-        const data = await createFeedback(userId, title, description);
+        const data = await createFeedback(title, description);
 
         toast({
           title: 'Feedback Created 🎉',

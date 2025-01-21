@@ -1,27 +1,30 @@
-import Wrapper from "@/components/global/wrapper";
-import Analysis from "@/components/marketing/analysis";
-import CTA from "@/components/marketing/cta";
-import Features from "@/components/marketing/features";
-import Hero from "@/components/marketing/hero";
-import Integration from "@/components/marketing/integration";
-import Pricing from "@/components/marketing/pricing";
-import { WhyChooseUs } from "@/components/marketing/why-choose-us";
+import Wrapper from '@/components/global/wrapper';
+import Analysis from '@/components/marketing/analysis';
+import CTA from '@/components/marketing/cta';
+import Features from '@/components/marketing/features';
+import { Footer } from '@/components/marketing/footer';
+import Hero from '@/components/marketing/hero';
+import Integration from '@/components/marketing/integration';
+import { Header } from '@/components/marketing/navbar';
+import Pricing from '@/components/marketing/pricing';
+import { WhyChooseUs } from '@/components/marketing/why-choose-us';
 
 const HomePage = () => {
-    return (
-        <Wrapper className="py-20 relative">
-            <Hero />
-            <WhyChooseUs />
-            <Features />
-            <Analysis />
-            <Integration />
-            <Pricing />
-            <CTA />
-        </Wrapper>
-    )
+  return (
+    <>
+      <Wrapper className='pt-20 relative'>
+        <Header />
+        <Hero />
+        <WhyChooseUs />
+        <Features />
+        <Analysis />
+        <Integration />
+        <Pricing />
+        <CTA />
+      </Wrapper>
+      <Footer />
+    </>
+  );
 };
 
-
-
-export default HomePage
-
+export default HomePage;

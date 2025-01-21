@@ -42,10 +42,9 @@ export default function FeedbackDashboard() {
   const [ratingStats, setRatingStats] = useState<any>(null);
   const [npsData, setNpsData] = useState<any>(null);
 
-  const userId = '6781593cfac0e50db1c027a6';
   useEffect(() => {
     async function fetchFeedbacks() {
-      const data = await getUserFeedbacks(userId);
+      const data = await getUserFeedbacks();
       setFeedbacks(data);
 
       if (data.length > 0) {
@@ -54,7 +53,7 @@ export default function FeedbackDashboard() {
     }
 
     fetchFeedbacks();
-  }, [userId]);
+  }, []);
 
   useEffect(() => {
     async function fetchStats() {

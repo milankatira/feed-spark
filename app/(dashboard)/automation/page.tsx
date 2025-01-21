@@ -22,8 +22,7 @@ export default function WorkflowPage() {
   useEffect(() => {
     const loadWorkflows = async () => {
       setLoading(true);
-      const userId = '6781593cfac0e50db1c027a6';
-      const data = await fetchUserWorkflows(userId);
+      const data = await fetchUserWorkflows();
       setWorkflows(data);
       setLoading(false);
     };

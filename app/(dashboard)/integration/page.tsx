@@ -9,7 +9,6 @@ import { findConnectionByUserId } from '@/actions/connection.action';
 import { Loader2 } from 'lucide-react';
 
 export default function ConnectionsPage() {
-  const userId = '6781593cfac0e50db1c027a6';
 
   const [connections, setConnections] = useState({
     googleDrive: true,
@@ -23,7 +22,7 @@ export default function ConnectionsPage() {
   useEffect(() => {
     async function fetchConnections() {
       setLoading(true);
-      const data = await findConnectionByUserId(userId);
+      const data = await findConnectionByUserId();
 
       if (Array.isArray(data)) {
         data.forEach((connection) => {
@@ -41,7 +40,7 @@ export default function ConnectionsPage() {
     }
 
     fetchConnections();
-  }, [userId]);
+  }, []);
 
   const integrations = [
     {

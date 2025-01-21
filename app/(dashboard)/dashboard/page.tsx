@@ -26,7 +26,6 @@ export default function GetStartedPage() {
     }[]
   >([]);
   const [newOrigin, setNewOrigin] = useState('');
-  const [userId] = useState('6781593cfac0e50db1c027a6');
   const [error, setError] = useState('');
   const router = useRouter();
 
@@ -34,20 +33,20 @@ export default function GetStartedPage() {
   useEffect(() => {
     const loadOrigins = async () => {
       try {
-        const data = await fetchAuthorizedOrigins(userId);
+        const data = await fetchAuthorizedOrigins();
         setOrigins(data);
       } catch (err) {
         console.error('Error fetching origins:', err);
       }
     };
     loadOrigins();
-  }, [userId]);
+  }, []);
 
   // Add a new origin
   const handleAddOrigin = async () => {
     try {
       setError('');
-      const newEntry = await addAuthorizedOrigin(userId, newOrigin);
+      const newEntry = await addAuthorizedOrigin(newOrigin);
       setOrigins([...origins, newEntry]);
       setNewOrigin('');
 

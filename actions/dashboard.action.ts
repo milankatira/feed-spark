@@ -1,12 +1,14 @@
 'use server';
 
 import prisma from '@/lib/prisma';
+import { fetchCurrentUser } from './auth.action';
 
-export async function addAuthorizedOrigin(userId: string, origin: string) {
+export async function addAuthorizedOrigin(origin: string) {
   try {
+    const auth = await fetchCurrentUser();
     // Check if the origin already exists for the user
     const existingOrigin = await prisma.authorizedOrigin.findFirst({
-      where: { origin, userId },
+      where: { origin, userId: auth.id },
     });
     if (existingOrigin) {
       throw new Error('DUPLICATE_ORIGIN');
@@ -14,7 +16,7 @@ export async function addAuthorizedOrigin(userId: string, origin: string) {
 
     // Add the new origin
     const newOrigin = await prisma.authorizedOrigin.create({
-      data: { userId, origin },
+      data: { userId: auth.id, origin },
     });
     return newOrigin;
   } catch (error) {
@@ -33,10 +35,11 @@ export async function addAuthorizedOrigin(userId: string, origin: string) {
   }
 }
 
-export async function fetchAuthorizedOrigins(userId: string) {
+export async function fetchAuthorizedOrigins() {
   try {
+    const auth = await fetchCurrentUser();
     const origins = await prisma.authorizedOrigin.findMany({
-      where: { userId },
+      where: { userId: auth.id },
       orderBy: { createdAt: 'asc' },
     });
     return origins;

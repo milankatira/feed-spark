@@ -5,14 +5,15 @@ import prisma from '@/lib/prisma';
 import { FeedbackWithDetails, SectionData, ThemeData } from '@/types/feedback';
 import { Feedback, Theme } from '@prisma/client';
 import { ObjectId } from 'mongodb';
+import { fetchCurrentUser } from './auth.action';
 
 export async function createFeedback(
-  userId: string,
   title: string,
   description: string
 ): Promise<Feedback> {
   try {
-    const validUserId = new ObjectId(userId.trim());
+    const user = await fetchCurrentUser();
+    const validUserId = new ObjectId(user.id.trim());
 
     const theme: Theme = await prisma.theme.create({
       data: {
@@ -58,9 +59,10 @@ export async function createFeedback(
   }
 }
 
-export async function getFeedbackByUser(userId: string) {
+export async function getFeedbackByUser() {
   try {
-    const validUserId = new ObjectId(userId.trim());
+    const auth = await fetchCurrentUser();
+    const validUserId = new ObjectId(auth.id.trim());
 
     const feedbacks = await prisma.feedback.findMany({
       where: { userId: validUserId.toString() },
@@ -347,7 +349,10 @@ export async function deleteFeedback(
       });
     });
 
-    return { success: true, message: 'Feedback and all related data deleted successfully.' };
+    return {
+      success: true,
+      message: 'Feedback and all related data deleted successfully.',
+    };
   } catch (error) {
     console.error('Error deleting feedback:', error);
     throw new Error('Failed to delete feedback.');

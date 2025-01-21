@@ -1,10 +1,12 @@
 'use server';
 
 import prisma from '@/lib/prisma';
+import { fetchCurrentUser } from './auth.action';
 
-export async function getUserFeedbacks(userId: string) {
+export async function getUserFeedbacks() {
+  const auth = await fetchCurrentUser();
   return await prisma.feedback.findMany({
-    where: { userId },
+    where: { userId: auth.id },
     select: {
       id: true,
       title: true,

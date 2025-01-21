@@ -4,6 +4,7 @@
 
 import prisma from '@/lib/prisma';
 import axios from 'axios';
+import { fetchCurrentUser } from './auth.action';
 
 interface SlackAuthInfo {
   appId: string;
@@ -13,7 +14,6 @@ interface SlackAuthInfo {
   botUserId: string;
   teamId: string;
   teamName: string;
-  userId: string;
 }
 
 export interface Option {
@@ -35,11 +35,13 @@ export async function storeSlackUserInfo(auth: SlackAuthInfo) {
     include: { connections: true },
   });
 
+  const user = await fetchCurrentUser();
+
   // If the Slack account doesn't exist, create it
   if (!existingSlackAccount) {
     return await prisma.slack.create({
       data: {
-        userId: auth.userId,
+        userId: user.id,
         appId: auth.appId,
         authedUserId: auth.authedUserId,
         authedUserToken: auth.authedUserToken,
@@ -49,7 +51,7 @@ export async function storeSlackUserInfo(auth: SlackAuthInfo) {
         teamName: auth.teamName,
         connections: {
           create: {
-            userId: auth.userId,
+            userId: user.id,
             type: 'Slack',
           },
         },

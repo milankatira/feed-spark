@@ -1,23 +1,24 @@
 'use server';
 
 import prisma from '@/lib/prisma';
+import { fetchCurrentUser } from './auth.action';
 
 interface DiscordAuthInfo {
   channelId: string;
   webhookId: string;
   webhookName: string;
   webhookUrl: string;
-  userId: string;
   guildName: string;
   guildId: string;
 }
 
 export async function storeDiscordUserInfo(auth: DiscordAuthInfo) {
   if (!auth.webhookId) return;
+  const user = await fetchCurrentUser();
 
   // Check if the webhook exists for the user
   const existingWebhook = await prisma.discordWebhook.findFirst({
-    where: { userId: auth.userId },
+    where: { userId: user.id },
     include: {
       connections: {
         select: {

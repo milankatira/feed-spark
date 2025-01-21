@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use server';
-
 import prisma from '@/lib/prisma';
-export async function fetchUserWorkflows(userId: string) {
+import { fetchCurrentUser } from './auth.action';
+export async function fetchUserWorkflows() {
   try {
+    const auth = await fetchCurrentUser();
     const workflows = await prisma.workflow.findMany({
-      where: { userId },
+      where: { userId: auth.id },
       select: {
         id: true,
         title: true,
@@ -36,6 +37,7 @@ export async function saveWorkflowAutomation(workflowData: {
   customMessage: string;
   conditions: { field: string; operator: string; value: string }[];
 }) {
+  const auth = await fetchCurrentUser();
   try {
     const {
       title,
@@ -56,7 +58,7 @@ export async function saveWorkflowAutomation(workflowData: {
         destination,
         selectedFields,
         customMessage,
-        userId: '6781593cfac0e50db1c027a6',
+        userId: auth.id,
         publish: false,
         conditions: conditions && JSON.stringify(conditions), // Convert conditions to JSON
       },
