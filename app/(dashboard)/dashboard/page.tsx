@@ -14,8 +14,12 @@ import {
 import FeedbackDialog from '@/components/Feedback/feedback-dialog';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@clerk/nextjs';
+import { syncUserInDb } from '@/actions/auth.action';
 export default function GetStartedPage() {
   const { toast } = useToast();
+  const auth = useAuth();
+  console.log(auth.userId, 'auth');
   const [origins, setOrigins] = useState<
     {
       id: string;
@@ -39,6 +43,7 @@ export default function GetStartedPage() {
         console.error('Error fetching origins:', err);
       }
     };
+    syncUserInDb()
     loadOrigins();
   }, []);
 

@@ -4,7 +4,9 @@ import prisma from '@/lib/prisma';
 import { currentUser } from '@clerk/nextjs/server';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function syncUserInDb(auth: any) {
+export async function syncUserInDb() {
+  const auth = await currentUser();
+  if (!auth?.id) return;
   const user = await prisma.user.findFirst({
     where: { externalId: auth.id },
   });
@@ -12,7 +14,9 @@ export async function syncUserInDb(auth: any) {
   if (!user) {
     return await prisma.user.create({
       data: {
-        externalId: auth.id,
+        externalId: auth?.id,
+        imageUrl: auth.imageUrl!,
+        email: auth.emailAddresses[0].emailAddress!,
       },
     });
   }
