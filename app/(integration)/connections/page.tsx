@@ -63,7 +63,7 @@ const Page = (props: Props) => {
         });
 
         // Redirect to the dashboard
-        router.push('/dashboard');
+        router.push('/integration');
       } catch (error) {
         // Show error toast
         toast({

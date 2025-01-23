@@ -32,7 +32,7 @@ export async function storeDiscordUserInfo(auth: DiscordAuthInfo) {
   if (!existingWebhook) {
     return await prisma.discordWebhook.create({
       data: {
-        userId: auth.userId,
+        userId: user.id,
         webhookId: auth.webhookId,
         channelId: auth.channelId,
         guildId: auth.guildId,
@@ -41,7 +41,7 @@ export async function storeDiscordUserInfo(auth: DiscordAuthInfo) {
         guildName: auth.guildName,
         connections: {
           create: {
-            userId: auth.userId,
+            userId: user.id,
             type: 'Discord',
           },
         },
@@ -67,7 +67,7 @@ export async function storeDiscordUserInfo(auth: DiscordAuthInfo) {
   if (!existingChannelWebhook) {
     return await prisma.discordWebhook.create({
       data: {
-        userId: auth.userId,
+        userId: user.id,
         webhookId: auth.webhookId,
         channelId: auth.channelId,
         guildId: auth.guildId,
@@ -76,7 +76,7 @@ export async function storeDiscordUserInfo(auth: DiscordAuthInfo) {
         guildName: auth.guildName,
         connections: {
           create: {
-            userId: auth.userId,
+            userId: user.id,
             type: 'Discord',
           },
         },

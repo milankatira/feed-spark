@@ -1,4 +1,4 @@
-'use client'
+'use client';
 import {
   BarChart2,
   ChevronUp,
@@ -85,7 +85,7 @@ export function AppSidebar() {
   const { signOut } = useClerk();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);  // Add this line
+  const [dropdownOpen, setDropdownOpen] = useState(false); // Add this line
 
   const handleLogout = async () => {
     try {
@@ -98,8 +98,7 @@ export function AppSidebar() {
       router.push('/');
     } catch (_error) {
       toast({
-        title: `Error ${_error}`
-        ,
+        title: `Error ${_error}`,
         description: 'Failed to logout. Please try again.',
         variant: 'destructive',
       });
@@ -146,10 +145,14 @@ export function AppSidebar() {
                 className='w-[--radix-popper-anchor-width]'
               >
                 <DropdownMenuItem>
-                  <Link href='/settings' className="w-full">Account Settings</Link>
+                  <Link href='/settings' className='w-full'>
+                    Account Settings
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                  <Link href='/billing' className="w-full">Billing</Link>
+                  <Link href='/billing' className='w-full'>
+                    Billing
+                  </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
                   <button
@@ -167,19 +170,19 @@ export function AppSidebar() {
             </DropdownMenu>
 
             <Dialog open={open} onOpenChange={setOpen}>
-              <DialogContent className="sm:max-w-[425px]">
+              <DialogContent className='sm:max-w-[425px]'>
                 <DialogHeader>
                   <DialogTitle>Confirm Logout</DialogTitle>
                   <DialogDescription>
                     Are you sure you want to logout?
                   </DialogDescription>
                 </DialogHeader>
-                <DialogFooter className="space-x-2">
-                  <Button variant="outline" onClick={() => setOpen(false)}>
+                <DialogFooter className='space-x-2'>
+                  <Button variant='outline' onClick={() => setOpen(false)}>
                     Cancel
                   </Button>
                   <Button
-                    variant="default"
+                    variant='default'
                     onClick={() => {
                       handleLogout();
                       setOpen(false);

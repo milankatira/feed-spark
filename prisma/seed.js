@@ -10,67 +10,67 @@ async function main() {
   };
   console.log('User created: ', user);
 
-//   // 2. Create DiscordWebhook for the user
-//   const discordWebhook = await prisma.discordWebhook.create({
-//     data: {
-//       webhookId: 'discord-001',
-//       url: 'https://discord.com/api/webhooks/xyz',
-//       name: 'John\'s Discord',
-//       guildName: 'Discord Guild',
-//       guildId: 'guild-001',
-//       channelId: 'channel-001',
-//       user: {
-//         connect: { id: user.id },
-//       },
-//     },
-//   });
-//   console.log('DiscordWebhook created: ', discordWebhook);
+  //   // 2. Create DiscordWebhook for the user
+  //   const discordWebhook = await prisma.discordWebhook.create({
+  //     data: {
+  //       webhookId: 'discord-001',
+  //       url: 'https://discord.com/api/webhooks/xyz',
+  //       name: 'John\'s Discord',
+  //       guildName: 'Discord Guild',
+  //       guildId: 'guild-001',
+  //       channelId: 'channel-001',
+  //       user: {
+  //         connect: { id: user.id },
+  //       },
+  //     },
+  //   });
+  //   console.log('DiscordWebhook created: ', discordWebhook);
 
-//   // 3. Create Slack integration for the user
-//   const slack = await prisma.slack.create({
-//     data: {
-//       appId: 'slack-app-001',
-//       authedUserId: 'user-slack-001',
-//       authedUserToken: 'token-unique-slack-001',
-//       slackAccessToken: 'access-token-slack-001',
-//       botUserId: 'bot-slack-001',
-//       teamId: 'team-001',
-//       teamName: 'Slack Team',
-//       user: {
-//         connect: { id: user.id },
-//       },
-//     },
-//   });
-//   console.log('Slack created: ', slack);
+  //   // 3. Create Slack integration for the user
+  //   const slack = await prisma.slack.create({
+  //     data: {
+  //       appId: 'slack-app-001',
+  //       authedUserId: 'user-slack-001',
+  //       authedUserToken: 'token-unique-slack-001',
+  //       slackAccessToken: 'access-token-slack-001',
+  //       botUserId: 'bot-slack-001',
+  //       teamId: 'team-001',
+  //       teamName: 'Slack Team',
+  //       user: {
+  //         connect: { id: user.id },
+  //       },
+  //     },
+  //   });
+  //   console.log('Slack created: ', slack);
 
   // 4. Create AuthorizedOrigin for the user
-//   const authorizedOrigin = await prisma.authorizedOrigin.create({
-//     data: {
-//       origin: 'https://myapp.com',
-//       user: {
-//         connect: { id: user.id },
-//       },
-//     },
-//   });
-//   console.log('AuthorizedOrigin created: ', authorizedOrigin);
+  //   const authorizedOrigin = await prisma.authorizedOrigin.create({
+  //     data: {
+  //       origin: 'https://myapp.com',
+  //       user: {
+  //         connect: { id: user.id },
+  //       },
+  //     },
+  //   });
+  //   console.log('AuthorizedOrigin created: ', authorizedOrigin);
 
-//   // 5. Create a Workflow for the user
-//   const workflow = await prisma.workflow.create({
-//     data: {
-//       title: 'Welcome Campaign',
-//       alertType: 'Email',
-//       campaignId: 'campaign-001',
-//       destination: 'email@example.com',
-//       selectedFields: ['field-1', 'field-2'],
-//       customMessage: 'Hello! Welcome to our service.',
-//       conditions: { minRating: 4, region: 'US' },
-//       publish: true,
-//       user: {
-//         connect: { id: user.id },
-//       },
-//     },
-//   });
-//   console.log('Workflow created: ', workflow);
+  //   // 5. Create a Workflow for the user
+  //   const workflow = await prisma.workflow.create({
+  //     data: {
+  //       title: 'Welcome Campaign',
+  //       alertType: 'Email',
+  //       campaignId: 'campaign-001',
+  //       destination: 'email@example.com',
+  //       selectedFields: ['field-1', 'field-2'],
+  //       customMessage: 'Hello! Welcome to our service.',
+  //       conditions: { minRating: 4, region: 'US' },
+  //       publish: true,
+  //       user: {
+  //         connect: { id: user.id },
+  //       },
+  //     },
+  //   });
+  //   console.log('Workflow created: ', workflow);
 
   // 6. Create a Theme
   const theme = await prisma.theme.create({
@@ -90,9 +90,7 @@ async function main() {
       user: {
         connect: { id: user.id },
       },
-      theme: theme
-        ? { connect: { id: theme.id } }
-        : undefined,
+      theme: theme ? { connect: { id: theme.id } } : undefined,
     },
   });
   console.log('Feedback created: ', feedback);
@@ -174,31 +172,31 @@ async function main() {
 
   // 13. Update Connections: Connect the DiscordWebhook and Slack to a connection record.
   // Here, we create two separate connection documents.
-//   const discordConnection = await prisma.connections.create({
-//     data: {
-//       type: 'discord',
-//       discordWebhook: {
-//         connect: { id: discordWebhook.id },
-//       },
-//       user: {
-//         connect: { id: user.id },
-//       },
-//     },
-//   });
-//   console.log('Discord Connection created: ', discordConnection);
+  //   const discordConnection = await prisma.connections.create({
+  //     data: {
+  //       type: 'discord',
+  //       discordWebhook: {
+  //         connect: { id: discordWebhook.id },
+  //       },
+  //       user: {
+  //         connect: { id: user.id },
+  //       },
+  //     },
+  //   });
+  //   console.log('Discord Connection created: ', discordConnection);
 
-//   const slackConnection = await prisma.connections.create({
-//     data: {
-//       type: 'slack',
-//       slack: {
-//         connect: { id: slack.id },
-//       },
-//       user: {
-//         connect: { id: user.id },
-//       },
-//     },
-//   });
-//   console.log('Slack Connection created: ', slackConnection);
+  //   const slackConnection = await prisma.connections.create({
+  //     data: {
+  //       type: 'slack',
+  //       slack: {
+  //         connect: { id: slack.id },
+  //       },
+  //       user: {
+  //         connect: { id: user.id },
+  //       },
+  //     },
+  //   });
+  //   console.log('Slack Connection created: ', slackConnection);
 }
 
 main()

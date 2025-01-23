@@ -45,7 +45,8 @@ const CTA = () => {
             Understand Users Like Never Before
           </h2>
           <p className='text-sm md:text-lg text-center text-accent-foreground/80 max-w-2xl mx-auto mt-4'>
-            Empower your users, collect actionable insights, and optimize your product to boost engagement and retention.
+            Empower your users, collect actionable insights, and optimize your
+            product to boost engagement and retention.
           </p>
           <Link href='#pricing' className='mt-8'>
             <Button size='lg'>Get Started Free</Button>

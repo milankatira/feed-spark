@@ -46,27 +46,30 @@ export default function AccountActions() {
   };
 
   return (
-    <Card className="shadow-sm">
+    <Card className='shadow-sm'>
       <CardHeader>
-        <CardTitle className="text-xl">Account Actions</CardTitle>
+        <CardTitle className='text-xl'>Account Actions</CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardContent className='space-y-4'>
         {/* Logout Dialog */}
         <Dialog>
           <DialogTrigger asChild>
-            <Button variant="outline" className="w-full flex items-center gap-2">
-              <LogOut className="h-4 w-4" /> Logout
+            <Button
+              variant='outline'
+              className='w-full flex items-center gap-2'
+            >
+              <LogOut className='h-4 w-4' /> Logout
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className='sm:max-w-[425px]'>
             <DialogHeader>
               <DialogTitle>Confirm Logout</DialogTitle>
               <DialogDescription>
                 Are you sure you want to logout?
               </DialogDescription>
             </DialogHeader>
-            <DialogFooter className="space-x-2">
-              <Button variant="outline" onClick={() => { }}>
+            <DialogFooter className='space-x-2'>
+              <Button variant='outline' onClick={() => {}}>
                 Cancel
               </Button>
               <Button variant='default' onClick={handleLogout}>
@@ -80,25 +83,25 @@ export default function AccountActions() {
         <Dialog>
           <DialogTrigger asChild>
             <Button
-              variant="destructive"
-              className="w-full flex items-center gap-2"
+              variant='destructive'
+              className='w-full flex items-center gap-2'
             >
-              <Trash2 className="h-4 w-4" /> Delete Account
+              <Trash2 className='h-4 w-4' /> Delete Account
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[425px]">
+          <DialogContent className='sm:max-w-[425px]'>
             <DialogHeader>
               <DialogTitle>Confirm Delete Account</DialogTitle>
               <DialogDescription>
-                Are you sure you want to delete your account? This action
-                cannot be undone.
+                Are you sure you want to delete your account? This action cannot
+                be undone.
               </DialogDescription>
             </DialogHeader>
-            <DialogFooter className="space-x-2">
-              <Button variant="outline" onClick={() => { }}>
+            <DialogFooter className='space-x-2'>
+              <Button variant='outline' onClick={() => {}}>
                 Cancel
               </Button>
-              <Button variant="destructive" onClick={handleDeleteAccount}>
+              <Button variant='destructive' onClick={handleDeleteAccount}>
                 Delete
               </Button>
             </DialogFooter>

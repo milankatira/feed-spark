@@ -43,7 +43,7 @@ export default function GetStartedPage() {
         console.error('Error fetching origins:', err);
       }
     };
-    syncUserInDb()
+    syncUserInDb();
     loadOrigins();
   }, []);
 

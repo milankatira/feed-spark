@@ -112,9 +112,7 @@ export default function FeedbackPage() {
         <div className='flex flex-row gap-4 flex-wrap'>
           {filteredFeedbacks.map((feedback) => (
             <Link href={`feedback/${feedback.id}`} key={feedback.id}>
-              <Card
-                className='flex justify-between items-center px-4 py-3 transition rounded-lg cursor-pointer w-full max-w-96'
-              >
+              <Card className='flex justify-between items-center px-4 py-3 transition rounded-lg cursor-pointer w-full max-w-96'>
                 <div className='flex items-center gap-4'>
                   <div className='h-8 w-8 flex items-center justify-center rounded-full uppercase'>
                     {feedback.title.charAt(0)}

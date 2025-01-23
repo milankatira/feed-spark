@@ -12,35 +12,36 @@ const feedbackScores = [
 
 const FeedbackScores = () => {
   return (
-    <div className="relative w-full py-20">
+    <div className='relative w-full py-20'>
       <Container>
         <motion.div
-          className="text-center max-w-3xl mx-auto mb-12"
+          className='text-center max-w-3xl mx-auto mb-12'
           initial={{ opacity: 0, y: -20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
         >
-          <h2 className="text-2xl md:text-4xl lg:text-5xl font-heading font-medium leading-snug">
+          <h2 className='text-2xl md:text-4xl lg:text-5xl font-heading font-medium leading-snug'>
             Feedback Ratings at a Glance
           </h2>
-          <p className="text-base md:text-lg text-accent-foreground/80 mt-4">
-            Understand how users feel about different aspects of your product through scores and sentiment analysis.
+          <p className='text-base md:text-lg text-accent-foreground/80 mt-4'>
+            Understand how users feel about different aspects of your product
+            through scores and sentiment analysis.
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
           {feedbackScores.map((feedback, index) => (
             <motion.div
               key={index}
-              className="rounded-xl bg-background/30 border border-border/50 p-6 text-center space-y-4"
+              className='rounded-xl bg-background/30 border border-border/50 p-6 text-center space-y-4'
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: index * 0.2 }}
             >
-              <h3 className="text-xl font-semibold">{feedback.category}</h3>
-              <div className="flex items-center justify-center space-x-2">
+              <h3 className='text-xl font-semibold'>{feedback.category}</h3>
+              <div className='flex items-center justify-center space-x-2'>
                 {[...Array(5)].map((_, i) => (
                   <StarIcon
                     key={i}
@@ -52,20 +53,21 @@ const FeedbackScores = () => {
                   />
                 ))}
               </div>
-              <p className="text-sm text-muted-foreground">
-                Score: <span className="font-semibold">{feedback.score}</span> ({feedback.votes} votes)
+              <p className='text-sm text-muted-foreground'>
+                Score: <span className='font-semibold'>{feedback.score}</span> (
+                {feedback.votes} votes)
               </p>
-              <div className="flex justify-center items-center space-x-2">
+              <div className='flex justify-center items-center space-x-2'>
                 {feedback.sentiment === 'Positive' && (
-                  <ThumbsUpIcon className="text-green-500 h-6 w-6" />
+                  <ThumbsUpIcon className='text-green-500 h-6 w-6' />
                 )}
                 {feedback.sentiment === 'Neutral' && (
-                  <div className="text-yellow-500 text-sm">😐 Neutral</div>
+                  <div className='text-yellow-500 text-sm'>😐 Neutral</div>
                 )}
                 {feedback.sentiment === 'Negative' && (
-                  <ThumbsDownIcon className="text-red-500 h-6 w-6" />
+                  <ThumbsDownIcon className='text-red-500 h-6 w-6' />
                 )}
-                <span className="text-sm font-medium">
+                <span className='text-sm font-medium'>
                   {feedback.sentiment}
                 </span>
               </div>

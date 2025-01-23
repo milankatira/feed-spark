@@ -9,7 +9,6 @@ import { findConnectionByUserId } from '@/actions/connection.action';
 import { Loader2 } from 'lucide-react';
 
 export default function ConnectionsPage() {
-
   const [connections, setConnections] = useState({
     googleDrive: true,
     discord: false,
@@ -98,6 +97,16 @@ export default function ConnectionsPage() {
               <Button
                 variant={integration.isConnected ? 'ghost' : 'default'}
                 className='px-4 py-2 text-sm'
+                onClick={() => {
+                  if (!integration.isConnected) {
+                    // Redirect based on integration type
+                    const redirectUrl =
+                      integration.name === 'Discord'
+                        ? process.env.NEXT_PUBLIC_DISCORD_REDIRECT
+                        : process.env.NEXT_PUBLIC_SLACK_REDIRECT;
+                    window.location.href = redirectUrl || '#';
+                  }
+                }}
               >
                 {loading
                   ? 'Loading...'

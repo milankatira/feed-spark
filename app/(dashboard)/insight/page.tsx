@@ -140,8 +140,8 @@ export default function FeedbackDashboard() {
   // Loading States
   if (!ratingStats || !npsData)
     return (
-      <div className="flex justify-center items-center py-20 w-[70vw]">
-        <Loader2 className="animate-spin h-6 w-6 text-muted-foreground" />
+      <div className='flex justify-center items-center py-20 w-[70vw]'>
+        <Loader2 className='animate-spin h-6 w-6 text-muted-foreground' />
       </div>
     );
 
@@ -149,9 +149,9 @@ export default function FeedbackDashboard() {
   const { npsScore, promoters, passives, detractors, totalResponses } = npsData;
 
   return (
-    <div className="space-y-6 p-6">
+    <div className='space-y-6 p-6'>
       {/* Feedback Selection */}
-      <Card className="max-w-[400px]">
+      <Card className='max-w-[400px]'>
         <CardHeader>
           <CardTitle>Select Feedback Form</CardTitle>
         </CardHeader>
@@ -161,7 +161,7 @@ export default function FeedbackDashboard() {
             onValueChange={(value) => setSelectedFeedbackId(value)}
           >
             <SelectTrigger>
-              <SelectValue placeholder="Select Feedback Form" />
+              <SelectValue placeholder='Select Feedback Form' />
             </SelectTrigger>
             <SelectContent>
               {feedbacks.map((feedback) => (
@@ -175,15 +175,15 @@ export default function FeedbackDashboard() {
       </Card>
 
       {/* Ratings and NPS */}
-      <div className="flex gap-5 flex-row w-full">
+      <div className='flex gap-5 flex-row w-full'>
         {/* Rating Stats */}
-        <Card className="p-4 w-full">
+        <Card className='p-4 w-full'>
           <CardHeader>
             <CardTitle>Rating Statistics</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center space-x-2">
-              <span className="text-2xl font-bold">{averageRating}</span>
+          <CardContent className='space-y-6'>
+            <div className='flex items-center space-x-2'>
+              <span className='text-2xl font-bold'>{averageRating}</span>
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
@@ -195,11 +195,11 @@ export default function FeedbackDashboard() {
                   }
                 />
               ))}
-              <span className="text-sm text-gray-500">
+              <span className='text-sm text-gray-500'>
                 ({totalRatings} ratings)
               </span>
             </div>
-            <div className="space-y-2">
+            <div className='space-y-2'>
               {[5, 4, 3, 2, 1].map((star) => {
                 const count = ratingCounts[star] || 0;
                 const percentage = totalRatings
@@ -207,14 +207,14 @@ export default function FeedbackDashboard() {
                   : '0.00';
 
                 return (
-                  <div key={star} className="flex items-center space-x-2">
-                    <div className="flex items-center space-x-1 w-10">
+                  <div key={star} className='flex items-center space-x-2'>
+                    <div className='flex items-center space-x-1 w-10'>
                       <span>{star}</span>
-                      <Star className="text-yellow-400" size={16} />
+                      <Star className='text-yellow-400' size={16} />
                     </div>
-                    <div className="w-48 bg-gray-700 rounded-full h-2.5">
+                    <div className='w-48 bg-gray-700 rounded-full h-2.5'>
                       <div
-                        className="bg-yellow-400 h-2.5 rounded-full"
+                        className='bg-yellow-400 h-2.5 rounded-full'
                         style={{ width: `${percentage}%` }}
                       />
                     </div>
@@ -229,16 +229,16 @@ export default function FeedbackDashboard() {
         </Card>
 
         {/* NPS */}
-        <Card className="p-4 w-full">
+        <Card className='p-4 w-full'>
           <CardHeader>
             <CardTitle>Net Promoter Score (NPS)</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-5xl font-bold text-center">
+          <CardContent className='space-y-4'>
+            <div className='text-5xl font-bold text-center'>
               {npsScore}
-              <span className="text-lg text-gray-500"> / 100</span>
+              <span className='text-lg text-gray-500'> / 100</span>
             </div>
-            <div className="space-y-2">
+            <div className='space-y-2'>
               <p>⭐ Promoters (9-10): {promoters}</p>
               <p>😐 Passives (7-8): {passives}</p>
               <p>👎 Detractors (0-6): {detractors}</p>
@@ -249,8 +249,8 @@ export default function FeedbackDashboard() {
       </div>
 
       {/* Locations and Submissions */}
-      <div className="flex gap-5 flex-row w-full">
-        <Card className="w-full">
+      <div className='flex gap-5 flex-row w-full'>
+        <Card className='w-full'>
           <CardHeader>
             <CardTitle>All Locations</CardTitle>
           </CardHeader>
@@ -259,7 +259,7 @@ export default function FeedbackDashboard() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Country</TableHead>
-                  <TableHead className="text-right">Feedbacks</TableHead>
+                  <TableHead className='text-right'>Feedbacks</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -267,7 +267,7 @@ export default function FeedbackDashboard() {
                   locationStats.map((loc) => (
                     <TableRow key={loc.country}>
                       <TableCell>{loc.country || 'Unknown'}</TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className='text-right'>
                         {loc._count.country}
                       </TableCell>
                     </TableRow>
@@ -283,12 +283,12 @@ export default function FeedbackDashboard() {
         </Card>
 
         {selectedFeedbackId && (
-          <Card className="w-full">
+          <Card className='w-full'>
             <CardHeader>
               <CardTitle>Total Submissions</CardTitle>
             </CardHeader>
             <CardContent>
-              <h1 className="text-4xl font-bold">{submissionCount}</h1>
+              <h1 className='text-4xl font-bold'>{submissionCount}</h1>
             </CardContent>
           </Card>
         )}
@@ -298,13 +298,14 @@ export default function FeedbackDashboard() {
       <div>
         {sections.length > 0 ? (
           <Tabs defaultValue={sections[0].id}>
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className='grid w-full grid-cols-3'>
               {sections
-                .filter((section) => section.type !== 'CONTACT_US').map((section) => (
+                .filter((section) => section.type !== 'CONTACT_US')
+                .map((section) => (
                   <TabsTrigger
                     key={section.id}
                     value={section.id}
-                    className="whitespace-nowrap"
+                    className='whitespace-nowrap'
                   >
                     {section.title}
                   </TabsTrigger>
@@ -334,17 +335,23 @@ export default function FeedbackDashboard() {
                             <TableRow key={submission.submissionId}>
                               <TableCell>{submission.submissionId}</TableCell>
                               <TableCell>
-                                <div className="space-y-2">
-                                  {submission.fields.map((field: any, index: number) => (
-                                    <div key={index} className="flex gap-2">
-                                      <span className="font-medium">{field.label}:</span>
-                                      <span>{field.answer}</span>
-                                    </div>
-                                  ))}
+                                <div className='space-y-2'>
+                                  {submission.fields.map(
+                                    (field: any, index: number) => (
+                                      <div key={index} className='flex gap-2'>
+                                        <span className='font-medium'>
+                                          {field.label}:
+                                        </span>
+                                        <span>{field.answer}</span>
+                                      </div>
+                                    )
+                                  )}
                                 </div>
                               </TableCell>
                               <TableCell>
-                                {new Date(submission.createdAt).toLocaleString()}
+                                {new Date(
+                                  submission.createdAt
+                                ).toLocaleString()}
                               </TableCell>
                             </TableRow>
                           ))}
