@@ -157,16 +157,16 @@ export async function POST(req: NextRequest) {
     );
 
     // 📤 Send to Slack
-    if (slackAccount) {
-      const slackAccessToken = slackAccount.slackAccessToken;
-      const slackChannels = await listBotChannels(slackAccessToken);
-      await postMessageToSlack(slackAccessToken, slackChannels, slackMessage);
-    }
+    // if (slackAccount) {
+    //   const slackAccessToken = slackAccount.slackAccessToken;
+    //   const slackChannels = await listBotChannels(slackAccessToken);
+    //   await postMessageToSlack(slackAccessToken, slackChannels, slackMessage);
+    // }
 
-    // 📤 Send to Discord
-    if (discordWebhook) {
-      await postMessageToDiscord(discordWebhook.url, discordMessage);
-    }
+    // // 📤 Send to Discord
+    // if (discordWebhook) {
+    //   await postMessageToDiscord(discordWebhook.url, discordMessage);
+    // }
 
     return NextResponse.json(
       {

@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev --experimental-https",
+    "me":"next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
     "lint:fix": "eslint --fix --ext .js,.jsx",
     "lint:check": "next lint",
-    "format": "prettier --write . && npm run lint:fix && npm run lint:fix"
+    "format": "prettier --write . && npm run lint:fix && npm run lint:fix",
+    "seed": "node prisma/seed.js"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.9.9",

@@ -5,7 +5,6 @@ import { useState } from 'react';
 
 export default function NotificationSettings() {
   const [emailNotif, setEmailNotif] = useState(true);
-  const [smsNotif, setSmsNotif] = useState(false);
 
   return (
     <Card className='shadow-sm'>
@@ -16,10 +15,6 @@ export default function NotificationSettings() {
         <div className='flex items-center justify-between'>
           <Label>Email Notifications</Label>
           <Switch checked={emailNotif} onCheckedChange={setEmailNotif} />
-        </div>
-        <div className='flex items-center justify-between'>
-          <Label>SMS Notifications</Label>
-          <Switch checked={smsNotif} onCheckedChange={setSmsNotif} />
         </div>
       </CardContent>
     </Card>

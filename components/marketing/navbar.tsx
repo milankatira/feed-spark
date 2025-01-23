@@ -65,7 +65,7 @@ export function Header() {
             <SignedOut>
 
               <Button className="hidden md:inline-flex bg-gradient-to-r from-violet-500 to-blue-500 text-white hover:from-violet-600 hover:to-blue-600">
-                <SignInButton />
+                <SignInButton fallbackRedirectUrl='/dashboard' forceRedirectUrl='/dashboard' />
               </Button>
             </SignedOut>
 

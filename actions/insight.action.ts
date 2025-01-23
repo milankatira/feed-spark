@@ -27,6 +27,7 @@ export async function getSectionsByFeedbackId(feedbackId: string) {
       id: true,
       title: true,
       description: true,
+      type: true,
     },
   });
 }

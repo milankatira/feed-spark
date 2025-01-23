@@ -1,3 +1,4 @@
+'use client'
 import {
   BarChart2,
   ChevronUp,
@@ -30,6 +31,19 @@ import {
 
 import { UserButton } from '@clerk/nextjs';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useClerk } from '@clerk/nextjs';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { useState } from 'react';
 
 // Updated Menu Items with Automation and Integration
 const items = [
@@ -65,7 +79,33 @@ const items = [
   },
 ];
 
+// Add this near the top of the component
 export function AppSidebar() {
+  const router = useRouter();
+  const { signOut } = useClerk();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);  // Add this line
+
+  const handleLogout = async () => {
+    try {
+      await signOut();
+      toast({
+        title: 'Logged out',
+        description: 'You have successfully logged out.',
+        variant: 'default',
+      });
+      router.push('/');
+    } catch (_error) {
+      toast({
+        title: `Error ${_error}`
+        ,
+        description: 'Failed to logout. Please try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
   return (
     <Sidebar>
       <SidebarContent>
@@ -94,7 +134,7 @@ export function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <DropdownMenu>
+            <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton>
                   <UserButton />
@@ -106,19 +146,50 @@ export function AppSidebar() {
                 className='w-[--radix-popper-anchor-width]'
               >
                 <DropdownMenuItem>
-                  <a href='/settings'>Account Settings</a>
+                  <Link href='/settings' className="w-full">Account Settings</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                  <a href='/billing'>Billing</a>
+                  <Link href='/billing' className="w-full">Billing</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                  <a href='/logout' className='text-red-500 flex items-center'>
+                  <button
+                    className='text-red-500 flex items-center w-full'
+                    onClick={() => {
+                      setDropdownOpen(false);
+                      setOpen(true);
+                    }}
+                  >
                     <LogOut size={16} className='mr-2' />
                     Sign Out
-                  </a>
+                  </button>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+
+            <Dialog open={open} onOpenChange={setOpen}>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Confirm Logout</DialogTitle>
+                  <DialogDescription>
+                    Are you sure you want to logout?
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter className="space-x-2">
+                  <Button variant="outline" onClick={() => setOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="default"
+                    onClick={() => {
+                      handleLogout();
+                      setOpen(false);
+                    }}
+                  >
+                    Logout
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarFooter>

@@ -18,7 +18,7 @@ const DynamicBreadcrumb: React.FC = () => {
   const pathSegments = pathname.split('/').filter(Boolean);
 
   return (
-    <Breadcrumb>
+    <Breadcrumb className='mt-2'>
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink asChild>

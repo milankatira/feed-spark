@@ -21,6 +21,7 @@ import {
 import { deleteFeedback, getFeedbackByUser } from '@/actions/feedback.action';
 import FeedbackDialog from '@/components/Feedback/feedback-dialog';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 interface Feedback {
   id: string;
@@ -110,56 +111,66 @@ export default function FeedbackPage() {
       ) : (
         <div className='flex flex-row gap-4 flex-wrap'>
           {filteredFeedbacks.map((feedback) => (
-            <Card
-              key={feedback.id}
-              className='flex justify-between items-center px-4 py-3 transition rounded-lg cursor-pointer w-full max-w-96'
-            >
-              <div className='flex items-center gap-4'>
-                <div className='h-8 w-8 flex items-center justify-center rounded-full uppercase'>
-                  {feedback.title.charAt(0)}
+            <Link href={`feedback/${feedback.id}`} key={feedback.id}>
+              <Card
+                className='flex justify-between items-center px-4 py-3 transition rounded-lg cursor-pointer w-full max-w-96'
+              >
+                <div className='flex items-center gap-4'>
+                  <div className='h-8 w-8 flex items-center justify-center rounded-full uppercase'>
+                    {feedback.title.charAt(0)}
+                  </div>
+                  <div>
+                    <h2 className='font-medium'>{feedback.title}</h2>
+                    <p className='text-xs text-muted-foreground'>
+                      {feedback.description}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className='font-medium'>{feedback.title}</h2>
-                  <p className='text-xs text-muted-foreground'>
-                    {feedback.description}
-                  </p>
-                </div>
-              </div>
 
-              <div className='flex items-center gap-2'>
-                {/* 3-Dot Menu */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant='ghost' size='icon'>
-                      <MoreVertical className='h-5 w-5' />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align='end'>
-                    <DropdownMenuItem
-                      onClick={() => handleEdit(feedback.id)}
-                      className='cursor-pointer'
-                    >
-                      <Pencil className='h-4 w-4 mr-2' />
-                      Edit
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => handleDelete(feedback.id)}
-                      className='cursor-pointer text-red-500'
-                    >
-                      <Trash2 className='h-4 w-4 mr-2' />
-                      Delete
-                    </DropdownMenuItem>
-                    <DropdownMenuItem
-                      onClick={() => handleView(feedback.id)}
-                      className='cursor-pointer'
-                    >
-                      <Eye className='h-4 w-4 mr-2' />
-                      View
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </Card>
+                <div className='flex items-center gap-2 ml-20'>
+                  {/* 3-Dot Menu */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant='ghost' size='icon'>
+                        <MoreVertical className='h-5 w-5' />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align='end'>
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleEdit(feedback.id);
+                        }}
+                        className='cursor-pointer'
+                      >
+                        <Pencil className='h-4 w-4 mr-2' />
+                        Edit
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(feedback.id);
+                        }}
+                        className='cursor-pointer text-red-500'
+                      >
+                        <Trash2 className='h-4 w-4 mr-2' />
+                        Delete
+                      </DropdownMenuItem>
+                      <DropdownMenuItem
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleView(feedback.id);
+                        }}
+                        className='cursor-pointer'
+                      >
+                        <Eye className='h-4 w-4 mr-2' />
+                        View
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </Card>
+            </Link>
           ))}
         </div>
       )}
