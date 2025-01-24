@@ -6,31 +6,23 @@ import { listBotChannels, postMessageToSlack } from '@/lib/slack';
 import { postMessageToDiscord } from '@/lib/discord';
 
 // 📝 Function to Format Messages Dynamically
-function formatMessage(
-  feedbackTitle: string,
-  sections: any[],
+function formatCustomMessage(
+  customMessage: string,
   responses: any[],
-  formFields: any[],
-  platform: 'slack' | 'discord'
+  formFields: any[]
 ) {
-  const bold = platform === 'slack' ? '*' : '**'; // One * for Slack, Two ** for Discord
-  let messageContent = `${bold}📢 New Feedback Submission: ${feedbackTitle}${bold}\n\n`;
+  let formattedMessage = customMessage;
 
-  sections.forEach((section) => {
-    messageContent += `${bold}📂 Section:${bold} ${section.title.replace(/your/gi, "user's")}\n`;
-    responses
-      .filter((res: any) => res.sectionId === section.id)
-      .forEach((res: any) => {
-        const field = formFields.find((ff) => ff.id === res.formFieldId);
-        const label =
-          field?.label.replace(/your/gi, "user's") || 'Unknown Field';
-        const answer = res.answer.replace(/your/gi, "user's");
-        messageContent += `• ${bold}${label}:${bold} ${answer}\n`;
-      });
-    messageContent += `\n`;
+  responses.forEach((res) => {
+    const field = formFields.find((ff) => ff.id === res.formFieldId);
+    const label = field?.label || 'Unknown Field';
+    formattedMessage = formattedMessage.replace(
+      new RegExp(`@${label}`, 'gi'),
+      res.answer || ''
+    );
   });
 
-  return messageContent;
+  return formattedMessage;
 }
 
 export async function POST(req: NextRequest) {
@@ -109,12 +101,19 @@ export async function POST(req: NextRequest) {
     await prisma.response.createMany({
       data: responseData,
     });
+    console.log(feedbackId, 'feedbackId');
 
     // 🔍 Retrieve Feedback and User Information
     const feedback = await prisma.feedback.findUnique({
       where: { id: feedbackId },
       include: {
-        user: { include: { slackAccounts: true, discordWebhooks: true } },
+        user: {
+          include: {
+            slackAccounts: true,
+            discordWebhooks: true,
+            Workflows: true,
+          },
+        },
       },
     });
 
@@ -125,47 +124,67 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const slackAccount = feedback.user.slackAccounts[0];
-    const discordWebhook = feedback.user.discordWebhooks[0];
+    const { Workflows, slackAccounts, discordWebhooks } = feedback.user;
+    // need to filter with user id
+    const workflow = Workflows.find(
+      (wf) => wf.alertType === 'Feedback Complete' && wf.publish
+    );
+
+    if (!workflow) {
+      console.log(`No active workflow found for Feedback ID: ${feedbackId}`);
+      return NextResponse.json(
+        { message: 'No active workflow for this feedback.' },
+        { status: 200 }
+      );
+    }
+
+    const selectedFields = workflow.selectedFields;
+    const destination = workflow.destination.toLowerCase();
+
+    const matchingFields = responses.filter((res: { formFieldId: string }) =>
+      selectedFields.includes(res.formFieldId)
+    );
+
+    if (matchingFields.length === 0) {
+      console.log(
+        `No matching fields in workflow for Feedback ID: ${feedbackId}`
+      );
+      return NextResponse.json(
+        { message: 'No matching fields for this workflow.' },
+        { status: 200 }
+      );
+    }
 
     // 🔍 Fetch FormField and Section Details for Responses
     const formFieldIds = responses.map((res: any) => res.formFieldId);
-    const sectionIds = responses.map((res: any) => res.sectionId);
 
     const formFields = await prisma.formField.findMany({
       where: { id: { in: formFieldIds } },
     });
 
-    const sections = await prisma.section.findMany({
-      where: { id: { in: sectionIds } },
-    });
-
-    // 📝 Format Messages
-    const slackMessage = formatMessage(
-      feedback.title,
-      sections,
+    // 📝 Format Custom Message
+    const customMessage = formatCustomMessage(
+      workflow.customMessage,
       responses,
-      formFields,
-      'slack'
-    );
-    const discordMessage = formatMessage(
-      feedback.title,
-      sections,
-      responses,
-      formFields,
-      'discord'
+      formFields
     );
 
-    // 📤 Send to Slack
-    if (slackAccount) {
+    // 📤 Send Notifications Based on Workflow Destination
+    if (destination === 'slack' && slackAccounts.length > 0) {
+      const slackAccount = slackAccounts[0];
       const slackAccessToken = slackAccount.slackAccessToken;
       const slackChannels = await listBotChannels(slackAccessToken);
-      await postMessageToSlack(slackAccessToken, slackChannels, slackMessage);
-    }
 
-    // 📤 Send to Discord
-    if (discordWebhook) {
-      await postMessageToDiscord(discordWebhook.url, discordMessage);
+      console.log(`Sending message to Slack for Feedback ID: ${feedbackId}`);
+      await postMessageToSlack(slackAccessToken, slackChannels, customMessage);
+    } else if (destination === 'discord' && discordWebhooks.length > 0) {
+      const discordWebhook = discordWebhooks[0];
+      console.log(`Sending message to Discord for Feedback ID: ${feedbackId}`);
+      await postMessageToDiscord(discordWebhook.url, customMessage);
+    } else {
+      console.log(
+        `Invalid or unsupported destination: ${workflow.destination}`
+      );
     }
 
     return NextResponse.json(

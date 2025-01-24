@@ -70,6 +70,7 @@ export default function FlowCanvas({
   useEffect(() => {
     setNodes(internalNodes);
     setEdges(internalEdges);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [internalNodes, internalEdges]);
 
   return (

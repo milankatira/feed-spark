@@ -26,12 +26,14 @@ interface Campaign {
   description: string;
   feedbackTitle: string;
   sections: Section[];
+  feedbackId: string;
 }
 
 interface Section {
   id: string;
   title: string;
   description: string;
+  feedbackId: string;
 }
 
 interface FieldSuggestion {
@@ -70,7 +72,7 @@ export default function WorkflowDetailsPage() {
     const loadCampaigns = async () => {
       try {
         const data = await fetchCampaignsWithSections();
-        setCampaigns(data as Campaign[]);
+        setCampaigns(data as unknown as Campaign[]);
       } catch (error) {
         toast({
           title: 'Error',
@@ -115,8 +117,11 @@ export default function WorkflowDetailsPage() {
     setConditions(updatedConditions);
   };
 
+  const [feedbackId, setFeedbackId] = useState<string>('');
+
   const handleSaveWorkflow = async () => {
     setLoading(true);
+
     try {
       await saveWorkflowAutomation({
         title,
@@ -126,6 +131,7 @@ export default function WorkflowDetailsPage() {
         selectedFields: selectedFields.map((field) => field.id),
         customMessage,
         conditions,
+        feedbackId,
       });
       toast({
         title: 'Success',
@@ -225,7 +231,20 @@ export default function WorkflowDetailsPage() {
       {/* Campaign Dropdown */}
       <div className='mb-4'>
         <label className='block mb-2 font-medium'>Campaign</label>
-        <Select onValueChange={setSelectedCampaign} value={selectedCampaign}>
+        <Select
+          value={selectedCampaign}
+          onValueChange={(campaignId) => {
+            setSelectedCampaign(campaignId);
+            const selectedCampaignData = campaigns.find(
+              (c) => c.id === campaignId
+            );
+            if (selectedCampaignData) {
+              const feedbackIdFromCampaign = selectedCampaignData?.feedbackId;
+
+              setFeedbackId(feedbackIdFromCampaign || '');
+            }
+          }}
+        >
           <SelectTrigger>
             <SelectValue placeholder='Select a campaign' />
           </SelectTrigger>

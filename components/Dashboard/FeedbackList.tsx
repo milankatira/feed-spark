@@ -23,11 +23,12 @@ export default function FeedbackList({ userId }: FeedbackListProps) {
   useEffect(() => {
     const fetchFeedbacks = async () => {
       try {
-        const data = await getFeedbackByUser(userId);
+        const data = await getFeedbackByUser();
         if (!data) return;
         setFeedbacks(
           data.map((feedback) => ({
             ...feedback,
+            status: 'pending', // Add default status since it's required by Feedback interface
             createdAt: feedback.createdAt.toISOString(),
           }))
         );

@@ -36,6 +36,7 @@ export async function saveWorkflowAutomation(workflowData: {
   selectedFields: string[];
   customMessage: string;
   conditions: { field: string; operator: string; value: string }[];
+  feedbackId?: string;
 }) {
   const auth = await fetchCurrentUser();
   try {
@@ -47,6 +48,7 @@ export async function saveWorkflowAutomation(workflowData: {
       selectedFields,
       customMessage,
       conditions,
+      feedbackId,
     } = workflowData;
 
     // Save workflow in the database
@@ -60,6 +62,7 @@ export async function saveWorkflowAutomation(workflowData: {
         customMessage,
         userId: auth.id,
         publish: false,
+        feedbackId: feedbackId || '',
         conditions: conditions && JSON.stringify(conditions), // Convert conditions to JSON
       },
     });

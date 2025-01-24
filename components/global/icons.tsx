@@ -188,7 +188,7 @@ const Icons = {
       />
     </svg>
   ),
-  discord: (props: LucideProps) => (
+  discord: () => (
     <svg
       xmlns='http://www.w3.org/2000/svg'
       x='0px'
@@ -203,7 +203,7 @@ const Icons = {
       ></path>
     </svg>
   ),
-  slack: (props: LucideProps) => (
+  slack: () => (
     <svg
       xmlns='http://www.w3.org/2000/svg'
       x='0px'
@@ -246,7 +246,7 @@ const Icons = {
       ></path>
     </svg>
   ),
-  gmail: (props: LucideProps) => (
+  gmail: () => (
     <svg
       xmlns='http://www.w3.org/2000/svg'
       x='0px'

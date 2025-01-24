@@ -50,17 +50,6 @@ const Integration = () => {
     }
   };
 
-  const getIconSizeClasses = (size: string) => {
-    switch (size) {
-      case 'medium':
-        return 'size-7';
-      case 'small':
-        return 'size-5';
-      default:
-        return 'size-7';
-    }
-  };
-
   return (
     <div className='relative flex flex-col items-center justify-center w-full py-20'>
       {/* Title Section */}
@@ -124,12 +113,7 @@ const Integration = () => {
                 platform.className
               )}
             >
-              <platform.icon
-                className={cn(
-                  'size-auto text-foreground',
-                  getIconSizeClasses(platform.iconSize)
-                )}
-              />
+              <platform.icon />
             </div>
           ))}
         </div>

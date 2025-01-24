@@ -6,7 +6,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Card } from '@/components/ui/card';
-import { FormField } from '@prisma/client';
 
 interface FormFieldData {
   id: string;
@@ -179,75 +178,6 @@ function SubmitButton() {
     <Button type='submit' className='w-full'>
       Submit
     </Button>
-  );
-}
-
-// ✅ Forms for Each Section
-function GeneralFeedbackForm() {
-  return (
-    <FormWrapper
-      title='General Feedback'
-      description='Please share your feedback below.'
-    >
-      <InputField label='Your Name' placeholder='Enter your name' />
-      <InputField
-        label='Your Email'
-        placeholder='Enter your email'
-        type='email'
-      />
-      <TextareaField
-        label='Your Feedback'
-        placeholder='Share your feedback here...'
-      />
-      <SubmitButton />
-    </FormWrapper>
-  );
-}
-
-function BugReportForm() {
-  return (
-    <FormWrapper
-      title='Report a Bug'
-      description='Help us improve by reporting bugs.'
-    >
-      <InputField label='Bug Title' placeholder='Enter bug title' />
-      <TextareaField
-        label='Bug Description'
-        placeholder='Describe the bug in detail'
-      />
-      <SubmitButton />
-    </FormWrapper>
-  );
-}
-
-function FeatureRequestForm() {
-  return (
-    <FormWrapper
-      title='Request a Feature'
-      description='Suggest a new feature for us.'
-    >
-      <InputField label='Feature Title' placeholder='Enter feature title' />
-      <TextareaField
-        label='Feature Description'
-        placeholder='Describe the feature idea'
-      />
-      <SubmitButton />
-    </FormWrapper>
-  );
-}
-
-function ContactUsForm() {
-  return (
-    <FormWrapper title='Contact Us' description="We'd love to hear from you!">
-      <InputField label='Your Name' placeholder='Enter your name' />
-      <InputField
-        label='Your Email'
-        placeholder='Enter your email'
-        type='email'
-      />
-      <TextareaField label='Your Message' placeholder='How can we help you?' />
-      <SubmitButton />
-    </FormWrapper>
   );
 }
 

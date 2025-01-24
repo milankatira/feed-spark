@@ -2,14 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  X,
-  MessageSquare,
-  BugPlay,
-  Lightbulb,
-  Bell,
-  BarChart,
-} from 'lucide-react';
+import { X, MessageSquare, Lightbulb, Bell, BarChart } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 type FeatureType = 'feedback' | 'alerts' | 'analysis' | 'custom';
@@ -182,11 +175,13 @@ export function WhyChooseUs() {
       const nextIndex = (currentIndex + 1) % featureTypes.length;
       return featureTypes[nextIndex];
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const intervalId = setInterval(switchFeature, 2000);
     return () => clearInterval(intervalId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleFeatureClick = (feature: FeatureType) => {

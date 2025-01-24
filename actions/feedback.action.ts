@@ -39,6 +39,7 @@ export async function createFeedback(
           description: section.description,
           enabled: section.enabled,
           feedbackId: feedback.id,
+          userId: validUserId.toString(),
           formFields: {
             create: section.fields.map((field) => ({
               label: field.label,
@@ -160,6 +161,8 @@ export async function updateFeedbackFormFields(
   sections: SectionData[]
 ): Promise<{ message: string }> {
   try {
+    const user = await fetchCurrentUser();
+    const validUserId = new ObjectId(user.id.trim());
     // ✅ Validate Feedback ID
     if (!feedbackId || !ObjectId.isValid(feedbackId.trim())) {
       throw new Error('Invalid feedback ID provided.');
@@ -191,6 +194,7 @@ export async function updateFeedbackFormFields(
     for (const section of sections) {
       await prisma.section.create({
         data: {
+          userId: validUserId.toString(),
           title: section.title,
           description: section.description,
           enabled: section.enabled,
@@ -381,11 +385,18 @@ export async function fetchFieldsBySectionId(sectionId: string) {
 
 export async function fetchCampaignsWithSections() {
   try {
+    const user = await fetchCurrentUser();
+    const validUserId = user.id.trim();
     const sections = await prisma.section.findMany({
+      where: {
+        feedback: {
+          userId: validUserId,
+        },
+      },
       include: {
         feedback: {
           select: {
-            title: true, // Fetch only the feedback title
+            title: true,
           },
         },
       },
@@ -397,6 +408,7 @@ export async function fetchCampaignsWithSections() {
       title: section.title,
       description: section.description,
       feedbackTitle: section.feedback?.title || 'No Title',
+      feedbackId: section.feedbackId,
     }));
   } catch (error) {
     console.error('Error fetching sections with feedback title:', error);
