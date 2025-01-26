@@ -101,7 +101,6 @@ export async function POST(req: NextRequest) {
     await prisma.response.createMany({
       data: responseData,
     });
-    console.log(feedbackId, 'feedbackId');
 
     // 🔍 Retrieve Feedback and User Information
     const feedback = await prisma.feedback.findUnique({

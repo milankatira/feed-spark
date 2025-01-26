@@ -28,7 +28,6 @@ export async function syncUserInDb() {
 export async function fetchCurrentUser(): Promise<any> {
   try {
     const auth = await currentUser();
-    console.log(auth?.id, 'auth');
 
     if (!auth?.id) {
       throw new Error('User is not authenticated.');

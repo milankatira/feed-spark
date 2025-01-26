@@ -1,4 +1,5 @@
 'use client';
+import { HexColorPicker } from 'react-colorful';
 
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, Eye, ImageIcon, Plus } from 'lucide-react';
@@ -29,7 +30,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import PreviewDialog from '@/components/Feedback/preview-dialog';
 import {
@@ -165,6 +166,7 @@ export default function FeedBackForm({ params }: PageProps) {
   const [feedbackData, setFeedbackData] = useState<FeedbackFormData | null>(
     null
   );
+  const [customThemeModalOpen, setCustomThemeModalOpen] = useState(false);
   const [selectedPrimaryColor, setSelectedPrimaryColor] =
     useState<string>('#0000FF');
   const [selectedSecondaryColor, setSelectedSecondaryColor] =
@@ -173,17 +175,35 @@ export default function FeedBackForm({ params }: PageProps) {
     useState<string>('8px');
   const [loading, setLoading] = useState<boolean>(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [primaryColors, setPrimaryColors] = useState<string[]>([
+    '#0000FF',
+    '#FFFFFF',
+    '#800080'
+  ]);
+
+
+  const [secondaryColors, setSecondaryColors] = useState<string[]>([
+    '#0000FF',
+    '#800080',
+    '#808080',
+    '#9370DB'
+  ]);
+
 
   useEffect(() => {
     const fetchTheme = async () => {
       if (params.feedbackId) {
         try {
-          const themeData: ThemeData = await getFeedbackTheme(
-            params.feedbackId
-          );
+          const themeData: ThemeData = await getFeedbackTheme(params.feedbackId);
+
+          // Set the selected colors
           setSelectedPrimaryColor(themeData.primaryColor);
           setSelectedSecondaryColor(themeData.secondaryColor);
           setSelectedBorderRadius(themeData.borderRadius);
+
+          // Dynamically add colors using a Set for uniqueness
+          setPrimaryColors((prev) => Array.from(new Set([...prev, themeData.primaryColor])));
+          setSecondaryColors((prev) => Array.from(new Set([...prev, themeData.secondaryColor])));
         } catch (error) {
           console.error('Failed to load theme:', error);
         }
@@ -191,6 +211,7 @@ export default function FeedBackForm({ params }: PageProps) {
     };
     fetchTheme();
   }, [params.feedbackId]);
+
 
   // ✅ Fetch feedback form data on component load
   useEffect(() => {
@@ -223,15 +244,6 @@ export default function FeedBackForm({ params }: PageProps) {
                 url: field.type === 'URL' ? field.url || '' : undefined,
               })),
           }));
-
-          console.log(
-            {
-              ...data,
-              sections: updatedSections,
-              theme: data.theme || undefined,
-            },
-            'Updated Sections'
-          );
 
           setFeedbackData({
             ...data,
@@ -318,7 +330,6 @@ export default function FeedBackForm({ params }: PageProps) {
     updates: Partial<FormFieldData>
   ) => {
     if (!feedbackData) return;
-    console.log(sectionId, fieldIndex, updates, 'sectionId_fieldIndex_updates');
     setFeedbackData({
       ...feedbackData,
       sections: feedbackData.sections.map((section) => {
@@ -665,7 +676,7 @@ export default function FeedBackForm({ params }: PageProps) {
                   <div className='space-y-4'>
                     <Label className='text-base'>Primary Color</Label>
                     <div className='flex gap-2'>
-                      {['#0000FF', '#FFFFFF', '#800080'].map((color) => (
+                      {primaryColors.map((color) => (
                         <button
                           key={color}
                           onClick={() => setSelectedPrimaryColor(color)}
@@ -673,7 +684,9 @@ export default function FeedBackForm({ params }: PageProps) {
                           style={{ backgroundColor: color }}
                         />
                       ))}
-                      <button className='flex h-8 w-8 items-center justify-center rounded-full border border-dashed'>
+                      <button className='flex h-8 w-8 items-center justify-center rounded-full border border-dashed'
+                        onClick={() => setCustomThemeModalOpen(true)}
+                      >
                         <Plus className='h-4 w-4' />
                       </button>
                     </div>
@@ -683,7 +696,7 @@ export default function FeedBackForm({ params }: PageProps) {
                   <div className='space-y-4'>
                     <Label className='text-base'>Secondary Color</Label>
                     <div className='flex gap-2'>
-                      {['#0000FF', '#800080', '#808080', '#9370DB'].map(
+                      {secondaryColors.map(
                         (color) => (
                           <button
                             key={color}
@@ -693,7 +706,10 @@ export default function FeedBackForm({ params }: PageProps) {
                           />
                         )
                       )}
-                      <button className='flex h-8 w-8 items-center justify-center rounded-full border border-dashed'>
+                      <button className='flex h-8 w-8 items-center justify-center rounded-full border border-dashed'
+                        onClick={() => setCustomThemeModalOpen(true)}
+
+                      >
                         <Plus className='h-4 w-4' />
                       </button>
                     </div>
@@ -710,11 +726,10 @@ export default function FeedBackForm({ params }: PageProps) {
                       {['4px', '8px', '12px', '16px'].map((radius) => (
                         <Label
                           key={radius}
-                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${
-                            selectedBorderRadius === radius
-                              ? 'border-primary'
-                              : 'border-muted'
-                          }`}
+                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${selectedBorderRadius === radius
+                            ? 'border-primary'
+                            : 'border-muted'
+                            }`}
                         >
                           <RadioGroupItem value={radius} className='sr-only' />
                           {radius}
@@ -742,7 +757,11 @@ export default function FeedBackForm({ params }: PageProps) {
                 </CardHeader>
 
                 {feedbackData && (
-                  <PreviewDialog sections={feedbackData?.sections} />
+                  <PreviewDialog
+                    sections={feedbackData?.sections} selectedPrimaryColor={selectedPrimaryColor}
+                    selectedSecondaryColor={selectedSecondaryColor}
+                    selectedBorderRadius={selectedBorderRadius}
+                  />
                 )}
               </Card>
             </div>
@@ -786,6 +805,111 @@ export default function FeedBackForm({ params }: PageProps) {
           </div>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={customThemeModalOpen} onOpenChange={setCustomThemeModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold">Add Custom Theme</DialogTitle>
+          </DialogHeader>
+
+          <div className="space-y-8">
+            {/* Custom Primary Color Section */}
+            <div className="space-y-4">
+              <Label className="text-sm font-semibold">Custom Primary Color</Label>
+              <div className="space-y-2">
+                {/* Color Picker */}
+                <HexColorPicker
+                  color={selectedPrimaryColor}
+                  onChange={setSelectedPrimaryColor}
+                  className="w-full max-w-[300px] mx-auto"
+                />
+                {/* HEX Input Field */}
+                <Input
+                  value={selectedPrimaryColor}
+                  onChange={(e) => {
+                    const hex = e.target.value;
+                    if (/^#[0-9A-Fa-f]{0,6}$/.test(hex)) {
+                      setSelectedPrimaryColor(hex);
+                    }
+                  }}
+                  placeholder="Enter HEX code (e.g., #000 or #0000FF)"
+                  maxLength={7}
+                  className={`border rounded-md px-3 py-2 text-sm ${/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(selectedPrimaryColor)
+                      ? 'border-gray-300'
+                      : 'border-red-500'
+                    }`}
+                />
+                {/* Error Message */}
+                {!/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(selectedPrimaryColor) && (
+                  <p className="text-xs text-red-500">Invalid HEX Code</p>
+                )}
+              </div>
+            </div>
+
+            {/* Custom Secondary Color Section */}
+            <div className="space-y-4">
+              <Label className="text-sm font-semibold">Custom Secondary Color</Label>
+              <div className="space-y-2">
+                {/* Color Picker */}
+                <HexColorPicker
+                  color={selectedSecondaryColor}
+                  onChange={setSelectedSecondaryColor}
+                  className="w-full max-w-[300px] mx-auto"
+                />
+                {/* HEX Input Field */}
+                <Input
+                  value={selectedSecondaryColor}
+                  onChange={(e) => {
+                    const hex = e.target.value;
+                    if (/^#[0-9A-Fa-f]{0,6}$/.test(hex)) {
+                      setSelectedSecondaryColor(hex);
+                    }
+                  }}
+                  placeholder="Enter HEX code (e.g., #FFF or #FFFFFF)"
+                  maxLength={7}
+                  className={`border rounded-md px-3 py-2 text-sm ${/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(selectedSecondaryColor)
+                      ? 'border-gray-300'
+                      : 'border-red-500'
+                    }`}
+                />
+                {/* Error Message */}
+                {!/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(selectedSecondaryColor) && (
+                  <p className="text-xs text-red-500">Invalid HEX Code</p>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Footer */}
+          <DialogFooter className="flex justify-end space-x-2">
+            <Button
+              variant="outline"
+              onClick={() => setCustomThemeModalOpen(false)}
+              className="px-4 py-2 text-sm"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (
+                  /^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(selectedPrimaryColor) &&
+                  /^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(selectedSecondaryColor)
+                ) {
+                  handleUpdateTheme();
+                  setCustomThemeModalOpen(false);
+                } else {
+                  alert('Please enter valid HEX codes for both colors.');
+                }
+              }}
+            >
+              Save Theme
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+
+
 
       {/* Mobile Preview Button */}
       <div className='fixed bottom-6 right-6 lg:hidden'>

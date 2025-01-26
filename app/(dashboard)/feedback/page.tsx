@@ -56,7 +56,6 @@ export default function FeedbackPage() {
   );
 
   const handleEdit = (id: string) => {
-    console.log('Edit feedback:', id);
     router.push(`feedback/${id}`);
   };
 
@@ -66,7 +65,6 @@ export default function FeedbackPage() {
   };
 
   const handleView = (id: string) => {
-    console.log('View feedback:', id);
     router.push(`feedback/${id}?code=true`);
   };
 

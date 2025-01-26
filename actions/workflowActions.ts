@@ -79,8 +79,6 @@ export async function toggleWorkflowPublishStatus(
   publish: boolean
 ) {
   try {
-    console.log(workflowId, publish, '______publish_______');
-
     const updatedWorkflow = await prisma.workflow.update({
       where: { id: workflowId },
       data: { publish },
