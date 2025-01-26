@@ -29,6 +29,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Loader2, Star } from 'lucide-react';
+import { fetchFeedbackMetrics } from '@/actions/feedback.action';
 
 export default function FeedbackDashboard() {
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
@@ -41,6 +42,27 @@ export default function FeedbackDashboard() {
   const [locationStats, setLocationStats] = useState<any[]>([]);
   const [ratingStats, setRatingStats] = useState<any>(null);
   const [npsData, setNpsData] = useState<any>(null);
+
+  const [metrics, setMetrics] = useState<{
+    totalFeedback: number;
+    totalRatings: number;
+    averageRating: string;
+    happyCustomers: number;
+  } | null>(null);
+
+  useEffect(() => {
+    async function fetchMetrics() {
+      try {
+        const data = await fetchFeedbackMetrics();
+        setMetrics(data);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    fetchMetrics();
+  }, []);
+
 
   // Helper function to group responses by submission ID
   const groupResponsesBySubmission = (responses: any[]) => {
@@ -150,6 +172,29 @@ export default function FeedbackDashboard() {
 
   return (
     <div className='space-y-6 p-6'>
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold">Feedback Metrics</h1>
+        <div className="grid grid-cols-4 gap-4">
+          {/* Total Feedback */}
+          <Card className="p-4 shadow-md rounded-lg">
+            <h2 className="text-lg font-medium">Total Feedback</h2>
+            <p className="text-3xl font-bold">{metrics?.totalFeedback}</p>
+          </Card>
+
+          {/* Total Ratings */}
+          <Card className="p-4 shadow-md rounded-lg">
+            <h2 className="text-lg font-medium">Total Ratings</h2>
+            <p className="text-3xl font-bold">{metrics?.totalRatings}</p>
+          </Card>
+
+          {/* Happy Customers */}
+          <Card className="p-4 shadow-md rounded-lg">
+            <h2 className="text-lg font-medium">Happy Customers</h2>
+            <p className="text-3xl font-bold">{metrics?.happyCustomers}</p>
+          </Card>
+        </div>
+      </div>
+
       {/* Feedback Selection */}
       <Card className='max-w-[400px]'>
         <CardHeader>

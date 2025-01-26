@@ -441,3 +441,40 @@ export async function fetchCampaignsWithSections() {
     throw new Error('Failed to fetch sections');
   }
 }
+
+
+export async function fetchFeedbackMetrics() {
+  try {
+    // Fetch total feedback count
+    const totalFeedbackCount = await prisma.feedback.count();
+
+    // Fetch total ratings and calculate average rating
+    const ratingStats = await prisma.response.groupBy({
+      by: ['answer'],
+      _count: { answer: true },
+      where: { formField: { type: 'RATING' } },
+    });
+
+    const totalRatings = ratingStats.reduce((sum, r) => sum + r._count.answer, 0);
+    const totalRatingValue = ratingStats.reduce(
+      (sum, r) => sum + parseFloat(r.answer) * r._count.answer,
+      0
+    );
+    const averageRating = totalRatings > 0 ? (totalRatingValue / totalRatings).toFixed(2) : '0.00';
+
+    // Fetch happy customer count (ratings >= 4)
+    const happyCustomers = ratingStats
+      .filter((r) => parseFloat(r.answer) >= 4)
+      .reduce((sum, r) => sum + r._count.answer, 0);
+
+    return {
+      totalFeedback: totalFeedbackCount,
+      totalRatings,
+      averageRating,
+      happyCustomers,
+    };
+  } catch (error) {
+    console.error('Error fetching feedback metrics:', error);
+    throw new Error('Failed to fetch feedback metrics.');
+  }
+}
