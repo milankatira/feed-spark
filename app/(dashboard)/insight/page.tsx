@@ -236,13 +236,26 @@ export default function FeedbackDashboard() {
           <CardContent className='space-y-4'>
             <div className='text-5xl font-bold text-center'>
               {npsScore}
-              <span className='text-lg text-gray-500'> / 100</span>
+              <span className='text-lg text-gray-500'> / 5</span>
             </div>
             <div className='space-y-2'>
-              <p>⭐ Promoters (9-10): {promoters}</p>
-              <p>😐 Passives (7-8): {passives}</p>
-              <p>👎 Detractors (0-6): {detractors}</p>
-              <p>Total Ratings: {totalResponses}</p>
+              <div className='flex items-center gap-2'>
+                <Star className='text-yellow-400' size={20} />
+                <span>Promoters (5): {promoters}</span>
+              </div>
+              <div className='flex items-center gap-2'>
+                <Star className='text-gray-400' size={20} />
+                <span>Passives (3-4): {passives}</span>
+              </div>
+              <div className='flex items-center gap-2'>
+                <Star className='text-red-400' size={20} />
+                <span>Detractors (1-2): {detractors}</span>
+              </div>
+              <div className='mt-4 pt-2 border-t'>
+                <span className='font-medium'>
+                  Total Ratings: {totalResponses}
+                </span>
+              </div>
             </div>
           </CardContent>
         </Card>

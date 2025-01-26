@@ -99,9 +99,13 @@ export async function calculateNPS(feedbackId: string) {
   const ratings = responses.map((r) => parseInt(r.answer));
   const totalResponses = ratings.length;
 
-  const promoters = ratings.filter((score) => score >= 9).length;
-  const passives = ratings.filter((score) => score >= 7 && score <= 8).length;
-  const detractors = ratings.filter((score) => score <= 6).length;
+  // Adjusted for 5-point scale:
+  // 5 = Promoters
+  // 4 = Passives
+  // 1-3 = Detractors
+  const promoters = ratings.filter((score) => score === 5).length;
+  const passives = ratings.filter((score) => score === 4).length;
+  const detractors = ratings.filter((score) => score <= 3).length;
 
   const promoterPercent = totalResponses
     ? (promoters / totalResponses) * 100

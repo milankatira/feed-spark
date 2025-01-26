@@ -180,6 +180,32 @@ export async function updateFeedbackFormFields(
 
     // ✅ 2. Manually delete form fields linked to the sections
     if (sectionIds.length > 0) {
+      const formFieldIds = await prisma.formField
+        .findMany({
+          where: { sectionId: { in: sectionIds } },
+          select: { id: true },
+        })
+        .then((fields) => fields.map((f) => f.id));
+
+      await prisma.response.deleteMany({
+        where: {
+          formFieldId: {
+            in: await prisma.formField
+              .findMany({
+                where: { sectionId: { in: sectionIds } },
+                select: { id: true },
+              })
+              .then((fields) => fields.map((f) => f.id)),
+          },
+        },
+      });
+
+      await prisma.guestUser.deleteMany({
+        where: {
+          formFieldId: { in: formFieldIds },
+        },
+      });
+
       await prisma.formField.deleteMany({
         where: { sectionId: { in: sectionIds } },
       });

@@ -82,6 +82,7 @@ export async function POST(req: NextRequest) {
           formFieldId: responses[0].formFieldId,
         },
       });
+
       submissionData.guestUserId = guestUser.entityId;
     }
 

@@ -430,8 +430,8 @@ export default function FeedBackForm({ params }: PageProps) {
 
   const markdownContent = `
  \`\`\`html
-<my-widget project-id="6782a536118d7bbcf8387a51"></my-widget>
-<script src="http://localhost:4173/widget.umd.js"></script>
+  <FeedSparkWidget project-id="6782a536118d7bbcf8387a51"><FeedSparkWidget/>
+  <script src="http://localhost:4173/widget.umd.js"></script>
 \`\`\`
 `;
 
