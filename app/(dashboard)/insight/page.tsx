@@ -17,7 +17,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
@@ -40,6 +40,9 @@ import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import FeedbackTable from '@/components/Insight/FeedbackTable';
+import { Cell, Pie, PieChart } from 'recharts';
+import { Tooltip } from '@/components/ui/tooltip';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 
 export default function FeedbackDashboard() {
   const [activeTab, setActiveTab] = useState<string>('');
@@ -183,7 +186,22 @@ export default function FeedbackDashboard() {
     );
 
   const { ratingCounts, totalRatings, averageRating } = ratingStats;
-  const { npsScore, promoters, passives, detractors, totalResponses } = npsData;
+  const { npsScore,
+    //  promoters, passives, detractors, totalResponses
+  } = npsData;
+
+  console.log(npsData, "npsScore")
+
+  const chartData = [
+    { name: "Positive", value: (npsData.promoters / npsData.totalResponses) * 100, color: "#4CAF50" },
+    { name: "Neutral", value: (npsData.passives / npsData.totalResponses) * 100, color: "#FFC107" },
+    { name: "Negative", value: (npsData.detractors / npsData.totalResponses) * 100, color: "#F44336" },
+  ];
+
+  const totalResponses = chartData.reduce((acc, cur) => acc + cur.value, 0);
+  const promoters = chartData.find((item) => item.name === "Positive")?.value;
+  const passives = chartData.find((item) => item.name === "Neutral")?.value;
+  const detractors = chartData.find((item) => item.name === "Negative")?.value;
 
   return (
     <div className='space-y-6 p-6'>
@@ -191,7 +209,22 @@ export default function FeedbackDashboard() {
         <div className='flex flex-row items-center gap-4'>
           <h1 className='text-2xl font-bold mr-auto'>Feedback Metrics</h1>
 
-          <div>
+          <div className='flex flex-row gap-4'>
+            <Select
+              defaultValue={selectedFeedbackId || ''}
+              onValueChange={(value) => setSelectedFeedbackId(value)}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder='Select Feedback Form' />
+              </SelectTrigger>
+              <SelectContent>
+                {feedbacks.map((feedback) => (
+                  <SelectItem key={feedback.id} value={feedback.id}>
+                    {feedback.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             {/* <label className="block text-sm font-medium mb-2">Date Range</label> */}
             <Popover>
               <PopoverTrigger asChild>
@@ -254,30 +287,6 @@ export default function FeedbackDashboard() {
         </div>
       </div>
 
-      {/* Feedback Selection */}
-      <Card className='max-w-[400px]'>
-        <CardHeader>
-          <CardTitle>Select Feedback Form</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Select
-            defaultValue={selectedFeedbackId || ''}
-            onValueChange={(value) => setSelectedFeedbackId(value)}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder='Select Feedback Form' />
-            </SelectTrigger>
-            <SelectContent>
-              {feedbacks.map((feedback) => (
-                <SelectItem key={feedback.id} value={feedback.id}>
-                  {feedback.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </CardContent>
-      </Card>
-
       {/* Ratings and NPS */}
       <div className='flex gap-5 flex-row w-full'>
         {/* Rating Stats */}
@@ -328,6 +337,44 @@ export default function FeedbackDashboard() {
                   </div>
                 );
               })}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="w-full max-w-md mx-auto">
+          <CardHeader className="items-center pb-0">
+            <CardTitle>Sentiment Breakdown</CardTitle>
+            <CardDescription>Mar 1, 2024 - Aug 31, 2024</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col items-center">
+            <PieChart width={300} height={300}>
+              <Pie
+                data={chartData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                outerRadius={80}
+                fill="#8884d8"
+                label={(entry) => `${entry.name}: ${entry.value}`}
+              >
+                {chartData.map((entry, index) => (
+                  <Cell key={index} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+            <div className="flex justify-between w-full mt-4 text-center">
+              {chartData.map((item) => (
+                <div key={item.name} className="flex flex-col items-center">
+                  <span
+                    className="w-4 h-4 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  ></span>
+                  <span>{item.name}</span>
+                  <span>{item.value}%</span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
