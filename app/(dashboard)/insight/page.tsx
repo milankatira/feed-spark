@@ -17,7 +17,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
@@ -42,7 +49,11 @@ import { cn } from '@/lib/utils';
 import FeedbackTable from '@/components/Insight/FeedbackTable';
 import { Cell, Pie, PieChart } from 'recharts';
 import { Tooltip } from '@/components/ui/tooltip';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart';
 
 export default function FeedbackDashboard() {
   const [activeTab, setActiveTab] = useState<string>('');
@@ -186,22 +197,35 @@ export default function FeedbackDashboard() {
     );
 
   const { ratingCounts, totalRatings, averageRating } = ratingStats;
-  const { npsScore,
+  const {
+    npsScore,
     //  promoters, passives, detractors, totalResponses
   } = npsData;
 
-  console.log(npsData, "npsScore")
+  console.log(npsData, 'npsScore');
 
   const chartData = [
-    { name: "Positive", value: (npsData.promoters / npsData.totalResponses) * 100, color: "#4CAF50" },
-    { name: "Neutral", value: (npsData.passives / npsData.totalResponses) * 100, color: "#FFC107" },
-    { name: "Negative", value: (npsData.detractors / npsData.totalResponses) * 100, color: "#F44336" },
+    {
+      name: 'Positive',
+      value: (npsData.promoters / npsData.totalResponses) * 100,
+      color: '#4CAF50',
+    },
+    {
+      name: 'Neutral',
+      value: (npsData.passives / npsData.totalResponses) * 100,
+      color: '#FFC107',
+    },
+    {
+      name: 'Negative',
+      value: (npsData.detractors / npsData.totalResponses) * 100,
+      color: '#F44336',
+    },
   ];
 
   const totalResponses = chartData.reduce((acc, cur) => acc + cur.value, 0);
-  const promoters = chartData.find((item) => item.name === "Positive")?.value;
-  const passives = chartData.find((item) => item.name === "Neutral")?.value;
-  const detractors = chartData.find((item) => item.name === "Negative")?.value;
+  const promoters = chartData.find((item) => item.name === 'Positive')?.value;
+  const passives = chartData.find((item) => item.name === 'Neutral')?.value;
+  const detractors = chartData.find((item) => item.name === 'Negative')?.value;
 
   return (
     <div className='space-y-6 p-6'>
@@ -341,37 +365,41 @@ export default function FeedbackDashboard() {
           </CardContent>
         </Card>
 
-        <Card className="w-full max-w-md mx-auto">
-          <CardHeader className="items-center pb-0">
+        <Card className='w-full max-w-md mx-auto'>
+          <CardHeader className='items-center pb-0'>
             <CardTitle>Sentiment Breakdown</CardTitle>
-            <CardDescription>{format(dateRange.from!, 'LLL dd, y')} - {format(dateRange.to!, 'LLL dd, y')}</CardDescription>
+            <CardDescription>
+              {format(dateRange.from!, 'LLL dd, y')} -{' '}
+              {format(dateRange.to!, 'LLL dd, y')}
+            </CardDescription>
           </CardHeader>
-          <CardContent className="flex-1 pb-0">
+          <CardContent className='flex-1 pb-0'>
             <ChartContainer
               config={{
-                Positive: { label: "Positive", color: "#4CAF50" },
-                Neutral: { label: "Neutral", color: "#FFC107" },
-                Negative: { label: "Negative", color: "#F44336" },
+                Positive: { label: 'Positive', color: '#4CAF50' },
+                Neutral: { label: 'Neutral', color: '#FFC107' },
+                Negative: { label: 'Negative', color: '#F44336' },
               }}
-              className="mx-auto aspect-square max-h-[250px]"
+              className='mx-auto aspect-square max-h-[250px]'
             >
               <PieChart width={300} height={300}>
                 <ChartTooltip
                   cursor={false}
                   content={({ payload }) => (
-                    <div className="rounded-lg border bg-background p-2 shadow-sm">
+                    <div className='rounded-lg border bg-background p-2 shadow-sm'>
                       {payload?.[0] && (
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-2">
+                        <div className='flex flex-col gap-1'>
+                          <div className='flex items-center gap-2'>
                             <div
-                              className="h-2 w-2 rounded-full"
+                              className='h-2 w-2 rounded-full'
                               style={{ background: payload[0].payload.color }}
                             />
-                            <span className="font-medium">
+                            <span className='font-medium'>
                               {payload[0].name}
-                              <span className="text-sm text-muted-foreground">
-                               {/* @ts-ignore */}
-                                {' '}{payload[0].value.toFixed(1)}%
+                              <span className='text-sm text-muted-foreground'>
+                                {/* @ts-ignore */}
+                                {payload[0].value.toFixed(1)}
+                                %
                               </span>
                             </span>
                           </div>
@@ -382,12 +410,12 @@ export default function FeedbackDashboard() {
                 />
                 <Pie
                   data={chartData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
+                  dataKey='value'
+                  nameKey='name'
+                  cx='50%'
+                  cy='50%'
                   outerRadius={80}
-                  stroke="none"
+                  stroke='none'
                 >
                   {chartData.map((entry, index) => (
                     <Cell key={index} fill={entry.color} />
@@ -396,26 +424,37 @@ export default function FeedbackDashboard() {
               </PieChart>
             </ChartContainer>
           </CardContent>
-          <CardFooter className="flex-col gap-2 text-sm">
-            <div className="flex items-center gap-2 font-medium leading-none">
+          <CardFooter className='flex-col gap-2 text-sm'>
+            <div className='flex items-center gap-2 font-medium leading-none'>
               {promoters && promoters > 50 ? (
-                <>Positive trend with {promoters.toFixed(1)}% promoters <TrendingUp className="h-4 w-4 text-green-500" /></>
+                <>
+                  Positive trend with {promoters.toFixed(1)}% promoters{' '}
+                  <TrendingUp className='h-4 w-4 text-green-500' />
+                </>
               ) : (
-                <>Needs improvement with {detractors?.toFixed(1)}% detractors <TrendingUp className="h-4 w-4 text-red-500" /></>
+                <>
+                  Needs improvement with {detractors?.toFixed(1)}% detractors{' '}
+                  <TrendingUp className='h-4 w-4 text-red-500' />
+                </>
               )}
             </div>
-            <div className="leading-none text-muted-foreground">
+            <div className='leading-none text-muted-foreground'>
               Based on {npsData.totalResponses} total responses
             </div>
-            <div className="flex justify-between w-full mt-4 text-center">
+            <div className='flex justify-between w-full mt-4 text-center'>
               {chartData.map((item) => (
-                <div key={item.name} className="flex flex-col items-center gap-1">
+                <div
+                  key={item.name}
+                  className='flex flex-col items-center gap-1'
+                >
                   <span
-                    className="w-3 h-3 rounded-full"
+                    className='w-3 h-3 rounded-full'
                     style={{ backgroundColor: item.color }}
                   />
-                  <span className="text-xs font-medium">{item.name}</span>
-                  <span className="text-xs text-muted-foreground">{item.value.toFixed(1)}%</span>
+                  <span className='text-xs font-medium'>{item.name}</span>
+                  <span className='text-xs text-muted-foreground'>
+                    {item.value.toFixed(1)}%
+                  </span>
                 </div>
               ))}
             </div>
