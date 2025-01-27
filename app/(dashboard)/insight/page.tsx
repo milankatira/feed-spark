@@ -6,7 +6,6 @@ import {
   getUserFeedbacks,
   getSubmissionCount,
   getSectionsByFeedbackId,
-  getResponsesBySectionId,
   getLocationStats,
   getRatingStatistics,
   calculateNPS,
@@ -19,7 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Table,
   TableBody,
@@ -28,20 +27,36 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Loader2, Star } from 'lucide-react';
+import { CalendarIcon, Loader2, Star } from 'lucide-react';
 import { fetchFeedbackMetrics } from '@/actions/feedback.action';
+import { DateRange } from 'react-day-picker';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { format } from 'date-fns';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import FeedbackTable from '@/components/Insight/FeedbackTable';
 
 export default function FeedbackDashboard() {
+  const [activeTab, setActiveTab] = useState<string>('');
   const [feedbacks, setFeedbacks] = useState<any[]>([]);
   const [selectedFeedbackId, setSelectedFeedbackId] = useState<string | null>(
     null
   );
   const [submissionCount, setSubmissionCount] = useState<number>(0);
   const [sections, setSections] = useState<any[]>([]);
-  const [responses, setResponses] = useState<{ [key: string]: any[] }>({});
   const [locationStats, setLocationStats] = useState<any[]>([]);
   const [ratingStats, setRatingStats] = useState<any>(null);
   const [npsData, setNpsData] = useState<any>(null);
+
+  const [dateRange, setDateRange] = useState<DateRange>({
+    from: new Date(Date.now() - +7 * 24 * 60 * 60 * 1000),
+    to: new Date(Date.now()),
+  });
 
   const [metrics, setMetrics] = useState<{
     totalFeedback: number;
@@ -62,7 +77,6 @@ export default function FeedbackDashboard() {
 
     fetchMetrics();
   }, []);
-
 
   // Helper function to group responses by submission ID
   const groupResponsesBySubmission = (responses: any[]) => {
@@ -121,21 +135,22 @@ export default function FeedbackDashboard() {
   // Fetch Sections and Responses
   useEffect(() => {
     async function fetchSections() {
-      if (!selectedFeedbackId) return;
-      const data = await getSectionsByFeedbackId(selectedFeedbackId);
-      setSections(data);
-
-      for (const section of data) {
-        const sectionResponses = await getResponsesBySectionId(section.id);
-
-        setResponses((prev) => ({
-          ...prev,
-          [section.id]: sectionResponses,
-        }));
+      if (
+        !selectedFeedbackId ||
+        !dateRange ||
+        !dateRange.from ||
+        !dateRange?.to
+      )
+        return;
+      try {
+        const data = await getSectionsByFeedbackId(selectedFeedbackId);
+        setSections(data);
+      } catch (error) {
+        console.error('Error fetching sections and responses:', error);
       }
     }
     fetchSections();
-  }, [selectedFeedbackId]);
+  }, [selectedFeedbackId, dateRange]);
 
   // Fetch Rating Statistics
   useEffect(() => {
@@ -172,25 +187,69 @@ export default function FeedbackDashboard() {
 
   return (
     <div className='space-y-6 p-6'>
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Feedback Metrics</h1>
-        <div className="grid grid-cols-4 gap-4">
+      <div className='space-y-6'>
+        <div className='flex flex-row items-center gap-4'>
+          <h1 className='text-2xl font-bold mr-auto'>Feedback Metrics</h1>
+
+          <div>
+            {/* <label className="block text-sm font-medium mb-2">Date Range</label> */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  id='date'
+                  variant={'outline'}
+                  className={cn(
+                    'w-[300px] justify-start text-left font-normal',
+                    !dateRange && 'text-muted-foreground'
+                  )}
+                >
+                  <CalendarIcon className='mr-2' />
+                  {dateRange?.from ? (
+                    dateRange.to ? (
+                      <>
+                        {format(dateRange.from, 'LLL dd, y')} -{' '}
+                        {format(dateRange.to, 'LLL dd, y')}
+                      </>
+                    ) : (
+                      format(dateRange.from, 'LLL dd, y')
+                    )
+                  ) : (
+                    <span>Pick a date</span>
+                  )}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className='w-auto p-0' align='start'>
+                <Calendar
+                  initialFocus
+                  mode='range'
+                  defaultMonth={dateRange?.from}
+                  selected={dateRange}
+                  onSelect={(range: DateRange | undefined) => {
+                    if (range) setDateRange(range);
+                  }}
+                  numberOfMonths={2}
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
+        <div className='grid grid-cols-4 gap-4'>
           {/* Total Feedback */}
-          <Card className="p-4 shadow-md rounded-lg">
-            <h2 className="text-lg font-medium">Total Feedback</h2>
-            <p className="text-3xl font-bold">{metrics?.totalFeedback}</p>
+          <Card className='p-4 shadow-md rounded-lg'>
+            <h2 className='text-lg font-medium'>Total Feedback</h2>
+            <p className='text-3xl font-bold'>{metrics?.totalFeedback}</p>
           </Card>
 
           {/* Total Ratings */}
-          <Card className="p-4 shadow-md rounded-lg">
-            <h2 className="text-lg font-medium">Total Ratings</h2>
-            <p className="text-3xl font-bold">{metrics?.totalRatings}</p>
+          <Card className='p-4 shadow-md rounded-lg'>
+            <h2 className='text-lg font-medium'>Total Ratings</h2>
+            <p className='text-3xl font-bold'>{metrics?.totalRatings}</p>
           </Card>
 
           {/* Happy Customers */}
-          <Card className="p-4 shadow-md rounded-lg">
-            <h2 className="text-lg font-medium">Happy Customers</h2>
-            <p className="text-3xl font-bold">{metrics?.happyCustomers}</p>
+          <Card className='p-4 shadow-md rounded-lg'>
+            <h2 className='text-lg font-medium'>Happy Customers</h2>
+            <p className='text-3xl font-bold'>{metrics?.happyCustomers}</p>
           </Card>
         </div>
       </div>
@@ -355,8 +414,11 @@ export default function FeedbackDashboard() {
       {/* Sections and Responses */}
       <div>
         {sections.length > 0 ? (
-          <Tabs defaultValue={sections[0].id}>
-            <TabsList className='grid w-full grid-cols-3'>
+          <Tabs
+            defaultValue={sections[0].id}
+            onValueChange={(value) => setActiveTab(value)}
+          >
+            <TabsList className='grid grid-cols-8'>
               {sections
                 .filter((section) => section.type !== 'CONTACT_US')
                 .map((section) => (
@@ -370,57 +432,13 @@ export default function FeedbackDashboard() {
                 ))}
             </TabsList>
             {sections.map((section) => (
-              <TabsContent key={section.id} value={section.id}>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{section.title}</CardTitle>
-                    <p>{section.description}</p>
-                  </CardHeader>
-                  <CardContent>
-                    {responses[section.id]?.length > 0 ? (
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Submission ID</TableHead>
-                            <TableHead>Responses</TableHead>
-                            <TableHead>Submitted At</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {Object.values(
-                            groupResponsesBySubmission(responses[section.id])
-                          ).map((submission: any) => (
-                            <TableRow key={submission.submissionId}>
-                              <TableCell>{submission.submissionId}</TableCell>
-                              <TableCell>
-                                <div className='space-y-2'>
-                                  {submission.fields.map(
-                                    (field: any, index: number) => (
-                                      <div key={index} className='flex gap-2'>
-                                        <span className='font-medium'>
-                                          {field.label}:
-                                        </span>
-                                        <span>{field.answer}</span>
-                                      </div>
-                                    )
-                                  )}
-                                </div>
-                              </TableCell>
-                              <TableCell>
-                                {new Date(
-                                  submission.createdAt
-                                ).toLocaleString()}
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    ) : (
-                      <p>No responses for this section yet.</p>
-                    )}
-                  </CardContent>
-                </Card>
-              </TabsContent>
+              <FeedbackTable
+                key={section.id}
+                section={section}
+                dateRange={{ from: dateRange?.from, to: dateRange?.to }}
+                groupResponsesBySubmission={groupResponsesBySubmission}
+                isActive={activeTab === section.id}
+              />
             ))}
           </Tabs>
         ) : (

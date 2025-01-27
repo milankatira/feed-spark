@@ -32,9 +32,48 @@ export async function getSectionsByFeedbackId(feedbackId: string) {
   });
 }
 
-export async function getResponsesBySectionId(sectionId: string) {
-  return await prisma.response.findMany({
-    where: { sectionId },
+export async function getResponsesBySectionId(
+  sectionId: string,
+  startDate?: Date,
+  endDate?: Date,
+  page: number = 1, // Current page (default: 1)
+  limit: number = 10 // Items per page (default: 10)
+) {
+  const skip = (page - 1) * limit; // Calculate items to skip for the current page
+
+  // Fetch total count of responses
+  const totalCount = await prisma.response.count({
+    where: {
+      sectionId,
+      ...(startDate && endDate
+        ? {
+            createdAt: {
+              gte: startDate,
+              lte: endDate,
+            },
+          }
+        : {}),
+    },
+  });
+
+  // Calculate total pages
+  const totalPages = Math.ceil(totalCount / limit);
+
+  // Fetch paginated responses
+  const responses = await prisma.response.findMany({
+    where: {
+      sectionId,
+      ...(startDate && endDate
+        ? {
+            createdAt: {
+              gte: startDate,
+              lte: endDate,
+            },
+          }
+        : {}),
+    },
+    skip, // Skip items for pagination
+    take: limit, // Limit the number of items per page
     include: {
       formField: {
         select: {
@@ -49,6 +88,14 @@ export async function getResponsesBySectionId(sectionId: string) {
       },
     },
   });
+
+  return {
+    responses, // Array of responses
+    totalCount, // Total number of responses
+    totalPages, // Total number of pages
+    currentPage: page, // Current page
+    limit, // Items per page
+  };
 }
 
 export async function getLocationStats(feedbackId: string) {

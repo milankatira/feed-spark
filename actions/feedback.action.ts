@@ -442,7 +442,6 @@ export async function fetchCampaignsWithSections() {
   }
 }
 
-
 export async function fetchFeedbackMetrics() {
   try {
     // Fetch total feedback count
@@ -455,12 +454,16 @@ export async function fetchFeedbackMetrics() {
       where: { formField: { type: 'RATING' } },
     });
 
-    const totalRatings = ratingStats.reduce((sum, r) => sum + r._count.answer, 0);
+    const totalRatings = ratingStats.reduce(
+      (sum, r) => sum + r._count.answer,
+      0
+    );
     const totalRatingValue = ratingStats.reduce(
       (sum, r) => sum + parseFloat(r.answer) * r._count.answer,
       0
     );
-    const averageRating = totalRatings > 0 ? (totalRatingValue / totalRatings).toFixed(2) : '0.00';
+    const averageRating =
+      totalRatings > 0 ? (totalRatingValue / totalRatings).toFixed(2) : '0.00';
 
     // Fetch happy customer count (ratings >= 4)
     const happyCustomers = ratingStats
