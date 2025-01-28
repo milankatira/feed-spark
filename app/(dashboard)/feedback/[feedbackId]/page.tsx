@@ -819,6 +819,7 @@ export default function FeedBackForm({ params }: PageProps) {
       <Dialog
         open={customThemeModalOpen}
         onOpenChange={setCustomThemeModalOpen}
+
       >
         <DialogContent>
           <DialogHeader>
@@ -827,7 +828,7 @@ export default function FeedBackForm({ params }: PageProps) {
             </DialogTitle>
           </DialogHeader>
 
-          <div className='space-y-8'>
+          <div className='space-y-6'>
             {/* Custom Primary Color Section */}
             <div className='space-y-4'>
               <Label className='text-sm font-semibold'>

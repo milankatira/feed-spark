@@ -117,7 +117,7 @@ export default function FeedbackPage() {
                   </div>
                   <div>
                     <h2 className='font-medium'>{feedback.title}</h2>
-                    <p className='text-xs text-muted-foreground'>
+                    <p className='text-xs text-muted-foreground opacity-50'>
                       {feedback.description}
                     </p>
                   </div>
