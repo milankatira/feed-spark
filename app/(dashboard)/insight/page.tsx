@@ -606,9 +606,7 @@ export default function FeedbackDashboard() {
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
-                  tickFormatter={(value) =>
-                    format(new Date(value), 'dd MMM yyyy')
-                  }
+                  tickFormatter={(value) => format(new Date(value), 'dd MMM')}
                 />
                 <ChartTooltip
                   cursor={false}
@@ -639,10 +637,30 @@ export default function FeedbackDashboard() {
                     );
                   }}
                 />
+                <defs>
+                  <linearGradient
+                    id='fillSubmissions'
+                    x1='0'
+                    y1='0'
+                    x2='0'
+                    y2='1'
+                  >
+                    <stop
+                      offset='5%'
+                      stopColor='var(--color-desktop)'
+                      stopOpacity={0.8}
+                    />
+                    <stop
+                      offset='95%'
+                      stopColor='var(--color-desktop)'
+                      stopOpacity={0.1}
+                    />
+                  </linearGradient>
+                </defs>
                 <Area
                   dataKey='count'
                   type='natural'
-                  fill='var(--color-desktop)'
+                  fill='url(#fillSubmissions)'
                   fillOpacity={0.4}
                   stroke='var(--color-desktop)'
                 />
