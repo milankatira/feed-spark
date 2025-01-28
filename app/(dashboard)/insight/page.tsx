@@ -35,7 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { CalendarIcon, Loader2, TrendingUp } from 'lucide-react';
+import { CalendarIcon, Loader2, TrendingDown, TrendingUp } from 'lucide-react';
 import { fetchFeedbackMetrics } from '@/actions/feedback.action';
 import { DateRange } from 'react-day-picker';
 import {
@@ -63,6 +63,7 @@ import {
   ChartTooltip,
 } from '@/components/ui/chart';
 import { ClipboardList, Star, Users } from 'lucide-react';
+import { AlertCircle } from 'lucide-react'; // Add this import
 
 export default function FeedbackDashboard() {
   const [activeTab, setActiveTab] = useState<string>('');
@@ -337,7 +338,7 @@ export default function FeedbackDashboard() {
               </div>
               <div>
                 <h2 className='text-lg font-medium'>Total Submissions</h2>
-                <p className='text-3xl font-bold'>{submissionCount}</p>
+                <p className='text-3xl font-bold'>{submissionCount || 0}</p>
               </div>
             </div>
           </Card>
@@ -350,7 +351,7 @@ export default function FeedbackDashboard() {
               </div>
               <div>
                 <h2 className='text-lg font-medium'>Total Ratings</h2>
-                <p className='text-3xl font-bold'>{metrics?.totalRatings}</p>
+                <p className='text-3xl font-bold'>{metrics?.totalRatings || 0}</p>
               </div>
             </div>
           </Card>
@@ -363,7 +364,7 @@ export default function FeedbackDashboard() {
               </div>
               <div>
                 <h2 className='text-lg font-medium'>Happy Customers</h2>
-                <p className='text-3xl font-bold'>{metrics?.happyCustomers}</p>
+                <p className='text-3xl font-bold'>{metrics?.happyCustomers || 0}</p>
               </div>
             </div>
           </Card>
@@ -428,96 +429,107 @@ export default function FeedbackDashboard() {
           <CardHeader className='items-center pb-0'>
             <CardTitle>Sentiment Breakdown</CardTitle>
             <CardDescription>
-              {format(dateRange.from!, 'LLL dd, y')} -{' '}
-              {format(dateRange.to!, 'LLL dd, y')}
+              {dateRange.from && dateRange.to ? (
+                <>
+                  {format(dateRange.from, 'LLL dd, y')} - {format(dateRange.to, 'LLL dd, y')}
+                </>
+              ) : (
+                'No date range selected'
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent className='flex-1 pb-0'>
-            <ChartContainer
-              config={{
-                Positive: { label: 'Positive', color: '#4CAF50' },
-                Neutral: { label: 'Neutral', color: '#FFC107' },
-                Negative: { label: 'Negative', color: '#F44336' },
-              }}
-              className='mx-auto aspect-square max-h-[250px]'
-            >
-              <PieChart width={300} height={300}>
-                <ChartTooltip
-                  cursor={false}
-                  content={({ payload }) => (
-                    <div className='rounded-lg border bg-background p-2 shadow-sm'>
-                      {payload?.[0] && (
-                        <div className='flex flex-col gap-1'>
+            {npsData && npsData.totalResponses > 0 ? (
+              <ChartContainer
+                config={{
+                  Positive: { label: 'Positive', color: '#4CAF50' },
+                  Neutral: { label: 'Neutral', color: '#FFC107' },
+                  Negative: { label: 'Negative', color: '#F44336' },
+                }}
+                className='mx-auto aspect-square max-h-[250px]'
+              >
+                <PieChart width={300} height={300}>
+                  <ChartTooltip
+                    cursor={false}
+                    content={({ payload }) => {
+                      if (!payload?.[0]) return null;
+                      return (
+                        <div className='rounded-lg border bg-background p-2 shadow-sm'>
                           <div className='flex items-center gap-2'>
                             <div
                               className='h-2 w-2 rounded-full'
                               style={{ background: payload[0].payload.color }}
                             />
                             <span className='font-medium'>
-                              {payload[0].name}
+                              {payload[0].name}:{' '}
                               <span className='text-sm text-muted-foreground'>
-                                {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
-                                {/* @ts-expect-error */}
-                                {payload[0].value.toFixed(1)}%
+                                {typeof payload[0]?.value === 'number' ? payload[0].value.toFixed(1) : '0'}%
                               </span>
                             </span>
                           </div>
                         </div>
-                      )}
-                    </div>
-                  )}
-                />
-                <Pie
-                  data={chartData}
-                  dataKey='value'
-                  nameKey='name'
-                  cx='50%'
-                  cy='50%'
-                  outerRadius={80}
-                  stroke='none'
-                >
-                  {chartData.map((entry, index) => (
-                    <Cell key={index} fill={entry.color} />
-                  ))}
-                </Pie>
-              </PieChart>
-            </ChartContainer>
-          </CardContent>
-          <CardFooter className='flex-col gap-2 text-sm'>
-            <div className='flex items-center gap-2 font-medium leading-none'>
-              {promoters && promoters > 50 ? (
-                <>
-                  Positive trend with {promoters.toFixed(1)}% promoters{' '}
-                  <TrendingUp className='h-4 w-4 text-green-500' />
-                </>
-              ) : (
-                <>
-                  Needs improvement with {detractors?.toFixed(1)}% detractors{' '}
-                  <TrendingUp className='h-4 w-4 text-red-500' />
-                </>
-              )}
-            </div>
-            <div className='leading-none text-muted-foreground'>
-              Based on {npsData.totalResponses} total responses
-            </div>
-            <div className='flex justify-between w-full mt-4 text-center'>
-              {chartData.map((item) => (
-                <div
-                  key={item.name}
-                  className='flex flex-col items-center gap-1'
-                >
-                  <span
-                    className='w-3 h-3 rounded-full'
-                    style={{ backgroundColor: item.color }}
+                      );
+                    }}
                   />
-                  <span className='text-xs font-medium'>{item.name}</span>
-                  <span className='text-xs text-muted-foreground'>
-                    {item.value.toFixed(1)}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </CardFooter>
+                  <Pie
+                    data={chartData}
+                    dataKey='value'
+                    nameKey='name'
+                    cx='50%'
+                    cy='50%'
+                    outerRadius={80}
+                    stroke='none'
+                  >
+                    {chartData.map((entry, index) => (
+                      <Cell key={index} fill={entry.color} />
+                    ))}
+                  </Pie>
+                </PieChart>
+              </ChartContainer>
+            ) : (
+              <div className="flex flex-col items-center justify-center p-8 text-center min-h-[250px]">
+                <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
+                <p className="text-muted-foreground">No sentiment data available</p>
+              </div>
+            )}
+          </CardContent>
+          {npsData && npsData.totalResponses > 0 && (
+            <CardFooter className='flex-col gap-2 text-sm'>
+              <div className='flex items-center gap-2 font-medium leading-none'>
+                {promoters && promoters > 50 ? (
+                  <>
+                    Positive trend with {promoters.toFixed(1)}% promoters{' '}
+                    <TrendingUp className='h-4 w-4 text-green-500' />
+                  </>
+                ) : (
+                  <>
+                    Needs improvement with {detractors?.toFixed(1)}% detractors{' '}
+                    <TrendingDown className='h-4 w-4 text-red-500' />
+                  </>
+                )}
+              </div>
+              <div className='leading-none text-muted-foreground'>
+                Based on {npsData.totalResponses} total responses
+              </div>
+              <div className='flex justify-between w-full mt-4 text-center'>
+                {chartData.map((item) => (
+                  <div
+                    key={item.name}
+                    className='flex flex-col items-center gap-1'
+                  >
+                    <span
+                      className='w-3 h-3 rounded-full'
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <span className='text-xs font-medium'>{item.name}</span>
+                    <span className='text-xs text-muted-foreground'>
+                      {item.value.toFixed(1)}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </CardFooter>
+          )}
         </Card>
 
         {/* NPS */}
@@ -593,86 +605,100 @@ export default function FeedbackDashboard() {
           <CardHeader>
             <CardTitle>Submission Trends</CardTitle>
             <CardDescription>
-              {format(dateRange.from!, 'LLL dd, y')} -{' '}
-              {format(dateRange.to!, 'LLL dd, y')}
+              {dateRange.from && dateRange.to ? (
+                <>
+                  {format(dateRange.from, 'LLL dd, y')} - {format(dateRange.to, 'LLL dd, y')}
+                </>
+              ) : (
+                'No date range selected'
+              )}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={SubmissionChartConfig}>
-              <AreaChart
-                accessibilityLayer
-                data={submissionsByDate}
-                margin={{
-                  left: 12,
-                  right: 12,
-                }}
-              >
-                <CartesianGrid vertical={false} />
-                <XAxis
-                  dataKey='_id'
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  tickFormatter={(value) => format(new Date(value), 'dd MMM')}
-                />
-                <ChartTooltip
-                  cursor={false}
-                  content={({ active, payload }) => {
-                    if (!active || !payload) return null;
-                    return (
-                      <div className='rounded-lg border bg-background p-2 shadow-sm'>
-                        <div className='grid gap-2'>
-                          <div className='flex items-center gap-2'>
-                            <div className='h-2 w-2 rounded-full bg-primary' />
-                            <span className='font-medium'>
-                              {format(
-                                new Date(payload[0].payload._id),
-                                'MMM dd, yyyy'
-                              )}
-                            </span>
-                          </div>
-                          <div className='flex gap-4'>
-                            <span className='text-muted-foreground'>
-                              Submissions:
-                            </span>
-                            <span className='font-bold'>
-                              {payload[0].payload.count}
-                            </span>
+            {submissionsByDate && Array.isArray(submissionsByDate) && (submissionsByDate as any[]).length > 0 ? (
+              <ChartContainer config={SubmissionChartConfig}>
+                <AreaChart
+                  accessibilityLayer
+                  data={submissionsByDate}
+                  margin={{
+                    left: 12,
+                    right: 12,
+                  }}
+                >
+                  <CartesianGrid vertical={false} />
+                  <XAxis
+                    dataKey='_id'
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    tickFormatter={(value) => format(new Date(value), 'dd MMM')}
+                  />
+                  <ChartTooltip
+                    cursor={false}
+                    content={({ active, payload }) => {
+                      if (!active || !payload) return null;
+                      return (
+                        <div className='rounded-lg border bg-background p-2 shadow-sm'>
+                          <div className='grid gap-2'>
+                            <div className='flex items-center gap-2'>
+                              <div className='h-2 w-2 rounded-full bg-primary' />
+                              <span className='font-medium'>
+                                {
+                                  payload && payload[0]?.payload?._id &&
+                                  format(
+                                    new Date(payload[0].payload._id),
+                                    'MMM dd, yyyy'
+                                  )}
+                              </span>
+                            </div>
+                            <div className='flex gap-4'>
+                              <span className='text-muted-foreground'>
+                                Submissions:
+                              </span>
+                              <span className='font-bold'>
+                                {payload[0].payload.count}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    );
-                  }}
-                />
-                <defs>
-                  <linearGradient
-                    id='fillSubmissions'
-                    x1='0'
-                    y1='0'
-                    x2='0'
-                    y2='1'
-                  >
-                    <stop
-                      offset='5%'
-                      stopColor='var(--color-desktop)'
-                      stopOpacity={0.8}
-                    />
-                    <stop
-                      offset='95%'
-                      stopColor='var(--color-desktop)'
-                      stopOpacity={0.1}
-                    />
-                  </linearGradient>
-                </defs>
-                <Area
-                  dataKey='count'
-                  type='natural'
-                  fill='url(#fillSubmissions)'
-                  fillOpacity={0.4}
-                  stroke='var(--color-desktop)'
-                />
-              </AreaChart>
-            </ChartContainer>
+                      );
+                    }}
+                  />
+                  <defs>
+                    <linearGradient
+                      id='fillSubmissions'
+                      x1='0'
+                      y1='0'
+                      x2='0'
+                      y2='1'
+                    >
+                      <stop
+                        offset='5%'
+                        stopColor='var(--color-desktop)'
+                        stopOpacity={0.8}
+                      />
+                      <stop
+                        offset='95%'
+                        stopColor='var(--color-desktop)'
+                        stopOpacity={0.1}
+                      />
+                    </linearGradient>
+                  </defs>
+                  <Area
+                    dataKey='count'
+                    type='natural'
+                    fill='url(#fillSubmissions)'
+                    fillOpacity={0.4}
+                    stroke='var(--color-desktop)'
+                  />
+                </AreaChart>
+              </ChartContainer>
+            ) : (
+              <div className="flex flex-col items-center justify-center p-8 text-center min-h-[300px]">
+                <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
+                <p className="text-muted-foreground">No submission data available for the selected date range</p>
+              </div>
+            )}
           </CardContent>
           <CardFooter>
             <div className='flex w-full items-start gap-2 text-sm'>
