@@ -170,3 +170,38 @@ export async function calculateNPS(feedbackId: string) {
     totalResponses,
   };
 }
+
+export async function getSubmissionsByDate(
+  feedbackId: string,
+  startDate: Date,
+  endDate: Date
+) {
+  const pipeline = [
+    {
+      $match: {
+        feedbackId: { $oid: feedbackId },
+        createdAt: {
+          $gte: { $date: startDate.toISOString() },
+          $lte: { $date: endDate.toISOString() },
+        },
+      },
+    },
+    {
+      $group: {
+        _id: {
+          $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
+        },
+        count: { $sum: 1 },
+      },
+    },
+    {
+      $sort: { _id: 1 },
+    },
+  ];
+
+  const submissions = await prisma.submission.aggregateRaw({
+    pipeline,
+  });
+
+  return submissions;
+}

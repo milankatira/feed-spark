@@ -9,6 +9,7 @@ import {
   getLocationStats,
   getRatingStatistics,
   calculateNPS,
+  getSubmissionsByDate,
 } from '@/actions/insight.action';
 import {
   Select,
@@ -47,9 +48,18 @@ import { format } from 'date-fns';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import FeedbackTable from '@/components/Insight/FeedbackTable';
-import { Cell, Pie, PieChart } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Pie,
+  PieChart,
+  XAxis,
+} from 'recharts';
 import { Tooltip } from '@/components/ui/tooltip';
 import {
+  ChartConfig,
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
@@ -62,6 +72,8 @@ export default function FeedbackDashboard() {
     null
   );
   const [submissionCount, setSubmissionCount] = useState<number>(0);
+  const [submissionsByDate, setSubmissionsByDate] = useState();
+  console.log(submissionsByDate, 'submissionsByDate');
   const [sections, setSections] = useState<any[]>([]);
   const [locationStats, setLocationStats] = useState<any[]>([]);
   const [ratingStats, setRatingStats] = useState<any>(null);
@@ -186,7 +198,29 @@ export default function FeedbackDashboard() {
       setNpsData(data);
     }
     fetchNPS();
-  }, [selectedFeedbackId]);
+
+    async function fetchAndSetSubmissions() {
+      // Ensure that all conditions for fetching data are safely checked here
+      if (!selectedFeedbackId || !dateRange?.from || !dateRange?.to) return;
+
+      try {
+        const data = await getSubmissionsByDate(
+          selectedFeedbackId,
+          dateRange.from,
+          dateRange.to
+        );
+        console.log(data, 'data-----', dateRange.from, dateRange.to);
+        // Type assertion to handle the JsonObject type
+        if (data) {
+          setSubmissionsByDate(data as any); // Using type assertion as temporary fix
+        }
+      } catch (error) {
+        console.error('Error fetching submissions by date:', error);
+      }
+    }
+
+    fetchAndSetSubmissions();
+  }, [selectedFeedbackId, dateRange]);
 
   // Loading States
   if (!ratingStats || !npsData)
@@ -226,6 +260,25 @@ export default function FeedbackDashboard() {
   const promoters = chartData.find((item) => item.name === 'Positive')?.value;
   const passives = chartData.find((item) => item.name === 'Neutral')?.value;
   const detractors = chartData.find((item) => item.name === 'Negative')?.value;
+
+  // useEffect(() => {
+
+  // }, [selectedFeedbackId, dateRange.from, dateRange.to]); // Dependencies must not change inconsistently
+
+  const SubmissionChartData = [
+    { month: 'January', desktop: 186 },
+    { month: 'February', desktop: 305 },
+    { month: 'March', desktop: 237 },
+    { month: 'April', desktop: 73 },
+    { month: 'May', desktop: 209 },
+    { month: 'June', desktop: 214 },
+  ];
+  const SubmissionChartConfig = {
+    desktop: {
+      label: 'Desktop',
+      color: 'hsl(var(--chart-1))',
+    },
+  } satisfies ChartConfig;
 
   return (
     <div className='space-y-6 p-6'>
@@ -293,8 +346,8 @@ export default function FeedbackDashboard() {
         <div className='grid grid-cols-4 gap-4'>
           {/* Total Feedback */}
           <Card className='p-4 shadow-md rounded-lg'>
-            <h2 className='text-lg font-medium'>Total Feedback</h2>
-            <p className='text-3xl font-bold'>{metrics?.totalFeedback}</p>
+            <h2 className='text-lg font-medium'>Total Submissions</h2>
+            <p className='text-3xl font-bold'>{submissionCount}</p>
           </Card>
 
           {/* Total Ratings */}
@@ -398,8 +451,7 @@ export default function FeedbackDashboard() {
                               {payload[0].name}
                               <span className='text-sm text-muted-foreground'>
                                 {/* @ts-ignore */}
-                                {payload[0].value.toFixed(1)}
-                                %
+                                {payload[0].value.toFixed(1)}%
                               </span>
                             </span>
                           </div>
@@ -528,16 +580,88 @@ export default function FeedbackDashboard() {
           </CardContent>
         </Card>
 
-        {selectedFeedbackId && (
-          <Card className='w-full'>
-            <CardHeader>
-              <CardTitle>Total Submissions</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <h1 className='text-4xl font-bold'>{submissionCount}</h1>
-            </CardContent>
-          </Card>
-        )}
+        {/* remove this card and add a graph for submition by date  */}
+
+        <Card className='w-2/3 h-full'>
+          <CardHeader>
+            <CardTitle>Submission Trends</CardTitle>
+            <CardDescription>
+              {format(dateRange.from!, 'LLL dd, y')} -{' '}
+              {format(dateRange.to!, 'LLL dd, y')}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ChartContainer config={SubmissionChartConfig}>
+              <AreaChart
+                accessibilityLayer
+                data={submissionsByDate}
+                margin={{
+                  left: 12,
+                  right: 12,
+                }}
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey='_id'
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  tickFormatter={(value) =>
+                    format(new Date(value), 'dd MMM yyyy')
+                  }
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={({ active, payload }) => {
+                    if (!active || !payload) return null;
+                    return (
+                      <div className='rounded-lg border bg-background p-2 shadow-sm'>
+                        <div className='grid gap-2'>
+                          <div className='flex items-center gap-2'>
+                            <div className='h-2 w-2 rounded-full bg-primary' />
+                            <span className='font-medium'>
+                              {format(
+                                new Date(payload[0].payload._id),
+                                'MMM dd, yyyy'
+                              )}
+                            </span>
+                          </div>
+                          <div className='flex gap-4'>
+                            <span className='text-muted-foreground'>
+                              Submissions:
+                            </span>
+                            <span className='font-bold'>
+                              {payload[0].payload.count}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }}
+                />
+                <Area
+                  dataKey='count'
+                  type='natural'
+                  fill='var(--color-desktop)'
+                  fillOpacity={0.4}
+                  stroke='var(--color-desktop)'
+                />
+              </AreaChart>
+            </ChartContainer>
+          </CardContent>
+          <CardFooter>
+            <div className='flex w-full items-start gap-2 text-sm'>
+              <div className='grid gap-2'>
+                <div className='flex items-center gap-2 font-medium leading-none'>
+                  Total Submissions: {submissionCount}
+                </div>
+                <div className='flex items-center gap-2 leading-none text-muted-foreground'>
+                  For selected date range
+                </div>
+              </div>
+            </div>
+          </CardFooter>
+        </Card>
       </div>
 
       {/* Sections and Responses */}
