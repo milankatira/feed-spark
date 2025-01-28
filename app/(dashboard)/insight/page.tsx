@@ -35,7 +35,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { CalendarIcon, Loader2, Star, TrendingUp } from 'lucide-react';
+import { CalendarIcon, Loader2, TrendingUp } from 'lucide-react';
 import { fetchFeedbackMetrics } from '@/actions/feedback.action';
 import { DateRange } from 'react-day-picker';
 import {
@@ -57,13 +57,12 @@ import {
   PieChart,
   XAxis,
 } from 'recharts';
-import { Tooltip } from '@/components/ui/tooltip';
 import {
   ChartConfig,
   ChartContainer,
   ChartTooltip,
-  ChartTooltipContent,
 } from '@/components/ui/chart';
+import { ClipboardList, Star, Users } from 'lucide-react';
 
 export default function FeedbackDashboard() {
   const [activeTab, setActiveTab] = useState<string>('');
@@ -256,23 +255,9 @@ export default function FeedbackDashboard() {
     },
   ];
 
-  const totalResponses = chartData.reduce((acc, cur) => acc + cur.value, 0);
   const promoters = chartData.find((item) => item.name === 'Positive')?.value;
-  const passives = chartData.find((item) => item.name === 'Neutral')?.value;
   const detractors = chartData.find((item) => item.name === 'Negative')?.value;
 
-  // useEffect(() => {
-
-  // }, [selectedFeedbackId, dateRange.from, dateRange.to]); // Dependencies must not change inconsistently
-
-  const SubmissionChartData = [
-    { month: 'January', desktop: 186 },
-    { month: 'February', desktop: 305 },
-    { month: 'March', desktop: 237 },
-    { month: 'April', desktop: 73 },
-    { month: 'May', desktop: 209 },
-    { month: 'June', desktop: 214 },
-  ];
   const SubmissionChartConfig = {
     desktop: {
       label: 'Desktop',
@@ -346,20 +331,41 @@ export default function FeedbackDashboard() {
         <div className='grid grid-cols-4 gap-4'>
           {/* Total Feedback */}
           <Card className='p-4 shadow-md rounded-lg'>
-            <h2 className='text-lg font-medium'>Total Submissions</h2>
-            <p className='text-3xl font-bold'>{submissionCount}</p>
+            <div className='flex items-center gap-3'>
+              <div className='p-2 bg-primary/10 rounded-full'>
+                <ClipboardList className='h-5 w-5 text-primary' />
+              </div>
+              <div>
+                <h2 className='text-lg font-medium'>Total Submissions</h2>
+                <p className='text-3xl font-bold'>{submissionCount}</p>
+              </div>
+            </div>
           </Card>
 
           {/* Total Ratings */}
           <Card className='p-4 shadow-md rounded-lg'>
-            <h2 className='text-lg font-medium'>Total Ratings</h2>
-            <p className='text-3xl font-bold'>{metrics?.totalRatings}</p>
+            <div className='flex items-center gap-3'>
+              <div className='p-2 bg-yellow-500/10 rounded-full'>
+                <Star className='h-5 w-5 text-yellow-500' />
+              </div>
+              <div>
+                <h2 className='text-lg font-medium'>Total Ratings</h2>
+                <p className='text-3xl font-bold'>{metrics?.totalRatings}</p>
+              </div>
+            </div>
           </Card>
 
           {/* Happy Customers */}
           <Card className='p-4 shadow-md rounded-lg'>
-            <h2 className='text-lg font-medium'>Happy Customers</h2>
-            <p className='text-3xl font-bold'>{metrics?.happyCustomers}</p>
+            <div className='flex items-center gap-3'>
+              <div className='p-2 bg-green-500/10 rounded-full'>
+                <Users className='h-5 w-5 text-green-500' />
+              </div>
+              <div>
+                <h2 className='text-lg font-medium'>Happy Customers</h2>
+                <p className='text-3xl font-bold'>{metrics?.happyCustomers}</p>
+              </div>
+            </div>
           </Card>
         </div>
       </div>
@@ -450,7 +456,8 @@ export default function FeedbackDashboard() {
                             <span className='font-medium'>
                               {payload[0].name}
                               <span className='text-sm text-muted-foreground'>
-                                {/* @ts-ignore */}
+                                {/* eslint-disable-next-line @typescript-eslint/ban-ts-comment */}
+                                {/* @ts-expect-error */}
                                 {payload[0].value.toFixed(1)}%
                               </span>
                             </span>
