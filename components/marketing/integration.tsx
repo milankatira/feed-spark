@@ -1,9 +1,8 @@
 import { cn } from '@/lib/utils';
 import { ArrowRightIcon } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import Container from '../global/container';
-import Icons from '../global/icons'; // Replace with appropriate imports for Discord, Slack, and Gmail icons
+import Icons from '../global/icons';
 import { Button } from '../ui/button';
 import Ripple from '../ui/ripple';
 import Images from '../global/images';
@@ -52,22 +51,6 @@ const Integration = () => {
 
   return (
     <div className='relative flex flex-col items-center justify-center w-full py-20'>
-      {/* Title Section */}
-      <Container>
-        <div className='relative flex flex-col lg:hidden items-center justify-center overflow-visible'>
-          <div className='absolute top-1/2 -translate-y-1/2 right-1/4 w-3/5 h-14 lg:h-20 bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full -rotate-12 blur-[6.5rem] -z-10'></div>
-
-          <div className='max-w-sm w-full h-auto mx-auto mt-8'>
-            <Image
-              src='/images/integration-workflow.svg' // Update with a relevant image
-              alt='Integration Workflow'
-              width={1000}
-              height={1000}
-              className='w-full h-auto'
-            />
-          </div>
-        </div>
-      </Container>
 
       {/* Text Section */}
       <div className='flex flex-col items-center text-center max-w-3xl mx-auto lg:absolute lg:top-1/4 inset-x-0 mt-12 lg:mt-0'>
