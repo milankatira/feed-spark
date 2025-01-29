@@ -1,5 +1,6 @@
 import { DiscordIcon } from '../icons/DiscordIcon';
 import { SlackIcon } from '../icons/SlackIcon';
+import { GmailIcon } from '../icons/GmailIcon';
 import { Button } from '../ui/button';
 import { Card } from '../ui/card';
 import { Switch } from '../ui/switch';
@@ -37,6 +38,21 @@ export const AutomationCard = () => {
               </h5>
               <p className='text-xs text-muted-foreground'>
                 Send notification when bug is reported
+              </p>
+            </div>
+          </div>
+          <Switch />
+        </div>
+
+        <div className='flex items-center justify-between p-3 border rounded-lg'>
+          <div className='flex items-center gap-3'>
+            <GmailIcon />
+            <div>
+              <h5 className='text-sm font-medium'>
+                Email Notifications
+              </h5>
+              <p className='text-xs text-muted-foreground'>
+                Send email notifications for feedback submissions
               </p>
             </div>
           </div>
