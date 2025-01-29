@@ -52,7 +52,9 @@ export default function WorkflowDetailsPage() {
   const [alertType, setAlertType] = useState<string>('Feedback Complete');
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [selectedCampaign, setSelectedCampaign] = useState<string>('');
+  // Update the initial state to include email
   const [destination, setDestination] = useState<string>('Slack');
+
   const [selectedFields, setSelectedFields] = useState<FieldSuggestion[]>([]);
   const [customMessage, setCustomMessage] = useState<string>('');
 
@@ -268,6 +270,7 @@ export default function WorkflowDetailsPage() {
           <SelectContent>
             <SelectItem value='Slack'>Slack</SelectItem>
             <SelectItem value='Discord'>Discord</SelectItem>
+            <SelectItem value='Email'>Email</SelectItem>
           </SelectContent>
         </Select>
       </div>

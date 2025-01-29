@@ -133,126 +133,159 @@ export default function ConnectionsPage() {
   ];
 
   return (
-    <div className='max-w-full mx-5 py-10 px-4'>
-      <h1 className='text-3xl font-bold mb-4'>Connections</h1>
-      <p className='mb-4 opacity-70'>
-        Connect all your apps directly from here.
-      </p>
+    <div className='w-full mx-auto py-10 px-4'>
+      {/* Header Section */}
+      <div className='space-y-2 mb-8'>
+        <h1 className='text-4xl font-bold tracking-tight'>Integrations</h1>
+        <p className='text-lg text-muted-foreground'>
+          Connect and manage your integrations to streamline your workflow.
+        </p>
 
-      <Separator className='my-6' />
+        <Separator />
+      </div>
 
-      {loading ? (
-        <div className='flex justify-center items-center py-20'>
-          <Loader2 className='animate-spin h-6 w-6 text-muted-foreground' />
-        </div>
-      ) : (
-        <div className='flex flex-col space-y-4 max-w-lg'>
-          {integrations.map((integration, index) => (
-            <Card
-              key={index}
-              className='flex items-center justify-between px-4 py-4 shadow-md'
-            >
-              <div className='flex items-center space-x-4'>
-                <Image
-                  src={integration.icon}
-                  alt={`${integration.name} Logo`}
-                  width={40}
-                  height={40}
-                  className='rounded-md'
-                />
-                <div>
-                  <CardTitle className='text-lg font-medium'>
-                    {integration.name}
-                  </CardTitle>
-                  <CardDescription className='text-sm'>
-                    {integration.description}
-                  </CardDescription>
-                </div>
-              </div>
-              {integration.name === 'Email' ? (
-                <div className='flex items-center gap-2'>
-                  <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                    <DialogTrigger asChild>
-                      <Button variant='default' size='sm'>
-                        <Plus className='h-4 w-4 mr-2' />
-                        Add Email
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Add Email Notification</DialogTitle>
-                        <DialogDescription>
-                          Add an email address to receive notifications
-                        </DialogDescription>
-                      </DialogHeader>
-                      <div className='flex flex-col gap-4'>
-                        <Input
-                          placeholder='Enter email address'
-                          type='email'
-                          value={newEmail}
-                          onChange={(e) => setNewEmail(e.target.value)}
-                        />
-                        <Button onClick={handleAddEmail} disabled={!newEmail}>
-                          Add Email
-                        </Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
+      <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
+        {/* Main Integrations */}
+        <div className='lg:col-span-2 space-y-6'>
+          <div className='bg-card rounded-xl border shadow-sm'>
+            <div className='p-6 border-b'>
+              <h2 className='text-xl font-semibold'>Available Integrations</h2>
+              <p className='text-sm text-muted-foreground mt-1'>
+                Connect your favorite tools and services
+              </p>
+            </div>
+
+            <div className='p-6 space-y-4'>
+              {loading ? (
+                <div className='flex justify-center items-center py-20'>
+                  <Loader2 className='animate-spin h-6 w-6 text-muted-foreground' />
                 </div>
               ) : (
-                <Button
-                  variant={integration.isConnected ? 'ghost' : 'default'}
-                  className='px-4 py-2 text-sm'
-                  onClick={() => {
-                    if (!integration.isConnected) {
-                      const redirectUrl =
-                        integration.name === 'Discord'
-                          ? process.env.NEXT_PUBLIC_DISCORD_REDIRECT
-                          : process.env.NEXT_PUBLIC_SLACK_REDIRECT;
-                      window.location.href = redirectUrl || '#';
-                    }
-                  }}
-                >
-                  {loading
-                    ? 'Loading...'
-                    : integration.isConnected
-                      ? 'Connected'
-                      : 'Connect'}
-                </Button>
-              )}
-            </Card>
-          ))}
-
-          {/* Email List */}
-          {connections.emails.length > 0 && (
-            <Card className='p-4'>
-              <CardTitle className='text-lg font-medium mb-4'>
-                Connected Emails
-              </CardTitle>
-              <div className='space-y-2'>
-                {connections.emails.map((email) => (
-                  <div
-                    key={email.id}
-                    className='flex items-center justify-between p-2 rounded-lg border bg-card'
+                integrations.map((integration, index) => (
+                  <Card
+                    key={index}
+                    className='flex items-center justify-between p-4 transition-all hover:shadow-md'
                   >
-                    <div className='flex items-center gap-2'>
-                      <Mail className='h-4 w-4 text-muted-foreground' />
-                      <span>{email.email}</span>
+                    <div className='flex items-center space-x-4'>
+                      <div className='relative w-12 h-12 rounded-lg bg-background flex items-center justify-center border'>
+                        <Image
+                          src={integration.icon}
+                          alt={`${integration.name} Logo`}
+                          width={32}
+                          height={32}
+                          className='rounded-md'
+                        />
+                      </div>
+                      <div>
+                        <CardTitle className='text-lg font-medium'>
+                          {integration.name}
+                        </CardTitle>
+                        <CardDescription className='text-sm mt-0.5'>
+                          {integration.description}
+                        </CardDescription>
+                      </div>
                     </div>
-                    <Button
-                      variant='ghost'
-                      size='sm'
-                      onClick={() => handleRemoveEmail(email.id)}
-                    >
-                      <X className='h-4 w-4 text-muted-foreground' />
-                    </Button>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          )}
+                    {integration.name === 'Email' ? (
+                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button variant='default' size='sm' className='min-w-[100px]'>
+                            Add Email
+                          </Button>
+                        </DialogTrigger>
+                        <DialogContent className='sm:max-w-md'>
+                          <DialogHeader>
+                            <DialogTitle>Add Email Notification</DialogTitle>
+                            <DialogDescription>
+                              Enter an email address to receive notifications and updates.
+                            </DialogDescription>
+                          </DialogHeader>
+                          <div className='grid gap-4 py-4'>
+                            <div className='flex items-center gap-4'>
+                              <Input
+                                placeholder='name@example.com'
+                                type='email'
+                                value={newEmail}
+                                onChange={(e) => setNewEmail(e.target.value)}
+                                className='flex-1'
+                              />
+                              <Button onClick={handleAddEmail} disabled={!newEmail}>
+                                Add
+                              </Button>
+                            </div>
+                          </div>
+                        </DialogContent>
+                      </Dialog>
+                    ) : (
+                      <Button
+                        variant={integration.isConnected ? 'outline' : 'default'}
+                        size='sm'
+                        className='min-w-[100px]'
+                        onClick={() => {
+                          if (!integration.isConnected) {
+                            const redirectUrl =
+                              integration.name === 'Discord'
+                                ? process.env.NEXT_PUBLIC_DISCORD_REDIRECT
+                                : process.env.NEXT_PUBLIC_SLACK_REDIRECT;
+                            window.location.href = redirectUrl || '#';
+                          }
+                        }}
+                      >
+                        {integration.isConnected ? 'Connected' : 'Connect'}
+                      </Button>
+                    )}
+                  </Card>
+                ))
+              )}
+            </div>
+          </div>
         </div>
-      )}
+
+        {/* Connected Emails Sidebar */}
+        <div className='space-y-6'>
+          <div className='bg-card rounded-xl border shadow-sm'>
+            <div className='p-6 border-b'>
+              <h2 className='text-xl font-semibold'>Connected Emails</h2>
+              <p className='text-sm text-muted-foreground mt-1'>
+                Manage your notification emails
+              </p>
+            </div>
+            <div className='p-6'>
+              {connections.emails.length > 0 ? (
+                <div className='space-y-3'>
+                  {connections.emails.map((email) => (
+                    <div
+                      key={email.id}
+                      className='flex items-center justify-between p-3 rounded-lg border bg-background/50 hover:bg-background transition-colors'
+                    >
+                      <div className='flex items-center gap-3'>
+                        <div className='p-2 rounded-md bg-primary/10'>
+                          <Mail className='h-4 w-4 text-primary' />
+                        </div>
+                        <span className='text-sm font-medium'>{email.email}</span>
+                      </div>
+                      <Button
+                        variant='ghost'
+                        size='icon'
+                        onClick={() => handleRemoveEmail(email.id)}
+                        className='hover:bg-destructive/10 hover:text-destructive'
+                      >
+                        <X className='h-4 w-4' />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className='text-center py-6'>
+                  <Mail className='h-12 w-12 text-muted-foreground/30 mx-auto mb-3' />
+                  <p className='text-sm text-muted-foreground'>
+                    No emails connected yet
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

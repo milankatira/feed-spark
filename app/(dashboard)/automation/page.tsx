@@ -13,6 +13,7 @@ import {
 import { SlackIcon } from '@/components/icons/SlackIcon';
 import { DiscordIcon } from '@/components/icons/DiscordIcon';
 import { Loader2 } from 'lucide-react';
+import { GmailIcon } from '@/components/icons/GmailIcon';
 
 export default function WorkflowPage() {
   const [workflows, setWorkflows] = useState<any[]>([]);
@@ -88,6 +89,13 @@ export default function WorkflowPage() {
                         <DiscordIcon />
                       </div>
                     )}
+
+                    {workflow.destination === 'Email' && (
+                      <div className='p-2  rounded-full'>
+                        <GmailIcon />
+                      </div>
+                    )}
+
                     <span className='font-medium'>{workflow.destination}</span>
                   </div>
                   <p className='text-sm leading-relaxed'>

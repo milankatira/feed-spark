@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { listBotChannels, postMessageToSlack } from '@/lib/slack';
 import { postMessageToDiscord } from '@/lib/discord';
+import { sendEmail } from '@/lib/email';
 
 // 📝 Function to Format Messages Dynamically
 function formatCustomMessage(
@@ -112,6 +113,7 @@ export async function POST(req: NextRequest) {
             slackAccounts: true,
             discordWebhooks: true,
             Workflows: true,
+            connections: true,
           },
         },
       },
@@ -124,72 +126,99 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { Workflows, slackAccounts, discordWebhooks } = feedback.user;
-    // need to filter with user id
-    const workflow = Workflows.find(
+    const { Workflows, slackAccounts, discordWebhooks, connections } =
+      feedback.user;
+
+      console.log(connections,"connections")
+
+    // 🔍 Filter & Process All Matching Workflows
+    const workflows = Workflows.filter(
       (wf) => wf.alertType === 'Feedback Complete' && wf.publish
     );
 
-    if (!workflow) {
-      console.log(`No active workflow found for Feedback ID: ${feedbackId}`);
+    if (workflows.length === 0) {
+      console.log(`No active workflows found for Feedback ID: ${feedbackId}`);
       return NextResponse.json(
-        { message: 'No active workflow for this feedback.' },
-        { status: 200 }
-      );
-    }
-
-    const selectedFields = workflow.selectedFields;
-    const destination = workflow.destination.toLowerCase();
-
-    const matchingFields = responses.filter((res: { formFieldId: string }) =>
-      selectedFields.includes(res.formFieldId)
-    );
-
-    if (matchingFields.length === 0) {
-      console.log(
-        `No matching fields in workflow for Feedback ID: ${feedbackId}`
-      );
-      return NextResponse.json(
-        { message: 'No matching fields for this workflow.' },
+        { message: 'No active workflows for this feedback.' },
         { status: 200 }
       );
     }
 
     // 🔍 Fetch FormField and Section Details for Responses
     const formFieldIds = responses.map((res: any) => res.formFieldId);
-
     const formFields = await prisma.formField.findMany({
       where: { id: { in: formFieldIds } },
     });
 
-    // 📝 Format Custom Message
-    const customMessage = formatCustomMessage(
-      workflow.customMessage,
-      responses,
-      formFields
-    );
+    // 📤 Iterate Over Each Workflow & Trigger Notifications
+    for (const workflow of workflows) {
+      const selectedFields = workflow.selectedFields;
+      const destination = workflow.destination.toLowerCase();
 
-    // 📤 Send Notifications Based on Workflow Destination
-    if (destination === 'slack' && slackAccounts.length > 0) {
-      const slackAccount = slackAccounts[0];
-      const slackAccessToken = slackAccount.slackAccessToken;
-      const slackChannels = await listBotChannels(slackAccessToken);
-
-      console.log(`Sending message to Slack for Feedback ID: ${feedbackId}`);
-      await postMessageToSlack(slackAccessToken, slackChannels, customMessage);
-    } else if (destination === 'discord' && discordWebhooks.length > 0) {
-      const discordWebhook = discordWebhooks[0];
-      console.log(`Sending message to Discord for Feedback ID: ${feedbackId}`);
-      await postMessageToDiscord(discordWebhook.url, customMessage);
-    } else {
-      console.log(
-        `Invalid or unsupported destination: ${workflow.destination}`
+      // 🏷️ Filter Responses Based on Workflow's Selected Fields
+      const matchingFields = responses.filter((res: { formFieldId: string }) =>
+        selectedFields.includes(res.formFieldId)
       );
+
+      if (matchingFields.length === 0) {
+        console.log(
+          `No matching fields in workflow for Feedback ID: ${feedbackId}`
+        );
+        continue;
+      }
+
+      // 📝 Format Custom Message
+      const customMessage = formatCustomMessage(
+        workflow.customMessage,
+        responses,
+        formFields
+      );
+
+      // 📤 Handle Notifications Based on Destination
+      if (destination === 'slack' && slackAccounts.length > 0) {
+        const slackAccount = slackAccounts[0];
+        const slackAccessToken = slackAccount.slackAccessToken;
+        const slackChannels = await listBotChannels(slackAccessToken);
+
+        console.log(
+          `Sending message to Slack for Workflow ID: ${workflow.id}, Feedback ID: ${feedbackId}`
+        );
+        await postMessageToSlack(slackAccessToken, slackChannels, customMessage);
+      } else if (destination === 'discord' && discordWebhooks.length > 0) {
+        const discordWebhook = discordWebhooks[0];
+        console.log(
+          `Sending message to Discord for Workflow ID: ${workflow.id}, Feedback ID: ${feedbackId}`
+        );
+        await postMessageToDiscord(discordWebhook.url, customMessage);
+      } else if (destination === 'email') {
+        const emailConnections = connections.filter(
+          (conn) => conn.type === 'Email' && conn.email
+        );
+
+        if (emailConnections.length > 0) {
+          console.log(
+            `Sending email notifications for Workflow ID: ${workflow.id}, Feedback ID: ${feedbackId}`
+          );
+          await Promise.all(
+            emailConnections.map((conn) =>
+              sendEmail(conn.email!, customMessage).catch((error) => {
+                console.error(`Failed to send email to ${conn.email}:`, error);
+              })
+            )
+          );
+        } else {
+          console.log('No email connections found for notification');
+        }
+      } else {
+        console.log(
+          `Invalid or unsupported destination: ${workflow.destination}`
+        );
+      }
     }
 
     return NextResponse.json(
       {
-        message: 'Form submitted successfully.',
+        message: 'Form submitted successfully and workflows executed.',
         submissionId: submission.id,
         guestUser: submissionData.guestUserId,
       },

@@ -73,7 +73,6 @@ export default function FeedbackDashboard() {
   );
   const [submissionCount, setSubmissionCount] = useState<number>(0);
   const [submissionsByDate, setSubmissionsByDate] = useState();
-  console.log(submissionsByDate, 'submissionsByDate');
   const [sections, setSections] = useState<any[]>([]);
   const [locationStats, setLocationStats] = useState<any[]>([]);
   const [ratingStats, setRatingStats] = useState<any>(null);
@@ -209,7 +208,6 @@ export default function FeedbackDashboard() {
           dateRange.from,
           dateRange.to
         );
-        console.log(data, 'data-----', dateRange.from, dateRange.to);
         // Type assertion to handle the JsonObject type
         if (data) {
           setSubmissionsByDate(data as any); // Using type assertion as temporary fix
@@ -235,7 +233,6 @@ export default function FeedbackDashboard() {
     npsScore,
   } = npsData;
 
-  console.log(npsData, 'npsScore');
 
   const chartData = [
     {
