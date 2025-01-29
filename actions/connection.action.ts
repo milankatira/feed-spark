@@ -3,6 +3,31 @@
 import prisma from '@/lib/prisma';
 import { fetchCurrentUser } from './auth.action';
 
+export async function addEmailConnection(email: string) {
+  const auth = await fetchCurrentUser();
+  if (!auth?.id) throw new Error('Unauthorized');
+
+  return await prisma.connections.create({
+    data: {
+      type: 'Email',
+      email,
+      userId: auth?.id,
+    },
+  });
+}
+
+export async function removeEmailConnection(id: string) {
+  const auth = await fetchCurrentUser();
+  if (!auth?.id) throw new Error('Unauthorized');
+
+  return await prisma.connections.delete({
+    where: {
+      id,
+      userId: auth.id,
+    },
+  });
+}
+
 export async function findConnectionByUserId() {
   try {
     const auth = await fetchCurrentUser();

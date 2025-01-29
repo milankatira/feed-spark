@@ -53,6 +53,7 @@ model Slack {
 model Connections {
   id               String  @id @default(auto()) @map("_id") @db.ObjectId
   type             String
+  email            String? // Add this field
   discordWebhookId String? @db.ObjectId
   slackId          String? @db.ObjectId
   userId           String? @db.ObjectId

@@ -34,6 +34,7 @@ const nextConfig = {
       'discord.com', // Discord logo domain
       'cdn.discordapp.com', // Discord CDN for images
       'upload.wikimedia.org',
+      'ssl.gstatic.com'
     ],
   },
 };
