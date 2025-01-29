@@ -68,6 +68,11 @@ export async function getFeedbackByUser() {
     const feedbacks = await prisma.feedback.findMany({
       where: { userId: validUserId.toString() },
       orderBy: { createdAt: 'desc' },
+      include: {
+        _count: {
+          select: { Submission: true },
+        },
+      },
     });
 
     return feedbacks;

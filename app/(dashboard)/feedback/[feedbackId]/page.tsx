@@ -764,7 +764,6 @@ export default function FeedBackForm({ params }: PageProps) {
                     <CardTitle>Preview</CardTitle>
                   </div>
                 </CardHeader>
-
                 {feedbackData && (
                   <PreviewDialog
                     sections={feedbackData?.sections}
@@ -819,7 +818,6 @@ export default function FeedBackForm({ params }: PageProps) {
       <Dialog
         open={customThemeModalOpen}
         onOpenChange={setCustomThemeModalOpen}
-
       >
         <DialogContent>
           <DialogHeader>

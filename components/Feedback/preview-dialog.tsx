@@ -132,7 +132,7 @@ export default function FeedbackPage({
   }
 
   return (
-    <div className='p-6'>
+    <div className='p-2'>
       <Card
         className='max-w-md mx-auto shadow-lg p-6'
         style={{ borderRadius: selectedBorderRadius }}

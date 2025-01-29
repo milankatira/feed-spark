@@ -3,8 +3,37 @@ import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Container from '../global/container';
 import { MagicCard } from '../ui/magic-card';
+import { ConnectionCard } from '../cards/connection-card';
+import { CustomizationCard } from '../cards/customization-card';
+import { FeedbackCard } from '../cards/feedback-card';
+import { NpsCard } from '../cards/nps-card';
+import { AutomationCard } from '../cards/automation-card';
 
 const Features = () => {
+  const getFeatureComponent = (feature: (typeof FEATURES)[0]) => {
+    switch (feature.title) {
+      case 'Customizable Feedback Forms':
+        return <CustomizationCard />;
+      case 'Deploy and Collect':
+        return <FeedbackCard />;
+      case 'Real-Time Feedback':
+        return <NpsCard />;
+      case 'Seamless Collaboration':
+        return <ConnectionCard />;
+      case 'Automated Feedback Loops':
+        return <AutomationCard />;
+      default:
+        return (
+          <Image
+            src={feature.image}
+            alt={feature.title}
+            width={500}
+            height={500}
+            className='w-full h-full object-cover'
+          />
+        );
+    }
+  };
   return (
     <div className='relative flex flex-col items-center justify-center w-full py-20'>
       <Container>
@@ -46,15 +75,8 @@ const Features = () => {
               <p className='text-sm text-muted-foreground'>
                 {feature.description}
               </p>
-
               <div className='mt-6 w-full bg-card/50 overflow-hidden'>
-                <Image
-                  src={feature.image}
-                  alt={feature.title}
-                  width={500}
-                  height={500}
-                  className='w-full h-full object-cover'
-                />
+                {getFeatureComponent(feature)}
               </div>
             </MagicCard>
           </Container>

@@ -60,8 +60,7 @@ export default function ConnectionsPage() {
     <div className='max-w-full mx-5 py-10 px-4'>
       <h1 className='text-3xl font-bold mb-4'>Connections</h1>
       <p className='mb-4 opacity-70'>
-        Connect all your apps directly from here. You may need to reconnect
-        these apps regularly to refresh verification.
+        Connect all your apps directly from here.
       </p>
 
       <Separator className='my-6' />

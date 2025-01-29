@@ -13,34 +13,34 @@ export const FEATURES = [
     description:
       'Create forms tailored to your specific product needs in just minutes.',
     icon: Edit,
-    image: '/images/feature-feedback-forms.svg',
+    image: '/landing/customise_theme.png',
   },
   {
-    title: 'AI-Powered Insights',
+    title: 'Deploy and Collect',
     description:
-      'Leverage AI to analyze feedback trends and uncover actionable insights.',
+      'Effortlessly deploy your feedback forms across various platforms. Start collecting valuable feedback instantly, with no technical expertise required.',
     icon: PieChartIcon,
-    image: '/images/feature-ai-insights.svg',
+    image: '/landing/collect.png',
   },
   {
     title: 'Real-Time Feedback',
     description:
       'Gather feedback instantly and act on it to keep your users engaged.',
     icon: ActivityIcon,
-    image: '/images/feature-real-time.svg',
+    image: '/landing/nps.png',
   },
   {
     title: 'Seamless Collaboration',
     description:
       'Share insights across teams and collaborate effectively to implement solutions.',
     icon: Share2Icon,
-    image: '/images/feature-collaboration.svg',
+    image: '/landing/integration.png',
   },
   {
     title: 'Automated Feedback Loops',
     description:
       'Close the loop with users by automating responses and follow-ups.',
     icon: RepeatIcon,
-    image: '/images/feature-automation.svg',
+    image: '/landing/automation.png',
   },
 ];

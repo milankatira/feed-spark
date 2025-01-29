@@ -27,6 +27,9 @@ interface Feedback {
   id: string;
   title: string;
   description: string;
+  _count: {
+    Submission: number;
+  };
 }
 
 export default function FeedbackPage() {
@@ -120,6 +123,10 @@ export default function FeedbackPage() {
                     <p className='text-xs text-muted-foreground opacity-50'>
                       {feedback.description}
                     </p>
+
+                    <span className='text-sm my-4 opacity-50'>
+                      {feedback._count.Submission} submissions
+                    </span>
                   </div>
                 </div>
 

@@ -351,7 +351,9 @@ export default function FeedbackDashboard() {
               </div>
               <div>
                 <h2 className='text-lg font-medium'>Total Ratings</h2>
-                <p className='text-3xl font-bold'>{metrics?.totalRatings || 0}</p>
+                <p className='text-3xl font-bold'>
+                  {metrics?.totalRatings || 0}
+                </p>
               </div>
             </div>
           </Card>
@@ -364,7 +366,9 @@ export default function FeedbackDashboard() {
               </div>
               <div>
                 <h2 className='text-lg font-medium'>Happy Customers</h2>
-                <p className='text-3xl font-bold'>{metrics?.happyCustomers || 0}</p>
+                <p className='text-3xl font-bold'>
+                  {metrics?.happyCustomers || 0}
+                </p>
               </div>
             </div>
           </Card>
@@ -431,7 +435,8 @@ export default function FeedbackDashboard() {
             <CardDescription>
               {dateRange.from && dateRange.to ? (
                 <>
-                  {format(dateRange.from, 'LLL dd, y')} - {format(dateRange.to, 'LLL dd, y')}
+                  {format(dateRange.from, 'LLL dd, y')} -{' '}
+                  {format(dateRange.to, 'LLL dd, y')}
                 </>
               ) : (
                 'No date range selected'
@@ -463,7 +468,10 @@ export default function FeedbackDashboard() {
                             <span className='font-medium'>
                               {payload[0].name}:{' '}
                               <span className='text-sm text-muted-foreground'>
-                                {typeof payload[0]?.value === 'number' ? payload[0].value.toFixed(1) : '0'}%
+                                {typeof payload[0]?.value === 'number'
+                                  ? payload[0].value.toFixed(1)
+                                  : '0'}
+                                %
                               </span>
                             </span>
                           </div>
@@ -487,9 +495,11 @@ export default function FeedbackDashboard() {
                 </PieChart>
               </ChartContainer>
             ) : (
-              <div className="flex flex-col items-center justify-center p-8 text-center min-h-[250px]">
-                <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No sentiment data available</p>
+              <div className='flex flex-col items-center justify-center p-8 text-center min-h-[250px]'>
+                <AlertCircle className='h-10 w-10 text-muted-foreground mb-3' />
+                <p className='text-muted-foreground'>
+                  No sentiment data available
+                </p>
               </div>
             )}
           </CardContent>
@@ -607,7 +617,8 @@ export default function FeedbackDashboard() {
             <CardDescription>
               {dateRange.from && dateRange.to ? (
                 <>
-                  {format(dateRange.from, 'LLL dd, y')} - {format(dateRange.to, 'LLL dd, y')}
+                  {format(dateRange.from, 'LLL dd, y')} -{' '}
+                  {format(dateRange.to, 'LLL dd, y')}
                 </>
               ) : (
                 'No date range selected'
@@ -615,7 +626,9 @@ export default function FeedbackDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {submissionsByDate && Array.isArray(submissionsByDate) && (submissionsByDate as any[]).length > 0 ? (
+            {submissionsByDate &&
+            Array.isArray(submissionsByDate) &&
+            (submissionsByDate as any[]).length > 0 ? (
               <ChartContainer config={SubmissionChartConfig}>
                 <AreaChart
                   accessibilityLayer
@@ -643,8 +656,8 @@ export default function FeedbackDashboard() {
                             <div className='flex items-center gap-2'>
                               <div className='h-2 w-2 rounded-full bg-primary' />
                               <span className='font-medium'>
-                                {
-                                  payload && payload[0]?.payload?._id &&
+                                {payload &&
+                                  payload[0]?.payload?._id &&
                                   format(
                                     new Date(payload[0].payload._id),
                                     'MMM dd, yyyy'
@@ -694,9 +707,11 @@ export default function FeedbackDashboard() {
                 </AreaChart>
               </ChartContainer>
             ) : (
-              <div className="flex flex-col items-center justify-center p-8 text-center min-h-[300px]">
-                <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No submission data available for the selected date range</p>
+              <div className='flex flex-col items-center justify-center p-8 text-center min-h-[300px]'>
+                <AlertCircle className='h-10 w-10 text-muted-foreground mb-3' />
+                <p className='text-muted-foreground'>
+                  No submission data available for the selected date range
+                </p>
               </div>
             )}
           </CardContent>
