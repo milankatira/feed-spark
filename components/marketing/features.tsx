@@ -1,23 +1,42 @@
+'use client';
 import { FEATURES } from '@/constant';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Container from '../global/container';
 import { MagicCard } from '../ui/magic-card';
 import { ConnectionCard } from '../cards/connection-card';
-import { CustomizationCard } from '../cards/customization-card';
 import { FeedbackCard } from '../cards/feedback-card';
-import { NpsCard } from '../cards/nps-card';
 import { AutomationCard } from '../cards/automation-card';
-
+import RatingStatisticsCard from '../cards/RatingStatisticsCard';
+import MarkdownRenderer from '../markdown-renderer';
+import { Card } from '../ui/card';
+import { motion } from 'framer-motion';
+const markdownContent = `
+\`\`\`html
+ <FeedSparkWidget
+   project-id="6782a536118d7bbcf8387a51"
+   theme="dark"
+ >
+ <FeedSparkWidget/>
+ <script
+   src="http://localhost:4173/widget.umd.js"
+ >
+ </script>
+\`\`\`
+`;
 const Features = () => {
   const getFeatureComponent = (feature: (typeof FEATURES)[0]) => {
     switch (feature.title) {
-      case 'Customizable Feedback Forms':
-        return <CustomizationCard />;
+      case 'Advanced Customization':
+        return (
+          <Card className='p-4'>
+            <MarkdownRenderer content={markdownContent} />
+          </Card>
+        );
       case 'Deploy and Collect':
         return <FeedbackCard />;
       case 'Real-Time Feedback':
-        return <NpsCard />;
+        return <RatingStatisticsCard />;
       case 'Seamless Collaboration':
         return <ConnectionCard />;
       case 'Automated Feedback Loops':
@@ -37,11 +56,31 @@ const Features = () => {
   return (
     <div className='relative flex flex-col items-center justify-center w-full py-20'>
       <Container>
-        <div className='flex flex-col items-center text-center max-w-2xl mx-auto'>
+        <div className='flex flex-col items-center text-center max-w-2xl mx-auto '>
           <h2 className='text-2xl md:text-4xl lg:text-5xl font-heading font-medium !leading-snug mt-6'>
-            AI-Powered marketing <br /> made{' '}
-            <span className='font-subheading italic'>simple</span>
+            Transform Feedback into <br />
           </h2>
+          <div className='relative inline-block'>
+            <span className='font-bold relative z-10 text-2xl md:text-4xl lg:text-5xl font-heading !leading-snug bg-clip-text'>
+              Growth
+            </span>
+            <motion.svg
+              className='absolute -bottom-4 left-0 w-full'
+              viewBox='0 0 100 20'
+              height='20'
+              preserveAspectRatio='none'
+              initial={{ pathLength: 0, opacity: 0 }}
+              animate={{ pathLength: 1, opacity: 1 }}
+              transition={{ duration: 1, ease: 'easeInOut' }}
+            >
+              <motion.path
+                d='M0 10 Q50 0 100 10'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+              />
+            </motion.svg>
+          </div>
           <p className='text-base md:text-lg text-center text-accent-foreground/80 mt-6'>
             Collect, analyze, and act on feedback effortlessly to improve your
             product.

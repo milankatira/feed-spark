@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
 import prisma from '@/lib/prisma';
 
+export const dynamic = 'force-dynamic';
+
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-01-27.acacia',
 });
@@ -52,7 +54,9 @@ export async function POST(req: Request) {
         data: {
           status: subscription.status,
           isActive: subscription.status === 'active',
-          currentPeriodStart: new Date(subscription.current_period_start * 1000),
+          currentPeriodStart: new Date(
+            subscription.current_period_start * 1000
+          ),
           currentPeriodEnd: new Date(subscription.current_period_end * 1000),
         },
       });

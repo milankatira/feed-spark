@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { StarIcon, ThumbsUpIcon, ThumbsDownIcon } from 'lucide-react';
+import { Star, ThumbsUp, ThumbsDown, Smile, Frown, Meh } from 'lucide-react';
 import Container from '../global/container';
 
 const feedbackScores = [
@@ -43,8 +43,11 @@ const FeedbackScores = () => {
               <h3 className='text-xl font-semibold'>{feedback.category}</h3>
               <div className='flex items-center justify-center space-x-2'>
                 {[...Array(5)].map((_, i) => (
-                  <StarIcon
+                  <Star
                     key={i}
+                    fill={
+                      i < Math.round(feedback.score) ? 'rgb(234 179 8)' : 'none'
+                    }
                     className={`h-6 w-6 ${
                       i < Math.round(feedback.score)
                         ? 'text-yellow-500'
@@ -59,15 +62,30 @@ const FeedbackScores = () => {
               </p>
               <div className='flex justify-center items-center space-x-2'>
                 {feedback.sentiment === 'Positive' && (
-                  <ThumbsUpIcon className='text-green-500 h-6 w-6' />
+                  <div className='flex items-center gap-2'>
+                    <ThumbsUp
+                      fill='#22c55e'
+                      className='text-green-500 h-6 w-6'
+                    />
+                    <Smile fill='#22c55e' className='text-green-500 h-6 w-6' />
+                  </div>
                 )}
                 {feedback.sentiment === 'Neutral' && (
-                  <div className='text-yellow-500 text-sm'>😐 Neutral</div>
+                  <div className='flex items-center gap-2'>
+                    <Meh fill='#eab308' className='text-yellow-500 h-6 w-6' />
+                    <span className='text-yellow-500 text-sm'>Neutral</span>
+                  </div>
                 )}
                 {feedback.sentiment === 'Negative' && (
-                  <ThumbsDownIcon className='text-red-500 h-6 w-6' />
+                  <div className='flex items-center gap-2'>
+                    <ThumbsDown
+                      fill='#ef4444'
+                      className='text-red-500 h-6 w-6'
+                    />
+                    <Frown fill='#ef4444' className='text-red-500 h-6 w-6' />
+                  </div>
                 )}
-                <span className='text-sm font-medium'>
+                <span className='text-sm font-medium ml-2'>
                   {feedback.sentiment}
                 </span>
               </div>

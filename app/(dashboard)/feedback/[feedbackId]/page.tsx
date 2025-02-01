@@ -47,6 +47,9 @@ import {
 } from '@/actions/feedback.action';
 import { Trash2 } from 'lucide-react';
 import MarkdownRenderer from '@/components/markdown-renderer';
+import { toast } from '@/hooks/use-toast';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
+
 interface FieldConfig {
   label: string;
   placeholder: string;
@@ -61,7 +64,7 @@ const FormField = ({
   config: FieldConfig;
   onUpdate?: (value: string) => void;
 }) => {
-  switch (config.type) {
+  switch (config.type.toLowerCase()) {
     case 'textarea':
       return (
         <div className='space-y-2'>
@@ -97,7 +100,7 @@ const FormField = ({
                   {config.placeholder}
                 </p>
               </div>
-              <input type='file' className='hidden' accept='image/*' />
+              {/* <input type='file' className='hidden' accept='image/*' /> */}
             </label>
           </div>
         </div>
@@ -389,14 +392,21 @@ export default function FeedBackForm({ params }: PageProps) {
           })),
         }));
         await updateFeedbackFormFields(params.feedbackId, sectionsData);
-        setSuccessMessage('Form fields updated successfully!');
+        toast({
+          title: 'Success!',
+          description: 'Your feedback form has been published successfully.',
+          variant: 'default',
+        });
       }
     } catch (error) {
       console.error('Error updating form fields:', error);
-      setSuccessMessage('Failed to update form fields.');
+      toast({
+        title: 'Error',
+        description: 'Failed to publish feedback form. Please try again.',
+        variant: 'destructive',
+      });
     } finally {
       setLoading(false);
-      setTimeout(() => setSuccessMessage(null), 3000);
     }
   };
 
@@ -435,6 +445,24 @@ export default function FeedBackForm({ params }: PageProps) {
 \`\`\`
 `;
 
+  if (loading) {
+    return (
+      <div className='min-h-screen bg-background'>
+        <header className='flex items-center justify-between border-b px-6 py-3'>
+          <div className='flex items-center gap-2'>
+            <Button variant='ghost' size='icon'>
+              <ChevronLeft className='h-4 w-4' />
+            </Button>
+            <span className='text-lg font-semibold'>Edit Feedback</span>
+          </div>
+        </header>
+        <div className='flex justify-center items-center py-20'>
+          <LoadingSpinner />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className='min-h-screen bg-background'>
       <header className='flex items-center justify-between border-b px-6 py-3'>
@@ -444,7 +472,16 @@ export default function FeedBackForm({ params }: PageProps) {
           </Button>
           <span className='text-lg font-semibold'>Edit Feedback</span>
         </div>
-        <Button onClick={handleUpdateFormFields}>Publish</Button>
+        <Button onClick={handleUpdateFormFields} disabled={loading}>
+          {loading ? (
+            <div className='flex items-center gap-2'>
+              <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-white'></div>
+              Publishing...
+            </div>
+          ) : (
+            'Publish'
+          )}
+        </Button>
       </header>
 
       <div className='container mx-auto p-6'>
@@ -673,7 +710,14 @@ export default function FeedBackForm({ params }: PageProps) {
                         onClick={handleUpdateTheme}
                         disabled={loading}
                       >
-                        {loading ? 'Updating...' : 'Save Theme'}
+                        {loading ? (
+                          <div className='flex items-center gap-2'>
+                            <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-primary'></div>
+                            Saving...
+                          </div>
+                        ) : (
+                          'Save Theme'
+                        )}
                       </Button>
                     </div>
                     {successMessage && (
@@ -750,7 +794,9 @@ export default function FeedBackForm({ params }: PageProps) {
               </TabsContent>
 
               <TabsContent value='code'>
-                <MarkdownRenderer content={markdownContent} />
+                <div className='p-4'>
+                  <MarkdownRenderer content={markdownContent} />
+                </div>
               </TabsContent>
               {/* Theme tab content remains the same */}
             </Tabs>

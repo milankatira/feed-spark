@@ -61,7 +61,7 @@ PaginationLink.displayName = 'PaginationLink';
 
 const PaginationPrevious = ({
   className,
-  //@ts-ignore
+  // @ts-expect-error - disabled prop is not in type definition but needed for functionality
   disabled,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => (
@@ -83,7 +83,7 @@ PaginationPrevious.displayName = 'PaginationPrevious';
 
 const PaginationNext = ({
   className,
-  //@ts-ignore
+  // @ts-expect-error - disabled prop is not in type definition but needed for functionality
   disabled,
   ...props
 }: React.ComponentProps<typeof PaginationLink>) => (

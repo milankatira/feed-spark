@@ -6,26 +6,28 @@ import { Footer } from '@/components/marketing/footer';
 import Hero from '@/components/marketing/hero';
 import Integration from '@/components/marketing/integration';
 import { Header } from '@/components/marketing/navbar';
-import Pricing from '@/components/marketing/pricing';
 import { WhyChooseUs } from '@/components/marketing/why-choose-us';
-import Testimonials from '@/components/marketing/testimonials';
-import HowItWorks from '@/components/marketing/how-it-works';
-import UseCases from '@/components/marketing/use-cases';
+// import Testimonials from '@/components/marketing/testimonials';
+import HowToUse from '@/components/Home/how-to-use';
+import FeedbackDashboard from '@/components/Home/FeedbackDashboard';
+import PricingSection from '@/components/Home/Pricing';
 
 const HomePage = () => {
   return (
     <>
-      <Wrapper className='pt-20 relative'>
+      <Wrapper className='pt-20 relative '>
         <Header />
         <Hero />
         <WhyChooseUs />
         <Features />
-        <HowItWorks />
+        <HowToUse />
         <Analysis />
-        <UseCases />
+        {/* <UseCases /> */}
+        <FeedbackDashboard />
         <Integration />
-        <Testimonials />
-        <Pricing />
+        {/* <Testimonials /> */}
+        {/* <Pricing /> */}
+        <PricingSection />
         <CTA />
       </Wrapper>
       <Footer />

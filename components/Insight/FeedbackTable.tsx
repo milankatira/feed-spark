@@ -88,7 +88,17 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
           currentPage,
           itemsPerPage
         );
-        // @ts-ignore
+
+        console.log(
+          data,
+          'data',
+          section.id,
+          dateRange.from,
+          dateRange.to,
+          currentPage,
+          itemsPerPage
+        );
+        // @ts-expect-error - Response type mismatch from API
         setResponse(data.responses);
         setTotalPages(data.totalPages);
       } catch (error) {
@@ -114,6 +124,8 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
 
   const groupedResponses = groupResponsesBySubmission(response);
 
+  console.log(groupedResponses, 'groupedResponses', response);
+
   const handleDownloadCSV = async () => {
     if (!dateRange.from || !dateRange.to) return;
 
@@ -132,6 +144,7 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
       ];
 
       // Add response data
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-ignore
       Object.values(groupResponsesBySubmission(data.responses)).forEach(
         (submission) => {
@@ -248,7 +261,7 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
                     <PaginationItem>
                       <PaginationPrevious
                         onClick={() => handlePageChange(currentPage - 1)}
-                        //@ts-ignore
+                        // @ts-expect-error - disabled prop not in type definition
                         disabled={currentPage === 1}
                       />
                     </PaginationItem>
@@ -269,7 +282,7 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
                           currentPage !== totalPages &&
                           handlePageChange(currentPage + 1)
                         }
-                        //@ts-ignore
+                        // @ts-expect-error - disabled prop not in type definition
                         disabled={currentPage === totalPages}
                       />
                     </PaginationItem>

@@ -243,7 +243,7 @@ function SubmitButton({
       style={{
         backgroundColor: selectedPrimaryColor,
         borderColor: selectedPrimaryColor,
-        color: '#ffffff',
+        // color: '#ffffff',
       }}
     >
       Submit
@@ -251,7 +251,7 @@ function SubmitButton({
   );
 }
 
-function DynamicForm({
+export function DynamicForm({
   section,
   selectedPrimaryColor,
 }: {

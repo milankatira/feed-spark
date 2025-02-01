@@ -1,6 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 
 export default function HowItWorks() {
   const steps = [
@@ -106,9 +107,11 @@ export default function HowItWorks() {
 
                 {/* Image Preview */}
                 <div className='mt-4 overflow-hidden rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300'>
-                  <img
+                  <Image
                     src={step.image}
                     alt={step.title}
+                    width={500}
+                    height={300}
                     className='w-full h-auto transform group-hover:scale-105 transition-transform duration-500'
                   />
                 </div>

@@ -72,11 +72,11 @@ const items = [
     url: '/integration',
     icon: Layers,
   },
-  {
-    title: 'Subscription',
-    url: '/subscription',
-    icon: Zap,
-  },
+  // {
+  //   title: 'Subscription',
+  //   url: '/subscription',
+  //   icon: Zap,
+  // },
   {
     title: 'Settings',
     url: '/settings',

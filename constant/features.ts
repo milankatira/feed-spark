@@ -9,9 +9,9 @@ import {
 
 export const FEATURES = [
   {
-    title: 'Customizable Feedback Forms',
+    title: 'Advanced Customization',
     description:
-      'Create forms tailored to your specific product needs in just minutes.',
+      'Effortlessly deploy with just 2 lines of code with no technical expertise required.',
     icon: Edit,
     image: '/landing/customise_theme.png',
   },

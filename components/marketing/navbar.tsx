@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Zap } from 'lucide-react';
 import { ModeToggle } from './mode-toggle';
 import { SignedIn, SignedOut, SignInButton } from '@clerk/nextjs';
 
@@ -44,9 +44,9 @@ export function Header() {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-              className='w-8 h-8 bg-gradient-to-r from-violet-500 to-blue-500 rounded-full'
             />
-            <span className='text-xl font-bold'>YourProduct</span>
+            <Zap className='h-6 w-6 fill-current' />
+            <span className='text-xl font-bold'>FeedSpark</span>
           </Link>
 
           <nav className='hidden md:flex space-x-8'>
@@ -75,9 +75,7 @@ export function Header() {
 
             <SignedIn>
               <Link href='/dashboard'>
-                <Button className='hidden md:inline-flex bg-gradient-to-r from-violet-500 to-blue-500 text-white hover:from-violet-600 hover:to-blue-600'>
-                  Dashboard
-                </Button>
+                <Button className='hover:shadow-xl'>Dashboard</Button>
               </Link>
             </SignedIn>
 
@@ -117,9 +115,7 @@ export function Header() {
                 {item.name}
               </Link>
             ))}
-            <Button className='bg-gradient-to-r from-violet-500 to-blue-500 text-white hover:from-violet-600 hover:to-blue-600'>
-              Get Started
-            </Button>
+            <Button className='hover:shadow-xl'>Get Started</Button>
           </nav>
         </div>
       </motion.div>

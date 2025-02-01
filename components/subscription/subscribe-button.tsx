@@ -25,7 +25,7 @@ export function SubscribeButton({
       setLoading(true);
       const { url } = await createCheckoutSession(planId);
       if (url) window.location.href = url;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast({
         title: 'Error',
@@ -38,14 +38,10 @@ export function SubscribeButton({
   };
 
   return (
-    <Button
-      onClick={handleSubscribe}
-      disabled={loading}
-      className={className}
-    >
+    <Button onClick={handleSubscribe} disabled={loading} className={className}>
       {loading ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 className='mr-2 h-4 w-4 animate-spin' />
           Processing...
         </>
       ) : (

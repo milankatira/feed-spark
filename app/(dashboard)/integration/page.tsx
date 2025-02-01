@@ -35,7 +35,8 @@ export default function ConnectionsPage() {
 
   useEffect(() => {
     fetchConnections();
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); 
 
   async function fetchConnections() {
     try {

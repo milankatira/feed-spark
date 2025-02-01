@@ -623,14 +623,17 @@ export default function FeedbackDashboard() {
                     </div>
                   </div>
                   <div className='text-right'>
-                    <div className='font-bold'>{npsData.promoters}</div>
-                    <div className='text-sm text-muted-foreground'>
-                      {(
-                        (npsData.promoters / npsData.totalResponses) *
-                        100
-                      ).toFixed(1)}
-                      %
-                    </div>
+                    <div className='font-bold'>{npsData?.promoters ?? 0}</div>
+                    {npsData?.promoters > 0 && (
+                      <div className='text-sm text-muted-foreground'>
+                        {(
+                          ((npsData?.promoters ?? 0) /
+                            (npsData?.totalResponses ?? 1)) *
+                          100
+                        ).toFixed(1)}
+                        %
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -655,13 +658,15 @@ export default function FeedbackDashboard() {
                   </div>
                   <div className='text-right'>
                     <div className='font-bold'>{npsData.passives}</div>
-                    <div className='text-sm text-muted-foreground'>
-                      {(
-                        (npsData.passives / npsData.totalResponses) *
-                        100
-                      ).toFixed(1)}
-                      %
-                    </div>
+                    {npsData.passives > 0 && (
+                      <div className='text-sm text-muted-foreground'>
+                        {(
+                          (npsData.passives / npsData.totalResponses) *
+                          100
+                        ).toFixed(1)}
+                        %
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -686,13 +691,16 @@ export default function FeedbackDashboard() {
                   </div>
                   <div className='text-right'>
                     <div className='font-bold'>{npsData.detractors}</div>
-                    <div className='text-sm text-muted-foreground'>
-                      {(
-                        (npsData.detractors / npsData.totalResponses) *
-                        100
-                      ).toFixed(1)}
-                      %
-                    </div>
+
+                    {npsData.detractors > 0 && (
+                      <div className='text-sm text-muted-foreground'>
+                        {(
+                          (npsData.detractors / npsData.totalResponses) *
+                          100
+                        ).toFixed(1)}
+                        %
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

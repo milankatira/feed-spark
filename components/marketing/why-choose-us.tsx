@@ -7,10 +7,10 @@ import { cn } from '@/lib/utils';
 
 type FeatureType = 'feedback' | 'alerts' | 'analysis' | 'custom';
 
-import { CustomizationCard } from '../cards/customization-card';
 import { FeedbackCard } from '../cards/feedback-card';
-import { NpsCard } from '../cards/nps-card';
 import { AutomationCard } from '../cards/automation-card';
+import NPSCard from '../cards/NPSCard';
+import SentimentBreakdownCard from '../cards/SentimentBreakdownCard';
 
 const featureContents = {
   feedback: {
@@ -42,7 +42,7 @@ const featureContents = {
     icon: <BarChart className='h-5 w-5' />,
     formTitle: 'Analytics Dashboard',
     description: 'Track and analyze feedback patterns',
-    component: <NpsCard />,
+    component: <NPSCard />,
     codeSnippet: `<AnalyticsDashboard
   metrics={["sentiment", "volume"]}
   interval="live"
@@ -50,11 +50,11 @@ const featureContents = {
     color: 'bg-red-500',
   },
   custom: {
-    title: 'Advanced Customization',
+    title: 'Focus on what matters most',
     icon: <Lightbulb className='h-5 w-5' />,
     formTitle: 'Custom Configuration',
     description: 'Effortlessly deploy with just 2 lines of code',
-    component: <CustomizationCard />,
+    component: <SentimentBreakdownCard />,
     codeSnippet: `<CustomFeedback
   config={yourConfig}
   branding={false}
@@ -110,18 +110,6 @@ const FeatureBar = ({
   </motion.div>
 );
 
-const CodeSnippet = ({ code }: { code: string }) => (
-  <motion.div
-    initial={{ opacity: 0, y: 20 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -20 }}
-    transition={{ duration: 0.5 }}
-    className='font-mono text-sm bg-gray-200 dark:bg-gray-800 rounded-lg p-4'
-  >
-    <pre className='text-blue-600 dark:text-blue-300'>{code}</pre>
-  </motion.div>
-);
-
 export function WhyChooseUs() {
   const [activeFeature, setActiveFeature] = useState<FeatureType>('feedback');
 
@@ -142,7 +130,7 @@ export function WhyChooseUs() {
   }, []);
 
   useEffect(() => {
-    const intervalId = setInterval(switchFeature, 2000);
+    const intervalId = setInterval(switchFeature, 5000);
     return () => clearInterval(intervalId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -175,12 +163,15 @@ export function WhyChooseUs() {
         </motion.h2>
 
         <div className='grid md:grid-cols-2 gap-12 items-center min-h-[800px]'>
-          <div className='relative h-[600px] flex items-center justify-center'>
+          <div className='relative h-[700px] flex items-center justify-center'>
             <motion.div
               initial={{ opacity: 0, rotate: -5 }}
               animate={{ opacity: 1, rotate: 0 }}
               transition={{ duration: 0.5 }}
-              className='absolute inset-0 bg-gradient-to-br from-orange-100 to-orange-50 dark:from-orange-800 dark:to-orange-700 rounded-3xl transform -rotate-3'
+              className='absolute inset-0 bg-gradient-to-br from-blue-200 to-indigo-500  dark:from-blue-950
+              dark:via-indigo-900 dark:to-purple-900
+              dark:bg-opacity-50
+              rounded-3xl transform -rotate-3'
             />
             <div className='relative flex items-center justify-center w-full h-full p-6'>
               <AnimatePresence mode='wait'>
@@ -195,14 +186,14 @@ export function WhyChooseUs() {
                   {featureContents[activeFeature].component}
                 </motion.div>
               </AnimatePresence>
-              <div className='absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2'>
+              {/* <div className='absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2'>
                 <AnimatePresence mode='wait'>
                   <CodeSnippet
                     key={activeFeature}
                     code={featureContents[activeFeature].codeSnippet}
                   />
                 </AnimatePresence>
-              </div>
+              </div> */}
             </div>
           </div>
 

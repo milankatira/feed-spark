@@ -53,7 +53,7 @@ export default function SubscriptionUsage({
               <AlertTriangle className='h-4 w-4' />
               <AlertTitle>Approaching Limit</AlertTitle>
               <AlertDescription>
-               {` You're close to your monthly response limit. Consider upgrading
+                {` You're close to your monthly response limit. Consider upgrading
                 to continue collecting feedback.`}
                 <Link href='#pricing'>
                   <Button variant='link' className='p-0 h-auto font-normal'>

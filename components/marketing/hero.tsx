@@ -32,7 +32,7 @@ const Hero = () => {
           </OrbitingCircles>
         </Container>
 
-        <div className='flex flex-col items-center justify-center text-center gap-y-4 bg-background/0'>
+        <div className='flex flex-col items-center justify-center text-center gap-y-4'>
           <Container className='relative hidden lg:block overflow-hidden'>
             <div className='z-10 flex min-h-20 items-center justify-center'>
               <div
@@ -41,15 +41,15 @@ const Hero = () => {
                 )}
               >
                 <AnimatedShinyText className='inline-flex items-center justify-center px-4 py-1 transition ease-out hover:text-neutral-600 hover:duration-300 hover:dark:text-neutral-400'>
-                  <span>✨ Introducing Magic UI</span>
+                  <span>✨ Introducing FeedSpark</span>
                   <ArrowRightIcon className='ml-1 size-3 transition-transform duration-300 ease-in-out group-hover:translate-x-0.5' />
                 </AnimatedShinyText>
               </div>
             </div>
           </Container>
           <Container delay={0.15}>
-            <h1 className='text-4xl md:text-4xl lg:text-7xl font-bold text-center !leading-tight max-w-4xl mx-auto'>
-              Empower your users To refine your product
+            <h1 className='text-4xl md:text-4xl lg:text-6xl font-bold text-center !leading-tight max-w-4xl mx-auto'>
+              Ignite Action from Feedback
             </h1>
           </Container>
           <Container delay={0.2}>
