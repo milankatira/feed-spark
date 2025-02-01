@@ -54,8 +54,14 @@ const Features = () => {
     }
   };
   return (
-    <div className='relative flex flex-col items-center justify-center w-full py-20'>
+    <div className='relative flex flex-col items-center justify-center w-full py-20 bg-gradient-to-b from-background to-background/80'>
       <Container>
+        {/* Background decoration */}
+        <div className='pointer-events-none absolute inset-0 select-none'>
+          <div className='absolute left-1/2 top-0 -translate-x-1/2 blur-3xl'>
+            <div className='aspect-square h-[400px] bg-primary/20 [mask-image:radial-gradient(circle_at_center,white,transparent_70%)]' />
+          </div>
+        </div>
         <div className='flex flex-col items-center text-center max-w-2xl mx-auto '>
           <h2 className='text-2xl md:text-4xl lg:text-5xl font-heading font-medium !leading-snug mt-6'>
             Transform Feedback into <br />

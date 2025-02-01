@@ -2,6 +2,7 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import GradientText from '../ui/GradientText';
 function PricingSection() {
   return (
     <section id='pricing' className='py-32 relative overflow-hidden'>
@@ -50,7 +51,8 @@ function PricingSection() {
             </span>
           </motion.div>
           <h2 className='text-4xl md:text-6xl  mb-6 font-light'>
-          {`Yes, it's`}
+            {`Yes, it's`}
+            {` `}
             <span className='relative inline-block'>
               <span className=' font-bold relative z-10 bg-clip-text'>
                 100% Free
@@ -74,6 +76,7 @@ function PricingSection() {
               </motion.svg>
             </span>
           </h2>
+
           <p className='text-xl  mb-12 max-w-2xl mx-auto'>
             {`We believe in giving back to the community. That's why we're making
             our entire platform free for everyone, forever.`}

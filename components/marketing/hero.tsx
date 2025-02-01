@@ -7,6 +7,7 @@ import { Button } from '../ui/button';
 import { OrbitingCircles } from '../ui/orbiting-circles';
 import AnimatedShinyText from '../ui/animated-shiny-text';
 import { cn } from '@/lib/utils';
+import GradientText from '../ui/GradientText';
 
 const Hero = () => {
   return (
@@ -48,9 +49,12 @@ const Hero = () => {
             </div>
           </Container>
           <Container delay={0.15}>
-            <h1 className='text-4xl md:text-4xl lg:text-6xl font-bold text-center !leading-tight max-w-4xl mx-auto'>
+            <GradientText
+              className='text-4xl md:text-4xl lg:text-6xl font-bold text-center !leading-tight max-w-4xl mx-auto'
+              element='H1'
+            >
               Ignite Action from Feedback
-            </h1>
+            </GradientText>
           </Container>
           <Container delay={0.2}>
             <p className='max-w-xl mx-auto mt-2 text-base lg:text-lg text-center text-muted-foreground'>

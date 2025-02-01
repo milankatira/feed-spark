@@ -10,6 +10,7 @@ import { Card } from '../ui/card';
 import NPSCard from '../cards/NPSCard';
 import SentimentBreakdownCard from '../cards/SentimentBreakdownCard';
 import { Button } from '../ui/button';
+import GradientText from '../ui/GradientText';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -49,10 +50,14 @@ export default function HowToUse() {
             HOW TO USE
           </Badge>
 
-          <h2 className='mt-4 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl md:text-6xl'>
+          <GradientText
+            className='mt-4 bg-gradient-to-br from-foreground to-foreground/70 bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl md:text-6xl'
+            element='H2'
+          >
             Simplify Your Feedback Process
-            <br className='hidden sm:inline' /> in Four Easy Steps
-          </h2>
+            <br className='hidden sm:inline' /> in Four Easy Steps in Four Easy
+            Steps
+          </GradientText>
           <p className='mx-auto mt-6 max-w-2xl text-lg text-muted-foreground'>
             Transform your user feedback collection with our intuitive platform.
             Start gathering valuable insights in minutes.

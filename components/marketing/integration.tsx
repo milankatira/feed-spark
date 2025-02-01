@@ -6,6 +6,7 @@ import Icons from '../global/icons';
 import { Button } from '../ui/button';
 import Ripple from '../ui/ripple';
 import Images from '../global/images';
+import GradientText from '../ui/GradientText';
 
 const WORKFLOW_PLATFORMS = [
   {
@@ -53,9 +54,13 @@ const Integration = () => {
     <div className='relative flex flex-col items-center justify-center w-full py-20'>
       {/* Text Section */}
       <div className='flex flex-col items-center text-center max-w-3xl mx-auto lg:absolute lg:top-1/4 inset-x-0 mt-12 lg:mt-0'>
-        <h2 className='text-2xl md:text-4xl lg:text-6xl font-heading font-semibold !leading-snug'>
+        <GradientText
+          className='text-2xl md:text-4xl lg:text-6xl font-heading font-semibold !leading-snug'
+          element='H2'
+        >
           Workflow Integration
-        </h2>
+        </GradientText>
+
         <p className='text-base md:text-lg text-accent-foreground/80 mt-4'>
           Seamlessly integrate with Discord, Slack, Gmail, and other tools to
           streamline your workflow.

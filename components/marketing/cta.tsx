@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Container from '../global/container';
 import { Button } from '../ui/button';
 import Particles from '../ui/particles';
+import GradientText from '../ui/GradientText';
 
 const CTA = () => {
   return (
@@ -41,9 +42,13 @@ const CTA = () => {
               ease: 'linear',
             }}
           />
-          <h2 className='text-3xl md:text-5xl lg:text-6xl font-heading font-medium !leading-snug'>
+
+          <GradientText
+            className='text-3xl md:text-5xl lg:text-6xl font-heading font-medium !leading-snug'
+            element='H2'
+          >
             Understand Users Like Never Before
-          </h2>
+          </GradientText>
           <p className='text-sm md:text-lg text-center text-accent-foreground/80 max-w-2xl mx-auto mt-4'>
             Empower your users, collect actionable insights, and optimize your
             product to boost engagement and retention.

@@ -96,3 +96,9 @@ body {
     overflow-x: hidden;
   }
 }
+
+.text-gradient {
+  background: linear-gradient(to right, #4a4e58, white, #716768);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

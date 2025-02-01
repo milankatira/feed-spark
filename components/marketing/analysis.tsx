@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { Star, ThumbsUp, ThumbsDown, Smile, Frown, Meh } from 'lucide-react';
 import Container from '../global/container';
+import GradientText from '../ui/GradientText';
 
 const feedbackScores = [
   { category: 'Product', score: 4.7, votes: 320, sentiment: 'Positive' },
@@ -13,6 +14,12 @@ const feedbackScores = [
 const FeedbackScores = () => {
   return (
     <div className='relative w-full py-20'>
+      {/* Background decoration */}
+      <div className='pointer-events-none absolute inset-0 select-none -z-20'>
+        <div className='absolute left-1/2 top-0 -translate-x-1/2 blur-3xl -z-20'>
+          <div className='aspect-square h-[400px] bg-primary/20 [mask-image:radial-gradient(circle_at_center,white,transparent_70%)] ' />
+        </div>
+      </div>
       <Container>
         <motion.div
           className='text-center max-w-3xl mx-auto mb-12'
@@ -21,9 +28,12 @@ const FeedbackScores = () => {
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
         >
-          <h2 className='text-2xl md:text-4xl lg:text-5xl font-heading font-medium leading-snug'>
+          <GradientText
+            className='text-2xl md:text-4xl lg:text-5xl font-heading font-medium leading-snug'
+            element='H2'
+          >
             Feedback Ratings at a Glance
-          </h2>
+          </GradientText>
           <p className='text-base md:text-lg text-accent-foreground/80 mt-4'>
             Understand how users feel about different aspects of your product
             through scores and sentiment analysis.

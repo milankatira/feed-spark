@@ -11,6 +11,7 @@ import { FeedbackCard } from '../cards/feedback-card';
 import { AutomationCard } from '../cards/automation-card';
 import NPSCard from '../cards/NPSCard';
 import SentimentBreakdownCard from '../cards/SentimentBreakdownCard';
+import GradientText from '../ui/GradientText';
 
 const featureContents = {
   feedback: {
@@ -140,8 +141,14 @@ export function WhyChooseUs() {
   };
 
   return (
-    <section className='py-24 overflow-hidden'>
+    <section className='py-24 overflow-hidden '>
       <div className='container mx-auto px-4'>
+        {/* Background decoration */}
+        <div className='pointer-events-none absolute inset-0 select-none'>
+          <div className='absolute left-1/2 top-0 -translate-x-1/2 blur-3xl'>
+            <div className='aspect-square h-[400px] bg-primary/20 [mask-image:radial-gradient(circle_at_center,white,transparent_70%)]' />
+          </div>
+        </div>
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -151,16 +158,14 @@ export function WhyChooseUs() {
           WHY CHOOSE US
         </motion.p>
 
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+        <GradientText
           className='text-center text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-16'
+          element='H2'
         >
           Unlock the Full
           <br />
           Potential of Your Feedback
-        </motion.h2>
+        </GradientText>
 
         <div className='grid md:grid-cols-2 gap-12 items-center min-h-[800px]'>
           <div className='relative h-[700px] flex items-center justify-center'>
