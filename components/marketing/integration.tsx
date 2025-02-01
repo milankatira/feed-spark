@@ -51,7 +51,6 @@ const Integration = () => {
 
   return (
     <div className='relative flex flex-col items-center justify-center w-full py-20'>
-
       {/* Text Section */}
       <div className='flex flex-col items-center text-center max-w-3xl mx-auto lg:absolute lg:top-1/4 inset-x-0 mt-12 lg:mt-0'>
         <h2 className='text-2xl md:text-4xl lg:text-6xl font-heading font-semibold !leading-snug'>

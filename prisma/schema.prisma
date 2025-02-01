@@ -18,9 +18,9 @@ model User {
   slackAccounts    Slack[]
   connections      Connections[]
   Workflows        Workflow[]
+  subscription     Subscription?
   AuthorizedOrigin AuthorizedOrigin[]
-
-  Section Section[]
+  Section          Section[]
 }
 
 model DiscordWebhook {
@@ -208,4 +208,51 @@ model AuthorizedOrigin {
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum PlanType {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+model Plan {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  type          PlanType
+  price         Float
+  interval      String // monthly, yearly
+  features      String[]
+  stripePriceId String   @unique
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  subscriptions Subscription[]
+}
+
+model Subscription {
+  id                   String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId               String   @db.ObjectId @unique
+  planId               String   @db.ObjectId
+  stripeCustomerId     String
+  stripeSubscriptionId String   @unique
+  status               String
+  currentPeriodStart   DateTime
+  currentPeriodEnd     DateTime
+  cancelAtPeriodEnd    Boolean  @default(false)
+  isActive             Boolean  @default(true)    // Add this field
+  credits              Int      @default(0)       // Add this field
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  user                 User     @relation(fields: [userId], references: [id])
+  plan                 Plan     @relation(fields: [planId], references: [id])
+}
+
+model StripeEvent {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  stripeEventId String    @unique
+  type          String
+  data          Json
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
 }

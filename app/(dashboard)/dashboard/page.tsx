@@ -22,13 +22,15 @@ export default function GetStartedPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
   const [isDeleting, setIsDeleting] = useState<string | null>(null);
-  const [origins, setOrigins] = useState<{
-    id: string;
-    userId: string;
-    createdAt: Date;
-    updatedAt: Date;
-    origin: string;
-  }[]>([]);
+  const [origins, setOrigins] = useState<
+    {
+      id: string;
+      userId: string;
+      createdAt: Date;
+      updatedAt: Date;
+      origin: string;
+    }[]
+  >([]);
   const [newOrigin, setNewOrigin] = useState('');
   const [error, setError] = useState('');
 
@@ -71,7 +73,8 @@ export default function GetStartedPage() {
       });
     } catch (err) {
       setNewOrigin('');
-      const errorMessage = err instanceof Error ? err.message : 'Failed to add origin';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Failed to add origin';
       setError(errorMessage);
       toast({
         title: 'Error Adding Origin',
@@ -121,9 +124,11 @@ export default function GetStartedPage() {
             Create feedback forms in minutes to understand user needs and drive
             improvements for your product.
           </p>
-          <FeedbackDialog onSuccess={(data) => router.push(`/feedback/${data.id}`)}>
+          <FeedbackDialog
+            onSuccess={(data) => router.push(`/feedback/${data.id}`)}
+          >
             <Button size='lg' className='mt-4'>
-              <Plus className="h-4 w-4 mr-2" />
+              <Plus className='h-4 w-4 mr-2' />
               Create Feedback Form
             </Button>
           </FeedbackDialog>
@@ -133,7 +138,9 @@ export default function GetStartedPage() {
       <div className='space-y-6'>
         <div className='flex items-center justify-between'>
           <div className='space-y-1'>
-            <h2 className='text-2xl font-semibold tracking-tight'>Manage JavaScript Origins</h2>
+            <h2 className='text-2xl font-semibold tracking-tight'>
+              Manage JavaScript Origins
+            </h2>
             <p className='text-muted-foreground'>
               Add and manage authorized domains for your feedback forms
             </p>
@@ -143,7 +150,7 @@ export default function GetStartedPage() {
         <Card className='border shadow-md'>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
-              <Globe className="h-5 w-5 text-primary" />
+              <Globe className='h-5 w-5 text-primary' />
               Authorized JavaScript Origins
             </CardTitle>
           </CardHeader>
@@ -151,7 +158,7 @@ export default function GetStartedPage() {
             <div className='space-y-3'>
               {isLoading ? (
                 <div className='flex items-center justify-center p-8'>
-                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  <Loader2 className='h-8 w-8 animate-spin text-primary' />
                 </div>
               ) : origins.length > 0 ? (
                 origins.map((origin, index) => (
@@ -159,7 +166,9 @@ export default function GetStartedPage() {
                     key={origin.id}
                     className={cn(
                       'group flex items-center justify-between p-3 rounded-lg border bg-card transition-colors',
-                      isDeleting === origin.id ? 'opacity-50' : 'hover:bg-accent/50'
+                      isDeleting === origin.id
+                        ? 'opacity-50'
+                        : 'hover:bg-accent/50'
                     )}
                   >
                     <div className='flex items-center gap-3'>
@@ -175,20 +184,22 @@ export default function GetStartedPage() {
                       disabled={isDeleting === origin.id}
                       className={cn(
                         'transition-all',
-                        isDeleting === origin.id ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+                        isDeleting === origin.id
+                          ? 'opacity-100'
+                          : 'opacity-0 group-hover:opacity-100'
                       )}
                     >
                       {isDeleting === origin.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className='h-4 w-4 animate-spin' />
                       ) : (
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <Trash2 className='h-4 w-4 text-destructive' />
                       )}
                     </Button>
                   </div>
                 ))
               ) : (
                 <div className='flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed'>
-                  <Globe className="h-8 w-8 text-muted-foreground mb-3" />
+                  <Globe className='h-8 w-8 text-muted-foreground mb-3' />
                   <p className='text-muted-foreground'>No origins added yet</p>
                   <p className='text-sm text-muted-foreground'>
                     Add your first origin below to get started
@@ -209,7 +220,7 @@ export default function GetStartedPage() {
                 />
                 {error && (
                   <div className='flex items-center gap-2 text-destructive text-sm'>
-                    <AlertCircle className="h-4 w-4" />
+                    <AlertCircle className='h-4 w-4' />
                     {error}
                   </div>
                 )}
@@ -221,9 +232,9 @@ export default function GetStartedPage() {
                 className='w-full sm:w-auto'
               >
                 {isAdding ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  <Loader2 className='h-4 w-4 animate-spin mr-2' />
                 ) : (
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className='h-4 w-4 mr-2' />
                 )}
                 {isAdding ? 'Adding...' : 'Add Origin'}
               </Button>

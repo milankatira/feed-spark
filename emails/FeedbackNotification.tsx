@@ -26,10 +26,10 @@ export const FeedbackNotification = ({ message }: FeedbackEmailProps) => (
         {/* Header */}
         <Section style={header}>
           <Img
-            src="https://your-logo-url.com/logo.png"
-            width="150"
-            height="40"
-            alt="FeedSpark"
+            src='https://your-logo-url.com/logo.png'
+            width='150'
+            height='40'
+            alt='FeedSpark'
             style={logo}
           />
         </Section>
@@ -37,7 +37,8 @@ export const FeedbackNotification = ({ message }: FeedbackEmailProps) => (
         <Section style={content}>
           <Heading style={h1}>New Feedback Received</Heading>
           <Text style={subtitle}>
-            A new feedback submission has been received through your FeedSpark form.
+            A new feedback submission has been received through your FeedSpark
+            form.
           </Text>
 
           <Hr style={divider} />
@@ -49,7 +50,7 @@ export const FeedbackNotification = ({ message }: FeedbackEmailProps) => (
           <Hr style={divider} />
 
           <Section style={ctaSection}>
-            <Link style={button} href="https://app.feedspark.com/dashboard">
+            <Link style={button} href='https://app.feedspark.com/dashboard'>
               View in Dashboard
             </Link>
           </Section>
@@ -61,11 +62,17 @@ export const FeedbackNotification = ({ message }: FeedbackEmailProps) => (
             © {new Date().getFullYear()} FeedSpark. All rights reserved.
           </Text>
           <Text style={footerLinks}>
-            <Link href="#" style={link}>Privacy Policy</Link>
+            <Link href='#' style={link}>
+              Privacy Policy
+            </Link>
             {' • '}
-            <Link href="#" style={link}>Terms of Service</Link>
+            <Link href='#' style={link}>
+              Terms of Service
+            </Link>
             {' • '}
-            <Link href="#" style={link}>Unsubscribe</Link>
+            <Link href='#' style={link}>
+              Unsubscribe
+            </Link>
           </Text>
         </Section>
       </Container>

@@ -8,6 +8,9 @@ import Integration from '@/components/marketing/integration';
 import { Header } from '@/components/marketing/navbar';
 import Pricing from '@/components/marketing/pricing';
 import { WhyChooseUs } from '@/components/marketing/why-choose-us';
+import Testimonials from '@/components/marketing/testimonials';
+import HowItWorks from '@/components/marketing/how-it-works';
+import UseCases from '@/components/marketing/use-cases';
 
 const HomePage = () => {
   return (
@@ -17,8 +20,11 @@ const HomePage = () => {
         <Hero />
         <WhyChooseUs />
         <Features />
+        <HowItWorks />
         <Analysis />
+        <UseCases />
         <Integration />
+        <Testimonials />
         <Pricing />
         <CTA />
       </Wrapper>

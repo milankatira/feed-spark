@@ -6,8 +6,12 @@ import { Card, CardDescription, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import Image from 'next/image';
-import { findConnectionByUserId, addEmailConnection, removeEmailConnection } from '@/actions/connection.action';
-import { Loader2, Mail, Plus, X } from 'lucide-react';
+import {
+  findConnectionByUserId,
+  addEmailConnection,
+  removeEmailConnection,
+} from '@/actions/connection.action';
+import { Loader2, Mail, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
@@ -40,15 +44,17 @@ export default function ConnectionsPage() {
 
       if (Array.isArray(data)) {
         const emailConnections = data
-          .filter(conn => conn.type === 'Email')
-          .map(conn => ({ id: conn.id, email: conn.email || '' }));
+          .filter((conn) => conn.type === 'Email')
+          .map((conn) => ({ id: conn.id, email: conn.email || '' }));
 
         setConnections({
-          discord: data.some(conn => conn.type === 'Discord'),
-          slack: data.some(conn => conn.type === 'Slack'),
+          discord: data.some((conn) => conn.type === 'Discord'),
+          slack: data.some((conn) => conn.type === 'Slack'),
           emails: emailConnections,
         });
       }
+
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       toast({
         title: 'Error',
@@ -72,7 +78,7 @@ export default function ConnectionsPage() {
 
     try {
       const result = await addEmailConnection(newEmail);
-      setConnections(prev => ({
+      setConnections((prev) => ({
         ...prev,
         emails: [...prev.emails, { id: result.id, email: result.email || '' }],
       }));
@@ -82,6 +88,7 @@ export default function ConnectionsPage() {
         title: 'Success',
         description: 'Email has been added successfully',
       });
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       toast({
         title: 'Error',
@@ -94,14 +101,15 @@ export default function ConnectionsPage() {
   const handleRemoveEmail = async (id: string) => {
     try {
       await removeEmailConnection(id);
-      setConnections(prev => ({
+      setConnections((prev) => ({
         ...prev,
-        emails: prev.emails.filter(email => email.id !== id),
+        emails: prev.emails.filter((email) => email.id !== id),
       }));
       toast({
         title: 'Success',
         description: 'Email has been removed successfully',
       });
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       toast({
         title: 'Error',
@@ -186,9 +194,16 @@ export default function ConnectionsPage() {
                       </div>
                     </div>
                     {integration.name === 'Email' ? (
-                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                      <Dialog
+                        open={isDialogOpen}
+                        onOpenChange={setIsDialogOpen}
+                      >
                         <DialogTrigger asChild>
-                          <Button variant='default' size='sm' className='min-w-[100px]'>
+                          <Button
+                            variant='default'
+                            size='sm'
+                            className='min-w-[100px]'
+                          >
                             Add Email
                           </Button>
                         </DialogTrigger>
@@ -196,7 +211,8 @@ export default function ConnectionsPage() {
                           <DialogHeader>
                             <DialogTitle>Add Email Notification</DialogTitle>
                             <DialogDescription>
-                              Enter an email address to receive notifications and updates.
+                              Enter an email address to receive notifications
+                              and updates.
                             </DialogDescription>
                           </DialogHeader>
                           <div className='grid gap-4 py-4'>
@@ -208,7 +224,10 @@ export default function ConnectionsPage() {
                                 onChange={(e) => setNewEmail(e.target.value)}
                                 className='flex-1'
                               />
-                              <Button onClick={handleAddEmail} disabled={!newEmail}>
+                              <Button
+                                onClick={handleAddEmail}
+                                disabled={!newEmail}
+                              >
                                 Add
                               </Button>
                             </div>
@@ -217,7 +236,9 @@ export default function ConnectionsPage() {
                       </Dialog>
                     ) : (
                       <Button
-                        variant={integration.isConnected ? 'outline' : 'default'}
+                        variant={
+                          integration.isConnected ? 'outline' : 'default'
+                        }
                         size='sm'
                         className='min-w-[100px]'
                         onClick={() => {
@@ -261,7 +282,9 @@ export default function ConnectionsPage() {
                         <div className='p-2 rounded-md bg-primary/10'>
                           <Mail className='h-4 w-4 text-primary' />
                         </div>
-                        <span className='text-sm font-medium'>{email.email}</span>
+                        <span className='text-sm font-medium'>
+                          {email.email}
+                        </span>
                       </div>
                       <Button
                         variant='ghost'

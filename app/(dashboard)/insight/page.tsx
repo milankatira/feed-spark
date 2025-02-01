@@ -229,10 +229,7 @@ export default function FeedbackDashboard() {
     );
 
   const { ratingCounts, totalRatings, averageRating } = ratingStats;
-  const {
-    npsScore,
-  } = npsData;
-
+  const { npsScore } = npsData;
 
   const chartData = [
     {
@@ -268,7 +265,9 @@ export default function FeedbackDashboard() {
       <div className='space-y-6'>
         <div className='flex flex-row items-center gap-6 pb-6 border-b'>
           <div className='flex-1'>
-            <h1 className='text-3xl font-bold tracking-tight'>Feedback Analytics</h1>
+            <h1 className='text-3xl font-bold tracking-tight'>
+              Feedback Analytics
+            </h1>
             <p className='text-muted-foreground mt-1'>
               Track and analyze your feedback performance
             </p>
@@ -338,8 +337,12 @@ export default function FeedbackDashboard() {
                   <ClipboardList className='h-6 w-6 text-primary' />
                 </div>
                 <div>
-                  <p className='text-sm font-medium text-muted-foreground'>Total Submissions</p>
-                  <h3 className='text-2xl font-bold mt-1'>{submissionCount || 0}</h3>
+                  <p className='text-sm font-medium text-muted-foreground'>
+                    Total Submissions
+                  </p>
+                  <h3 className='text-2xl font-bold mt-1'>
+                    {submissionCount || 0}
+                  </h3>
                 </div>
               </div>
             </CardContent>
@@ -352,8 +355,12 @@ export default function FeedbackDashboard() {
                   <Star className='h-6 w-6 text-yellow-500' />
                 </div>
                 <div>
-                  <p className='text-sm font-medium text-muted-foreground'>Total Ratings</p>
-                  <h3 className='text-2xl font-bold mt-1'>{metrics?.totalRatings || 0}</h3>
+                  <p className='text-sm font-medium text-muted-foreground'>
+                    Total Ratings
+                  </p>
+                  <h3 className='text-2xl font-bold mt-1'>
+                    {metrics?.totalRatings || 0}
+                  </h3>
                 </div>
               </div>
             </CardContent>
@@ -366,8 +373,12 @@ export default function FeedbackDashboard() {
                   <Users className='h-6 w-6 text-green-500' />
                 </div>
                 <div>
-                  <p className='text-sm font-medium text-muted-foreground'>Happy Customers</p>
-                  <h3 className='text-2xl font-bold mt-1'>{metrics?.happyCustomers || 0}</h3>
+                  <p className='text-sm font-medium text-muted-foreground'>
+                    Happy Customers
+                  </p>
+                  <h3 className='text-2xl font-bold mt-1'>
+                    {metrics?.happyCustomers || 0}
+                  </h3>
                 </div>
               </div>
             </CardContent>
@@ -380,8 +391,12 @@ export default function FeedbackDashboard() {
                   <Star className='h-6 w-6 text-blue-500' />
                 </div>
                 <div>
-                  <p className='text-sm font-medium text-muted-foreground'>Average Rating</p>
-                  <h3 className='text-2xl font-bold mt-1'>{averageRating || '0.0'}</h3>
+                  <p className='text-sm font-medium text-muted-foreground'>
+                    Average Rating
+                  </p>
+                  <h3 className='text-2xl font-bold mt-1'>
+                    {averageRating || '0.0'}
+                  </h3>
                 </div>
               </div>
             </CardContent>
@@ -389,15 +404,14 @@ export default function FeedbackDashboard() {
         </div>
       </div>
 
-
       {/* Ratings and NPS */}
       <div className='flex gap-5 flex-row w-full'>
         {/* Rating Stats */}
         <Card className='p-4 w-full'>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <div className="p-2 bg-yellow-500/10 rounded-lg">
-                <Star className="h-5 w-5 text-yellow-500" />
+            <CardTitle className='flex items-center gap-2'>
+              <div className='p-2 bg-yellow-500/10 rounded-lg'>
+                <Star className='h-5 w-5 text-yellow-500' />
               </div>
               Rating Statistics
             </CardTitle>
@@ -436,7 +450,9 @@ export default function FeedbackDashboard() {
                     </div>
                     <div className='w-20 text-sm text-right'>
                       <span className='font-medium'>{percentage}%</span>
-                      <span className='text-muted-foreground ml-1'>({count})</span>
+                      <span className='text-muted-foreground ml-1'>
+                        ({count})
+                      </span>
                     </div>
                   </div>
                 );
@@ -448,9 +464,9 @@ export default function FeedbackDashboard() {
         {/* Sentiment Breakdown */}
         <Card className='p-4 w-full'>
           <CardHeader className='text-center'>
-            <CardTitle className="flex items-center gap-2 justify-center">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Users className="h-5 w-5 text-primary" />
+            <CardTitle className='flex items-center gap-2 justify-center'>
+              <div className='p-2 bg-primary/10 rounded-lg'>
+                <Users className='h-5 w-5 text-primary' />
               </div>
               Sentiment Breakdown
             </CardTitle>
@@ -519,7 +535,9 @@ export default function FeedbackDashboard() {
             ) : (
               <div className='flex flex-col items-center justify-center p-8 text-center min-h-[250px]'>
                 <AlertCircle className='h-10 w-10 text-muted-foreground mb-3' />
-                <p className='text-muted-foreground'>No sentiment data available</p>
+                <p className='text-muted-foreground'>
+                  No sentiment data available
+                </p>
               </div>
             )}
           </CardContent>
@@ -552,9 +570,9 @@ export default function FeedbackDashboard() {
         {/* Keep the NPS card as is */}
         <Card className='p-4 w-full'>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <div className="p-2 bg-primary/10 rounded-lg">
-                <Star className="h-5 w-5 text-primary" />
+            <CardTitle className='flex items-center gap-2'>
+              <div className='p-2 bg-primary/10 rounded-lg'>
+                <Star className='h-5 w-5 text-primary' />
               </div>
               Net Promoter Score (NPS)
             </CardTitle>
@@ -564,89 +582,116 @@ export default function FeedbackDashboard() {
           </CardHeader>
           <CardContent className='space-y-6'>
             {/* NPS Score Circle */}
-            <div className="relative flex items-center justify-center">
-              <div className={cn(
-                "h-36 w-36 rounded-full flex items-center justify-center",
-                "bg-gradient-to-br from-background to-primary/5",
-                "border-4",
-                npsScore >= 70 ? "border-green-500" :
-                npsScore >= 30 ? "border-yellow-500" : "border-red-500"
-              )}>
-                <div className="text-center">
-                  <div className="text-5xl font-bold">
-                    {npsScore}
-                  </div>
-                  <div className="text-sm text-muted-foreground">NPS Score</div>
+            <div className='relative flex items-center justify-center'>
+              <div
+                className={cn(
+                  'h-36 w-36 rounded-full flex items-center justify-center',
+                  'bg-gradient-to-br from-background to-primary/5',
+                  'border-4',
+                  npsScore >= 70
+                    ? 'border-green-500'
+                    : npsScore >= 30
+                      ? 'border-yellow-500'
+                      : 'border-red-500'
+                )}
+              >
+                <div className='text-center'>
+                  <div className='text-5xl font-bold'>{npsScore}</div>
+                  <div className='text-sm text-muted-foreground'>NPS Score</div>
                 </div>
               </div>
             </div>
 
             {/* NPS Categories */}
             <div className='grid gap-3'>
-              <div className={cn(
-                'p-3 rounded-lg border transition-colors',
-                'bg-gradient-to-r from-green-500/10 to-transparent'
-              )}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 bg-green-500/20 rounded-lg">
-                      <Star className="h-4 w-4 text-green-500" />
+              <div
+                className={cn(
+                  'p-3 rounded-lg border transition-colors',
+                  'bg-gradient-to-r from-green-500/10 to-transparent'
+                )}
+              >
+                <div className='flex items-center justify-between'>
+                  <div className='flex items-center gap-2'>
+                    <div className='p-1.5 bg-green-500/20 rounded-lg'>
+                      <Star className='h-4 w-4 text-green-500' />
                     </div>
                     <div>
-                      <div className="font-medium">Promoters (9-10)</div>
-                      <div className="text-sm text-muted-foreground">Loyal enthusiasts</div>
+                      <div className='font-medium'>Promoters (9-10)</div>
+                      <div className='text-sm text-muted-foreground'>
+                        Loyal enthusiasts
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-bold">{npsData.promoters}</div>
-                    <div className="text-sm text-muted-foreground">
-                      {((npsData.promoters / npsData.totalResponses) * 100).toFixed(1)}%
+                  <div className='text-right'>
+                    <div className='font-bold'>{npsData.promoters}</div>
+                    <div className='text-sm text-muted-foreground'>
+                      {(
+                        (npsData.promoters / npsData.totalResponses) *
+                        100
+                      ).toFixed(1)}
+                      %
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className={cn(
-                'p-3 rounded-lg border transition-colors',
-                'bg-gradient-to-r from-yellow-500/10 to-transparent'
-              )}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 bg-yellow-500/20 rounded-lg">
-                      <Star className="h-4 w-4 text-yellow-500" />
+              <div
+                className={cn(
+                  'p-3 rounded-lg border transition-colors',
+                  'bg-gradient-to-r from-yellow-500/10 to-transparent'
+                )}
+              >
+                <div className='flex items-center justify-between'>
+                  <div className='flex items-center gap-2'>
+                    <div className='p-1.5 bg-yellow-500/20 rounded-lg'>
+                      <Star className='h-4 w-4 text-yellow-500' />
                     </div>
                     <div>
-                      <div className="font-medium">Passives (7-8)</div>
-                      <div className="text-sm text-muted-foreground">Satisfied but unenthusiastic</div>
+                      <div className='font-medium'>Passives (7-8)</div>
+                      <div className='text-sm text-muted-foreground'>
+                        Satisfied but unenthusiastic
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-bold">{npsData.passives}</div>
-                    <div className="text-sm text-muted-foreground">
-                      {((npsData.passives / npsData.totalResponses) * 100).toFixed(1)}%
+                  <div className='text-right'>
+                    <div className='font-bold'>{npsData.passives}</div>
+                    <div className='text-sm text-muted-foreground'>
+                      {(
+                        (npsData.passives / npsData.totalResponses) *
+                        100
+                      ).toFixed(1)}
+                      %
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className={cn(
-                'p-3 rounded-lg border transition-colors',
-                'bg-gradient-to-r from-red-500/10 to-transparent'
-              )}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 bg-red-500/20 rounded-lg">
-                      <Star className="h-4 w-4 text-red-500" />
+              <div
+                className={cn(
+                  'p-3 rounded-lg border transition-colors',
+                  'bg-gradient-to-r from-red-500/10 to-transparent'
+                )}
+              >
+                <div className='flex items-center justify-between'>
+                  <div className='flex items-center gap-2'>
+                    <div className='p-1.5 bg-red-500/20 rounded-lg'>
+                      <Star className='h-4 w-4 text-red-500' />
                     </div>
                     <div>
-                      <div className="font-medium">Detractors (0-6)</div>
-                      <div className="text-sm text-muted-foreground">Unhappy customers</div>
+                      <div className='font-medium'>Detractors (0-6)</div>
+                      <div className='text-sm text-muted-foreground'>
+                        Unhappy customers
+                      </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className="font-bold">{npsData.detractors}</div>
-                    <div className="text-sm text-muted-foreground">
-                      {((npsData.detractors / npsData.totalResponses) * 100).toFixed(1)}%
+                  <div className='text-right'>
+                    <div className='font-bold'>{npsData.detractors}</div>
+                    <div className='text-sm text-muted-foreground'>
+                      {(
+                        (npsData.detractors / npsData.totalResponses) *
+                        100
+                      ).toFixed(1)}
+                      %
                     </div>
                   </div>
                 </div>
@@ -654,12 +699,14 @@ export default function FeedbackDashboard() {
             </div>
 
             {/* Total Responses */}
-            <div className="flex items-center justify-between pt-4 border-t">
-              <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-muted-foreground" />
-                <span className="text-sm text-muted-foreground">Total Responses</span>
+            <div className='flex items-center justify-between pt-4 border-t'>
+              <div className='flex items-center gap-2'>
+                <Users className='h-4 w-4 text-muted-foreground' />
+                <span className='text-sm text-muted-foreground'>
+                  Total Responses
+                </span>
               </div>
-              <div className="font-medium">{npsData.totalResponses}</div>
+              <div className='font-medium'>{npsData.totalResponses}</div>
             </div>
           </CardContent>
         </Card>

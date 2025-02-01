@@ -65,12 +65,17 @@ const items = [
   {
     title: 'Automation',
     url: '/automation',
-    icon: Zap, // New Icon for Automation
+    icon: Zap,
   },
   {
     title: 'Integration',
     url: '/integration',
-    icon: Layers, // New Icon for Integration
+    icon: Layers,
+  },
+  {
+    title: 'Subscription',
+    url: '/subscription',
+    icon: Zap,
   },
   {
     title: 'Settings',

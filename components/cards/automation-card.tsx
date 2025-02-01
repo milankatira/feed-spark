@@ -48,9 +48,7 @@ export const AutomationCard = () => {
           <div className='flex items-center gap-3'>
             <GmailIcon />
             <div>
-              <h5 className='text-sm font-medium'>
-                Email Notifications
-              </h5>
+              <h5 className='text-sm font-medium'>Email Notifications</h5>
               <p className='text-xs text-muted-foreground'>
                 Send email notifications for feedback submissions
               </p>

@@ -3,23 +3,16 @@ const nextConfig = {
   async headers() {
     return [
       {
-        // Routes this applies to
         source: '/api/(.*)',
-        // Headers
         headers: [
-          // Allow for specific domains to have access or * for all
           {
             key: 'Access-Control-Allow-Origin',
             value: '*',
-            // DOES NOT WORK
-            // value: process.env.ALLOWED_ORIGIN,
           },
-          // Allows for specific methods accepted
           {
             key: 'Access-Control-Allow-Methods',
             value: 'GET, POST, PUT, DELETE, OPTIONS',
           },
-          // Allows for specific headers accepted (These are a few standard ones)
           {
             key: 'Access-Control-Allow-Headers',
             value: 'Content-Type, Authorization',
@@ -29,12 +22,32 @@ const nextConfig = {
     ];
   },
   images: {
-    domains: [
-      'a.slack-edge.com', // Slack logo domain
-      'discord.com', // Discord logo domain
-      'cdn.discordapp.com', // Discord CDN for images
-      'upload.wikimedia.org',
-      'ssl.gstatic.com'
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'a.slack-edge.com',
+        pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'discord.com',
+        pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.discordapp.com',
+        pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'upload.wikimedia.org',
+        pathname: '**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'ssl.gstatic.com',
+        pathname: '**',
+      },
     ],
   },
 };

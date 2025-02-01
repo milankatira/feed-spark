@@ -129,7 +129,7 @@ export async function POST(req: NextRequest) {
     const { Workflows, slackAccounts, discordWebhooks, connections } =
       feedback.user;
 
-      console.log(connections,"connections")
+    console.log(connections, 'connections');
 
     // 🔍 Filter & Process All Matching Workflows
     const workflows = Workflows.filter(
@@ -183,7 +183,11 @@ export async function POST(req: NextRequest) {
         console.log(
           `Sending message to Slack for Workflow ID: ${workflow.id}, Feedback ID: ${feedbackId}`
         );
-        await postMessageToSlack(slackAccessToken, slackChannels, customMessage);
+        await postMessageToSlack(
+          slackAccessToken,
+          slackChannels,
+          customMessage
+        );
       } else if (destination === 'discord' && discordWebhooks.length > 0) {
         const discordWebhook = discordWebhooks[0];
         console.log(
