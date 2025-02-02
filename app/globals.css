@@ -98,7 +98,15 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(to right, #4a4e58, white, #716768);
+  @apply bg-gradient-to-r from-gray-400 via-black to-gray-500;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .text-gradient {
+  @apply bg-gradient-to-r from-gray-700 via-white to-gray-600;
+  -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }

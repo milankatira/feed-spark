@@ -1,5 +1,4 @@
 'use client';
-import { Code } from '@/components/ui/code';
 import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { Sparkles, ArrowRight, CheckCircle, Zap } from 'lucide-react';
@@ -73,20 +72,6 @@ export default function HowToUse() {
             </div>
             <div className='rounded-2xl border transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 p-2 px-4'>
               <FeedbackCard />
-
-              <div className='px-4'>
-                <Code className='my-4 w-full relative'>
-                  <div className='absolute right-2 top-2 flex space-x-2'>
-                    <div className='h-2 w-2 rounded-full bg-red-500' />
-                    <div className='h-2 w-2 rounded-full bg-yellow-500' />
-                    <div className='h-2 w-2 rounded-full bg-green-500' />
-                  </div>
-                  {`<FeedbackWorkflow
-  apiKey="your api key"
-  entityId="your entityId"
-/>`}
-                </Code>
-              </div>
             </div>
           </motion.div>
 

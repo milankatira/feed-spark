@@ -1,9 +1,16 @@
-'use client';
+
 import { ClerkProvider } from '@clerk/nextjs';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
-import { AppProgressBar as ProgressBar } from 'next-nprogress-bar';
+import { ProgressBarWrapper } from '@/components/progress-bar';
+// import { constructMetadata } from '@/config/metadata';
+
+// export const metadata = constructMetadata({
+//   title: 'FeedSpark - User Feedback Management Platform',
+//   description: 'Transform your user feedback into actionable insights. Collect, analyze, and improve your product with FeedSpark\'s powerful feedback management platform.',
+// });
+
 export default function RootLayout({
   children,
 }: {
@@ -19,12 +26,7 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
           >
-            <ProgressBar
-              height='4px'
-              color='rgb(147, 51, 234)'
-              options={{ showSpinner: false }}
-              shallowRouting
-            />
+            <ProgressBarWrapper />
             <Toaster />
             {children}
           </ThemeProvider>

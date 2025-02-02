@@ -144,11 +144,11 @@ export function WhyChooseUs() {
     <section className='py-24 overflow-hidden '>
       <div className='container mx-auto px-4'>
         {/* Background decoration */}
-        <div className='pointer-events-none absolute inset-0 select-none'>
+        {/* <div className='pointer-events-none absolute inset-0 select-none'>
           <div className='absolute left-1/2 top-0 -translate-x-1/2 blur-3xl'>
             <div className='aspect-square h-[400px] bg-primary/20 [mask-image:radial-gradient(circle_at_center,white,transparent_70%)]' />
           </div>
-        </div>
+        </div> */}
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -159,7 +159,7 @@ export function WhyChooseUs() {
         </motion.p>
 
         <GradientText
-          className='text-center text-4xl md:text-5xl font-bold text-gray-900 dark:text-gray-100 mb-16'
+          className='text-center text-4xl md:text-5xl font-bold  mb-16'
           element='H2'
         >
           Unlock the Full
