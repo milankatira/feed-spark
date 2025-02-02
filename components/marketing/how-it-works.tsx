@@ -1,6 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Link } from 'lucide-react';
 import Image from 'next/image';
 
 export default function HowItWorks() {
@@ -126,13 +126,16 @@ export default function HowItWorks() {
             viewport={{ once: true }}
             className='text-center mt-16'
           >
-            <a
-              href='/signup'
+
+            <Link href={'/sign-in'}
               className='inline-flex items-center px-6 py-3 bg-primary text-white rounded-full font-semibold hover:bg-primary/90 transition-colors'
             >
               Get Started Free
               <ArrowRight className='ml-2 w-4 h-4' />
-            </a>
+
+            </Link>
+
+
           </motion.div>
         </div>
       </div>

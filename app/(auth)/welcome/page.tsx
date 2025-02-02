@@ -14,6 +14,8 @@ const Page = () => {
     const syncUser = async () => {
       try {
         const user = await syncUserInDb();
+
+        console.log(user,"user")
         if (user) {
           router.push('/dashboard');
         }

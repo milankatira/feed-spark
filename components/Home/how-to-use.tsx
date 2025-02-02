@@ -10,6 +10,7 @@ import NPSCard from '../cards/NPSCard';
 import SentimentBreakdownCard from '../cards/SentimentBreakdownCard';
 import { Button } from '../ui/button';
 import GradientText from '../ui/GradientText';
+import Link from 'next/link';
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },
@@ -185,10 +186,12 @@ export default function HowToUse() {
 
         {/* CTA Section */}
         <motion.div className='mt-20 text-center' variants={fadeInUp}>
+          <Link href={'/sign-in'}>
           <Button>
             Get Started Now
             <ArrowRight className='ml-2 h-4 w-4' />
           </Button>
+          </Link>
         </motion.div>
       </motion.div>
     </section>

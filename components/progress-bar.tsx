@@ -6,7 +6,7 @@ export function ProgressBarWrapper() {
   return (
     <ProgressBar
       height='4px'
-      color='rgb(147, 51, 234)'
+      color='#3b82f6'
       options={{ showSpinner: false }}
       shallowRouting
     />

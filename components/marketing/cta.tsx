@@ -53,7 +53,7 @@ const CTA = () => {
             Empower your users, collect actionable insights, and optimize your
             product to boost engagement and retention.
           </p>
-          <Link href='#pricing' className='mt-8'>
+          <Link href='/sign-in' className='mt-8'>
             <Button size='lg'>Get Started Free</Button>
           </Link>
         </div>

@@ -5,7 +5,9 @@ import { SignIn } from '@clerk/nextjs';
 const Page = () => {
   return (
     <>
-      <SignIn fallbackRedirectUrl='/welcome' forceRedirectUrl='/welcome' />
+      <SignIn
+      signUpUrl='/sign-up'
+      fallbackRedirectUrl='/welcome' forceRedirectUrl='/welcome' />
     </>
   );
 };

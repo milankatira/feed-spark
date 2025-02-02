@@ -10,12 +10,7 @@ import { WhyChooseUs } from '@/components/marketing/why-choose-us';
 import HowToUse from '@/components/Home/how-to-use';
 import FeedbackDashboard from '@/components/Home/FeedbackDashboard';
 import PricingSection from '@/components/Home/Pricing';
-import { constructMetadata } from '@/config/metadata';
 
-export const metadata=  constructMetadata ({
-  title: 'FeedSpark - User Feedback Management Platform',
-  description: 'Transform your user feedback into actionable insights. Collect, analyze, and improve your product with FeedSpark\'s powerful feedback management platform.',
-});
 
 export default function HomePage() {
   return (

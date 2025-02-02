@@ -114,7 +114,18 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Feed spark</SidebarGroupLabel>
+          <SidebarGroupLabel className='pb-10 mt-4'>
+            <Link
+              href='/'
+              className='flex items-center gap-2 transition-colors py-20'
+            >
+              <div className="flex flex-col">
+                <span className="font-bold text-base bg-primary bg-clip-text text-transparent">
+                  FeedSpark
+                </span>
+              </div>
+            </Link>
+          </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (

@@ -5,19 +5,11 @@ import Link from 'next/link';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { Menu, X, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
 import { ModeToggle } from './mode-toggle';
-import { SignedIn, SignedOut, SignInButton } from '@clerk/nextjs';
-
-const navItems = [
-  { name: 'Features', href: '#features' },
-  { name: 'Pricing', href: '#pricing' },
-  { name: 'Testimonials', href: '#testimonials' },
-  { name: 'FAQ', href: '#faq' },
-];
+import { SignedIn, SignedOut } from '@clerk/nextjs';
 
 export function Header() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { scrollY } = useScroll();
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -49,28 +41,15 @@ export function Header() {
             <span className='text-xl font-bold'>FeedSpark</span>
           </Link>
 
-          <nav className='hidden md:flex space-x-8'>
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className='text-sm font-medium text-muted-foreground hover:text-foreground transition-colors'
-              >
-                {item.name}
-              </Link>
-            ))}
-          </nav>
-
           <div className='flex items-center space-x-4'>
             <ModeToggle />
 
             <SignedOut>
-              <Button className='hidden md:inline-flex bg-gradient-to-r from-violet-500 to-blue-500 text-white hover:from-violet-600 hover:to-blue-600'>
-                <SignInButton
-                  fallbackRedirectUrl='/dashboard'
-                  forceRedirectUrl='/dashboard'
-                />
-              </Button>
+              <Link href={'/sign-in'}>
+                <Button>
+                  Get Started
+                </Button>
+              </Link>
             </SignedOut>
 
             <SignedIn>
@@ -78,47 +57,9 @@ export function Header() {
                 <Button className='hover:shadow-xl'>Dashboard</Button>
               </Link>
             </SignedIn>
-
-            <button
-              className='md:hidden'
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            >
-              {mobileMenuOpen ? (
-                <X className='h-6 w-6' />
-              ) : (
-                <Menu className='h-6 w-6' />
-              )}
-            </button>
           </div>
         </div>
       </div>
-
-      {/* Mobile menu */}
-      <motion.div
-        initial={{ opacity: 0, height: 0 }}
-        animate={{
-          opacity: mobileMenuOpen ? 1 : 0,
-          height: mobileMenuOpen ? 'auto' : 0,
-        }}
-        transition={{ duration: 0.3 }}
-        className='md:hidden bg-background/95 backdrop-blur-sm'
-      >
-        <div className='container mx-auto px-4 py-4'>
-          <nav className='flex flex-col space-y-4'>
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className='text-sm font-medium text-muted-foreground hover:text-foreground transition-colors'
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {item.name}
-              </Link>
-            ))}
-            <Button className='hover:shadow-xl'>Get Started</Button>
-          </nav>
-        </div>
-      </motion.div>
     </motion.header>
   );
 }

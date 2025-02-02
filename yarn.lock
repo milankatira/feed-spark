@@ -206,10 +206,25 @@
     std-env "^3.7.0"
     swr "^2.2.0"
 
+"@clerk/themes@^2.2.16":
+  version "2.2.16"
+  resolved "https://registry.yarnpkg.com/@clerk/themes/-/themes-2.2.16.tgz#cf5cbc4048f229ed34864d6e9654947d71823134"
+  integrity sha512-6CZwBl5VSTkAOo3OSyDZhefMDM8KXHoMcMYfbu+PdAvtl4C48bCkFNSWLsxVsR4H96TdpLL/k0zemao6YJhAjA==
+  dependencies:
+    "@clerk/types" "^4.45.0"
+    tslib "2.4.1"
+
 "@clerk/types@^4.40.2", "@clerk/types@^4.44.1":
   version "4.44.1"
   resolved "https://registry.npmjs.org/@clerk/types/-/types-4.44.1.tgz"
   integrity sha512-CP+ABOzzHkVVbFMTZpcf/hC2rewtVJOxeFBbvmK0p2emDJwp3tkyGhw03mrt4yiEpeEgdD3n+N0weEadVFu3mw==
+  dependencies:
+    csstype "3.1.1"
+
+"@clerk/types@^4.45.0":
+  version "4.45.0"
+  resolved "https://registry.yarnpkg.com/@clerk/types/-/types-4.45.0.tgz#6e3c33792298dd56c0cd842df455d4985d821e23"
+  integrity sha512-DSXPWq1xD01tzyHv7CugX2T/XfVUZX2xxQ92cs+JPTrGoqIYm+yjRWqOz1CVJ/76TbYMOrB0efCGOxEcNV/PQw==
   dependencies:
     csstype "3.1.1"
 
