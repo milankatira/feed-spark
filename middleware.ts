@@ -5,6 +5,13 @@ const publicRoutes = createRouteMatcher([
   '/api(.*)',
   '/sign-in(.*)',
   '/sign-up(.*)',
+  // Allow static files and images
+  '/_next/static/(.*)',
+  '/images/(.*)',
+  '/favicon.ico',
+  '/_next/static/(.*)',
+  '/images/(.*)',
+  '/api/webhook/(.*)',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

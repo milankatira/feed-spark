@@ -2,12 +2,9 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Check, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import GradientText from '../ui/GradientText';
 function PricingSection() {
   return (
     <section id='pricing' className='py-32 relative overflow-hidden'>
-      {/* <div className="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-transparent"></div> */}
-
       {/* Floating elements in background */}
       <div className='absolute inset-0 overflow-hidden'>
         {[...Array(20)].map((_, i) => (
