@@ -116,6 +116,7 @@ export default function FeedbackDashboard() {
       acc[response.submissionId].fields.push({
         label: response?.formField?.label,
         answer: response.answer,
+        type: response?.formField?.type,
       });
       return acc;
     }, {});

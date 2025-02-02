@@ -19,11 +19,18 @@ import {
   PaginationPrevious,
 } from '@/components/ui/pagination';
 import { ArrowDownToLine, Loader2 } from 'lucide-react';
-import { Button } from '../ui/button';
+import { Eye } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 interface Field {
   label: string;
   answer: string;
+  type: string;
 }
 
 interface Submission {
@@ -124,7 +131,6 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
 
   const groupedResponses = groupResponsesBySubmission(response);
 
-  console.log(groupedResponses, 'groupedResponses', response);
 
   const handleDownloadCSV = async () => {
     if (!dateRange.from || !dateRange.to) return;
@@ -175,6 +181,39 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
     } catch (error) {
       console.error('Error downloading CSV:', error);
     }
+  };
+
+
+
+  const renderFieldValue = (field: Field) => {
+    console.log(field,"field")
+    if (field.type === 'IMAGE') {
+      return (
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="ghost" size="sm" className="gap-2">
+              <Eye className="h-4 w-4" />
+              View Image
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-3xl">
+            <div className="relative aspect-video w-full overflow-hidden rounded-lg">
+              <img
+                src={field.answer}
+                alt={field.label}
+                className="object-contain w-full h-full"
+                loading="lazy"
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      );
+    }
+    return (
+      <span className='text-sm text-muted-foreground'>
+        {field.answer}
+      </span>
+    );
   };
 
   return (
@@ -237,9 +276,7 @@ const FeedbackTable: React.FC<FeedbackTableProps> = ({
                                 <span className='font-medium text-sm min-w-[120px]'>
                                   {field.label}:
                                 </span>
-                                <span className='text-sm text-muted-foreground'>
-                                  {field.answer}
-                                </span>
+                                {renderFieldValue(field)}
                               </div>
                             ))}
                           </div>
