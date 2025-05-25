@@ -130,7 +130,7 @@ export default function GetStartedPage() {
             improvements for your product.
           </p>
           <FeedbackDialog
-            onSuccess={(data) => router.push(`/feedback/${data.id}`)}
+            onSuccess={(data: { id: string }) => router.push(`/feedback/${data.id}`)}
           >
             <Button size='lg' className='mt-4'>
               <Plus className='h-4 w-4 mr-2' />

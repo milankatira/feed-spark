@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
 import { startTransition, useState } from 'react';
@@ -10,17 +9,17 @@ import {
   DialogTitle,
   DialogDescription,
   DialogFooter,
-  DialogClose,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { createFeedback } from '@/actions/feedback.action';
 import { useToast } from '@/hooks/use-toast';
+import { LoadingSpinner } from '../ui/loading-spinner';
 
 interface FeedbackDialogProps {
   children: React.ReactNode;
-  onSuccess?: (data: any) => void;
+  onSuccess?: (data: never) => void;
 }
 
 export default function FeedbackDialog({
@@ -30,6 +29,8 @@ export default function FeedbackDialog({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [charCount, setCharCount] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const maxChars = 300;
 
   const { toast } = useToast();
@@ -53,6 +54,8 @@ export default function FeedbackDialog({
       return;
     }
 
+    setIsLoading(true);
+
     startTransition(async () => {
       try {
         const data = await createFeedback(title, description);
@@ -62,21 +65,27 @@ export default function FeedbackDialog({
           description: 'Your feedback has been successfully created!',
         });
 
-        await onSuccess?.(data);
+        onSuccess?.(data as never);
+
         setTitle('');
         setDescription('');
-      } catch {
+        setCharCount(0);
+        setOpen(false); // Close the dialog only after success
+      } catch (error) {
+        console.error('Error creating feedback:', error);
         toast({
           title: 'Error',
           description: 'Something went wrong. Please try again later.',
           variant: 'destructive',
         });
+      } finally {
+        setIsLoading(false);
       }
     });
   };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
 
       <DialogContent className='p-6 rounded-lg shadow-lg w-[400px]'>
@@ -119,9 +128,9 @@ export default function FeedbackDialog({
 
         {/* Submit Button */}
         <DialogFooter>
-          <DialogClose asChild>
-            <Button onClick={handleSubmit}>{`Let's get creative!`}</Button>
-          </DialogClose>
+          <Button onClick={handleSubmit} disabled={isLoading}>
+            {isLoading ? <LoadingSpinner /> : `Let's get creative!`}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
