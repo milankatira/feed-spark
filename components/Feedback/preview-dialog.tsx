@@ -10,6 +10,7 @@ import MessageIcon from '../icons/MessageIcon';
 import BugIcon from '../icons/BugIcon';
 import InfoIcon from '../icons/InfoIcon';
 import AddCircleIcon from '../icons/AddCircleIcon';
+import Link from 'next/link';
 
 interface FormFieldData {
   id: string;
@@ -161,7 +162,12 @@ export default function FeedbackPage({
             </div>
           ))}
         </div>
-        <p className='text-xs text-center mt-4'>Powered by FeedSpark</p>
+        <p className='text-xs text-center font-light mt-4 text-muted-foreground'>
+          Powered by {' '}
+          <Link href='https://feed-spark.vercel.app/'>
+          <span className='font-bold hover:text-primary transition-colors underline'>FeedSpark</span>
+          </Link>
+        </p>
       </Card>
 
       <Dialog open={open} onOpenChange={setOpen}>
