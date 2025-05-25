@@ -72,6 +72,9 @@ export async function getResponsesBySectionId(
           }
         : {}),
     },
+    orderBy: {
+      createdAt: 'desc', // Sort by creation date descending (newest first)
+    },
     skip, // Skip items for pagination
     take: limit, // Limit the number of items per page
     include: {
