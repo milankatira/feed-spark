@@ -9,7 +9,6 @@ import {
   Section,
   Link,
   Hr,
-  Img,
 } from '@react-email/components';
 import * as React from 'react';
 
@@ -23,16 +22,6 @@ export const FeedbackNotification = ({ message }: FeedbackEmailProps) => (
     <Preview>New Feedback Submission - FeedSpark</Preview>
     <Body style={main}>
       <Container style={container}>
-        {/* Header */}
-        <Section style={header}>
-          <Img
-            src='https://your-logo-url.com/logo.png'
-            width='150'
-            height='40'
-            alt='FeedSpark'
-            style={logo}
-          />
-        </Section>
 
         <Section style={content}>
           <Heading style={h1}>New Feedback Received</Heading>
@@ -50,31 +39,12 @@ export const FeedbackNotification = ({ message }: FeedbackEmailProps) => (
           <Hr style={divider} />
 
           <Section style={ctaSection}>
-            <Link style={button} href='https://app.feedspark.com/dashboard'>
+            <Link style={button} href='https://feed-spark.vercel.app/dashboard'>
               View in Dashboard
             </Link>
           </Section>
         </Section>
 
-        {/* Footer */}
-        <Section style={footer}>
-          <Text style={footerText}>
-            © {new Date().getFullYear()} FeedSpark. All rights reserved.
-          </Text>
-          <Text style={footerLinks}>
-            <Link href='#' style={link}>
-              Privacy Policy
-            </Link>
-            {' • '}
-            <Link href='#' style={link}>
-              Terms of Service
-            </Link>
-            {' • '}
-            <Link href='#' style={link}>
-              Unsubscribe
-            </Link>
-          </Text>
-        </Section>
       </Container>
     </Body>
   </Html>
@@ -92,14 +62,6 @@ const container = {
   maxWidth: '600px',
 };
 
-const header = {
-  padding: '25px 0',
-  textAlign: 'center' as const,
-};
-
-const logo = {
-  margin: '0 auto',
-};
 
 const content = {
   backgroundColor: '#ffffff',
@@ -160,30 +122,6 @@ const button = {
   padding: '12px 24px',
   textDecoration: 'none',
   textAlign: 'center' as const,
-};
-
-const footer = {
-  textAlign: 'center' as const,
-  padding: '24px 0',
-};
-
-const footerText = {
-  color: '#687087',
-  fontSize: '13px',
-  lineHeight: '20px',
-  margin: '8px 0',
-};
-
-const footerLinks = {
-  color: '#687087',
-  fontSize: '13px',
-  lineHeight: '20px',
-  margin: '8px 0',
-};
-
-const link = {
-  color: '#687087',
-  textDecoration: 'underline',
 };
 
 export default FeedbackNotification;
