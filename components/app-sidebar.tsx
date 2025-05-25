@@ -165,11 +165,11 @@ export function AppSidebar() {
                     Account Settings
                   </Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                {/* <DropdownMenuItem>
                   <Link href='/billing' className='w-full'>
                     Billing
                   </Link>
-                </DropdownMenuItem>
+                </DropdownMenuItem> */}
                 <DropdownMenuItem>
                   <button
                     className='text-red-500 flex items-center w-full'
