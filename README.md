@@ -1,4 +1,14 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Feed Spark
+
+## Project Overview
+
+Here are the key diagrams that explain the system architecture and workflow:
+
+### Schema Diagram
+![Schema Diagram](/diagram/schema-diagram.svg)
+
+### Flow Diagram
+![Flow Diagram](/diagram/flow-diagram.svg)
 
 ## Getting Started
 
