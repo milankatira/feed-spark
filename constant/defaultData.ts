@@ -82,7 +82,7 @@ export const defaultSections: SectionData[] = [
       {
         label: 'Contact Us Link',
         type: 'URL',
-        url: 'https://calendly.com/shubham-quest/chat',
+        url: '',
         required: false,
       },
     ],

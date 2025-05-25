@@ -150,6 +150,8 @@ interface FormFieldData {
 }
 
 interface SectionData {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  hasError: any;
   id: string;
   title: string;
   description: string;
@@ -372,6 +374,53 @@ export default function FeedBackForm({ params }: PageProps) {
     setLoading(true);
     try {
       if (params.feedbackId && feedbackData) {
+        const sectionsWithErrors = new Set<string>();
+
+        const hasEmptyFields = feedbackData.sections.some((section) =>
+          section.formFields.some((field) => {
+            if (field.required && !field.label) {
+              sectionsWithErrors.add(section.id);
+              return true;
+            }
+            if (field.type === 'URL' && !field.url) {
+              sectionsWithErrors.add(section.id);
+              return true;
+            }
+            return false;
+          })
+        );
+
+        if (hasEmptyFields) {
+          setFeedbackData((prev) => {
+            if (!prev) return prev;
+            return {
+              ...prev,
+              sections: prev.sections.map((section) => ({
+                ...section,
+                hasError: sectionsWithErrors.has(section.id),
+              })),
+            };
+          });
+
+          toast({
+            title: 'Error',
+            description: 'Please fill out all required fields before publishing.',
+            variant: 'destructive',
+          });
+          return;
+        }
+
+        setFeedbackData((prev) => {
+          if (!prev) return prev;
+          return {
+            ...prev,
+            sections: prev.sections.map((section) => ({
+              ...section,
+              hasError: false,
+            })),
+          };
+        });
+
         const sectionsData = feedbackData.sections.map((section) => ({
           title: section.title,
           description: section.description,
@@ -445,7 +494,7 @@ export default function FeedBackForm({ params }: PageProps) {
 \`\`\`
 `;
 
-  if (loading) {
+  if (!feedbackData && loading) {
     return (
       <div className='min-h-screen bg-background'>
         <header className='flex items-center justify-between border-b px-6 py-3'>
@@ -475,7 +524,6 @@ export default function FeedBackForm({ params }: PageProps) {
         <Button onClick={handleUpdateFormFields} disabled={loading}>
           {loading ? (
             <div className='flex items-center gap-2'>
-              <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-white'></div>
               Publishing...
             </div>
           ) : (
@@ -514,10 +562,13 @@ export default function FeedBackForm({ params }: PageProps) {
                         value={section.id}
                         className='border-0'
                       >
-                        <Card>
+                        <Card className={section.hasError ? 'border-red-500' : ''}>
                           <CardHeader className='border-b'>
                             <AccordionTrigger className='hover:no-underline'>
                               <div className='flex items-center gap-4'>
+                                {section.hasError && (
+                                  <span className='text-red-500'>*</span>
+                                )}
                                 <div className='flex items-center gap-2'>
                                   <div className='rounded bg-muted p-4'>
                                     {sectionIndex + 1}
@@ -642,6 +693,7 @@ export default function FeedBackForm({ params }: PageProps) {
                                                     { url: e.target.value }
                                                   )
                                                 }
+                                                className={section.hasError ? 'border-red-500' : ''}
                                               />
                                             </div>
                                           ) : (
@@ -778,11 +830,10 @@ export default function FeedBackForm({ params }: PageProps) {
                       {['4px', '8px', '12px', '16px'].map((radius) => (
                         <Label
                           key={radius}
-                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${
-                            selectedBorderRadius === radius
-                              ? 'border-primary'
-                              : 'border-muted'
-                          }`}
+                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${selectedBorderRadius === radius
+                            ? 'border-primary'
+                            : 'border-muted'
+                            }`}
                         >
                           <RadioGroupItem value={radius} className='sr-only' />
                           {radius}
@@ -896,13 +947,12 @@ export default function FeedBackForm({ params }: PageProps) {
                   }}
                   placeholder='Enter HEX code (e.g., #000 or #0000FF)'
                   maxLength={7}
-                  className={`border rounded-md px-3 py-2 text-sm ${
-                    /^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                      selectedPrimaryColor
-                    )
-                      ? 'border-gray-300'
-                      : 'border-red-500'
-                  }`}
+                  className={`border rounded-md px-3 py-2 text-sm ${/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
+                    selectedPrimaryColor
+                  )
+                    ? 'border-gray-300'
+                    : 'border-red-500'
+                    }`}
                 />
                 {/* Error Message */}
                 {!/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
@@ -934,13 +984,12 @@ export default function FeedBackForm({ params }: PageProps) {
                   }}
                   placeholder='Enter HEX code (e.g., #FFF or #FFFFFF)'
                   maxLength={7}
-                  className={`border rounded-md px-3 py-2 text-sm ${
-                    /^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                      selectedSecondaryColor
-                    )
-                      ? 'border-gray-300'
-                      : 'border-red-500'
-                  }`}
+                  className={`border rounded-md px-3 py-2 text-sm ${/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
+                    selectedSecondaryColor
+                  )
+                    ? 'border-gray-300'
+                    : 'border-red-500'
+                    }`}
                 />
                 {/* Error Message */}
                 {!/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(

@@ -17,7 +17,7 @@ export async function createFeedback(
 
     const theme: Theme = await prisma.theme.create({
       data: {
-        primaryColor: '#0000FF',
+        primaryColor: '#FFFFFF',
         secondaryColor: '#FFFFFF',
         borderRadius: '8px',
       },
