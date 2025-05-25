@@ -19,6 +19,7 @@ import {
   fetchCampaignsWithSections,
   fetchFieldsBySectionId,
 } from '@/actions/feedback.action';
+import { useRouter } from 'next/navigation';
 
 interface Campaign {
   id: string;
@@ -48,6 +49,7 @@ interface Condition {
 }
 
 export default function WorkflowDetailsPage() {
+  const router = useRouter();
   const [title, setTitle] = useState<string>('');
   const [alertType, setAlertType] = useState<string>('Feedback Complete');
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -140,6 +142,7 @@ export default function WorkflowDetailsPage() {
         description: 'Workflow saved successfully.',
         variant: 'default',
       });
+      router.push('/automation');
     } catch (error) {
       toast({
         title: 'Error',

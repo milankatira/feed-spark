@@ -97,19 +97,19 @@ export default function WorkflowPage() {
                 <CardContent className='p-0'>
                   <div className='flex items-center space-x-3 mb-4'>
                     {workflow.destination === 'Slack' && (
-                      <div className='p-2 bg-[#4A154B]/10 dark:bg-[#4A154B]/20 rounded-full'>
-                        <SlackIcon />
-                      </div>
+
+                      <SlackIcon />
+
                     )}
                     {workflow.destination === 'Discord' && (
-                      <div className='p-2 bg-[#5865F2]/10 dark:bg-[#5865F2]/20 rounded-full'>
-                        <DiscordIcon />
-                      </div>
+
+                      <DiscordIcon />
+
                     )}
                     {workflow.destination === 'Email' && (
-                      <div className='p-2 bg-[#EA4335]/10 dark:bg-[#EA4335]/20 rounded-ull'>
-                        <GmailIcon />
-                      </div>
+
+                      <GmailIcon />
+
                     )}
                     <span className='font-medium'>{workflow.destination}</span>
                   </div>
@@ -126,7 +126,7 @@ export default function WorkflowPage() {
                       handleTogglePublish(workflow.id, checked)
                     }
                   />
-                  <span className={`text-sm ${workflow.publish ? 'text-green-500 dark:text-green-400' : 'text-muted-foreground'}`}>
+                  <span className={`text-sm ${workflow.publish ? 'text-green-500 dark:text-green-500' : 'text-muted-foreground'}`}>
                     {workflow.publish ? 'Published' : 'Draft'}
                   </span>
                 </div>

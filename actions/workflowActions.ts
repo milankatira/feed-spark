@@ -61,7 +61,7 @@ export async function saveWorkflowAutomation(workflowData: {
         selectedFields,
         customMessage,
         userId: auth.id,
-        publish: false,
+        publish: true,
         feedbackId: feedbackId || '',
         conditions: conditions && JSON.stringify(conditions), // Convert conditions to JSON
       },
