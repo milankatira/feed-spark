@@ -82,7 +82,12 @@ export default function FeedbackPage() {
           </p>
         </div>
 
-        <FeedbackDialog onSuccess={fetchFeedbacks}>
+        <FeedbackDialog
+          onSuccess={(data: { id: string }) => {
+            router.push(`/feedback/${data.id}`);
+            fetchFeedbacks();
+          }}
+        >
           <Button className='px-6 py-3  rounded-lg '>+ New Feedback</Button>
         </FeedbackDialog>
       </div>
