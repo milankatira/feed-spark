@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import {
   fetchUserWorkflows,
   toggleWorkflowPublishStatus,
+  deleteWorkflow,
 } from '@/actions/workflowActions';
 import { SlackIcon } from '@/components/icons/SlackIcon';
 import { DiscordIcon } from '@/components/icons/DiscordIcon';
@@ -53,11 +54,27 @@ export default function WorkflowPage() {
     router.push('/automation/create');
   };
 
+  const handleDeleteWorkflow = async (workflowId: string) => {
+    try {
+      await deleteWorkflow(workflowId);
+      setWorkflows((prevWorkflows) =>
+        prevWorkflows.filter((workflow) => workflow.id !== workflowId)
+      );
+    } catch (error) {
+      console.error('Error deleting workflow:', error);
+    }
+  };
+
   return (
     <div className='p-6 min-h-screen'>
       <div className='flex justify-between items-center mb-6'>
-        <h1 className='text-3xl font-extrabold '>Automations</h1>
-        <Button onClick={handleAddWorkflow}>+ Add Workflow</Button>
+        <div className='space-y-1'>
+          <h1 className='text-3xl font-extrabold'>Automations</h1>
+          <p className='text-muted-foreground'>Manage your automated workflows and integrations</p>
+        </div>
+        <Button onClick={handleAddWorkflow} className='transition-all hover:scale-105'>
+          + Create New Automation
+        </Button>
       </div>
 
       <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
@@ -68,53 +85,66 @@ export default function WorkflowPage() {
         ) : workflows.length > 0 ? (
           workflows.map((workflow) => (
             <Card
-              key={workflow._id}
-              className='flex flex-col justify-between p-6  shadow-md rounded-lg hover:shadow-lg transition'
+              key={workflow._id || workflow.id}
+              className='flex flex-col justify-between p-6 shadow-md rounded-lg hover:shadow-lg transition-all duration-300 hover:translate-y-[-2px] border border-border'
             >
-              <div>
-                <CardHeader className='mb-4'>
-                  <CardTitle className='text-lg font-bold '>
+              <div className='space-y-4'>
+                <CardHeader className='p-0 mb-2'>
+                  <CardTitle className='text-lg font-bold text-primary'>
                     {workflow.title}
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className='p-0'>
                   <div className='flex items-center space-x-3 mb-4'>
                     {workflow.destination === 'Slack' && (
-                      <div className='p-2  rounded-full'>
+                      <div className='p-2 bg-[#4A154B]/10 dark:bg-[#4A154B]/20 rounded-full'>
                         <SlackIcon />
                       </div>
                     )}
                     {workflow.destination === 'Discord' && (
-                      <div className='p-2  rounded-full'>
+                      <div className='p-2 bg-[#5865F2]/10 dark:bg-[#5865F2]/20 rounded-full'>
                         <DiscordIcon />
                       </div>
                     )}
-
                     {workflow.destination === 'Email' && (
-                      <div className='p-2  rounded-full'>
+                      <div className='p-2 bg-[#EA4335]/10 dark:bg-[#EA4335]/20 rounded-ull'>
                         <GmailIcon />
                       </div>
                     )}
-
                     <span className='font-medium'>{workflow.destination}</span>
                   </div>
-                  <p className='text-sm leading-relaxed'>
-                    <strong>Custom Message:</strong> {workflow.customMessage}
-                  </p>
+                  <div className='text-sm text-muted-foreground leading-relaxed'>
+                    <p><span className='font-medium text-foreground'>Custom Message:</span> {workflow.customMessage}</p>
+                  </div>
                 </CardContent>
               </div>
-              <div className='flex justify-end mt-4'>
-                <Switch
-                  checked={workflow.publish}
-                  onCheckedChange={(checked) =>
-                    handleTogglePublish(workflow.id, checked)
-                  }
-                />
+              <div className='flex justify-between items-center mt-6 pt-4 border-t border-border'>
+                <div className='flex items-center gap-3'>
+                  <Switch
+                    checked={workflow.publish}
+                    onCheckedChange={(checked) =>
+                      handleTogglePublish(workflow.id, checked)
+                    }
+                  />
+                  <span className={`text-sm ${workflow.publish ? 'text-green-500 dark:text-green-400' : 'text-muted-foreground'}`}>
+                    {workflow.publish ? 'Published' : 'Draft'}
+                  </span>
+                </div>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => handleDeleteWorkflow(workflow.id)}
+                  className="transition-opacity hover:opacity-90"
+                >
+                  Delete
+                </Button>
               </div>
             </Card>
           ))
         ) : (
-          <p>No workflows found.</p>
+          <div className="col-span-3 flex justify-center items-center py-20">
+            <p className="text-muted-foreground">No workflows found. Create your first automation!</p>
+          </div>
         )}
       </div>
     </div>

@@ -89,3 +89,15 @@ export async function toggleWorkflowPublishStatus(
     throw new Error('Failed to update workflow status.');
   }
 }
+
+export async function deleteWorkflow(workflowId: string) {
+  try {
+    await prisma.workflow.delete({
+      where: { id: workflowId }
+    });
+    return true;
+  } catch (error) {
+    console.error('Error deleting workflow:', error);
+    throw new Error('Failed to delete workflow');
+  }
+}
