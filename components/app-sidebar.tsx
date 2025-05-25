@@ -119,8 +119,8 @@ export function AppSidebar() {
               href='/'
               className='flex items-center gap-2 transition-colors py-20'
             >
-              <div className="flex flex-col">
-                <span className="font-bold text-base bg-primary bg-clip-text text-transparent">
+              <div className='flex flex-col'>
+                <span className='font-bold text-base bg-primary bg-clip-text text-transparent'>
                   FeedSpark
                 </span>
               </div>

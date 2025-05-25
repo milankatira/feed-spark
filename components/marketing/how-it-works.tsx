@@ -126,16 +126,13 @@ export default function HowItWorks() {
             viewport={{ once: true }}
             className='text-center mt-16'
           >
-
-            <Link href={'/sign-in'}
+            <Link
+              href={'/sign-in'}
               className='inline-flex items-center px-6 py-3 bg-primary text-white rounded-full font-semibold hover:bg-primary/90 transition-colors'
             >
               Get Started Free
               <ArrowRight className='ml-2 w-4 h-4' />
-
             </Link>
-
-
           </motion.div>
         </div>
       </div>

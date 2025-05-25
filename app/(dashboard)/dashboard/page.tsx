@@ -15,6 +15,15 @@ import FeedbackDialog from '@/components/Feedback/feedback-dialog';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { syncUserInDb } from '@/actions/auth.action';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 
 export default function GetStartedPage() {
   const { toast } = useToast();
@@ -33,6 +42,7 @@ export default function GetStartedPage() {
   >([]);
   const [newOrigin, setNewOrigin] = useState('');
   const [error, setError] = useState('');
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     const loadOrigins = async () => {
@@ -67,6 +77,7 @@ export default function GetStartedPage() {
       const newEntry = await addAuthorizedOrigin(newOrigin);
       setOrigins([...origins, newEntry]);
       setNewOrigin('');
+      setOpen(false);
       toast({
         title: 'Origin Added Successfully',
         description: `${newOrigin} has been added to authorized origins.`,
@@ -107,12 +118,6 @@ export default function GetStartedPage() {
     }
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !isAdding) {
-      handleAddOrigin();
-    }
-  };
-
   return (
     <div className='p-8 min-h-screen bg-gradient-to-b from-background to-background/95 space-y-12'>
       <div className='rounded-2xl bg-gradient-to-br from-primary/5 to-primary/10 p-12 space-y-6 border shadow-lg'>
@@ -145,6 +150,44 @@ export default function GetStartedPage() {
               Add and manage authorized domains for your feedback forms
             </p>
           </div>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <Plus className='h-4 w-4 mr-2' />
+                Add Origin
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add New Origin</DialogTitle>
+                <DialogDescription>
+                  Enter the origin URL to authorize for your feedback forms
+                </DialogDescription>
+              </DialogHeader>
+              <div className='space-y-4'>
+                <Input
+                  placeholder='https://example.com'
+                  value={newOrigin}
+                  onChange={(e) => setNewOrigin(e.target.value)}
+                />
+                {error && (
+                  <div className='flex items-center gap-2 text-destructive text-sm'>
+                    <AlertCircle className='h-4 w-4' />
+                    {error}
+                  </div>
+                )}
+              </div>
+              <DialogFooter>
+                <Button onClick={handleAddOrigin} disabled={isAdding}>
+                  {isAdding ? (
+                    <Loader2 className='h-4 w-4 animate-spin mr-2' />
+                  ) : (
+                    'Add Origin'
+                  )}
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
 
         <Card className='border shadow-md'>
@@ -182,17 +225,12 @@ export default function GetStartedPage() {
                       size='sm'
                       onClick={() => handleDeleteOrigin(origin.id)}
                       disabled={isDeleting === origin.id}
-                      className={cn(
-                        'transition-all',
-                        isDeleting === origin.id
-                          ? 'opacity-100'
-                          : 'opacity-0 group-hover:opacity-100'
-                      )}
+                      className={cn('transition-all')}
                     >
                       {isDeleting === origin.id ? (
-                        <Loader2 className='h-4 w-4 animate-spin' />
+                        <Loader2 className='h-4 w-4 animate-spin ' />
                       ) : (
-                        <Trash2 className='h-4 w-4 text-destructive' />
+                        <Trash2 className='h-4 w-4' />
                       )}
                     </Button>
                   </div>
@@ -206,38 +244,6 @@ export default function GetStartedPage() {
                   </p>
                 </div>
               )}
-            </div>
-
-            <div className='mt-6 space-y-4'>
-              <div className='space-y-2'>
-                <Input
-                  placeholder='Add new origin (e.g., https://example.com)'
-                  value={newOrigin}
-                  onChange={(e) => setNewOrigin(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  disabled={isAdding}
-                  className='h-11'
-                />
-                {error && (
-                  <div className='flex items-center gap-2 text-destructive text-sm'>
-                    <AlertCircle className='h-4 w-4' />
-                    {error}
-                  </div>
-                )}
-              </div>
-              <Button
-                variant='secondary'
-                onClick={handleAddOrigin}
-                disabled={isAdding || !newOrigin.trim()}
-                className='w-full sm:w-auto'
-              >
-                {isAdding ? (
-                  <Loader2 className='h-4 w-4 animate-spin mr-2' />
-                ) : (
-                  <Plus className='h-4 w-4 mr-2' />
-                )}
-                {isAdding ? 'Adding...' : 'Add Origin'}
-              </Button>
             </div>
           </CardContent>
         </Card>

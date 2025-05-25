@@ -187,10 +187,10 @@ export default function HowToUse() {
         {/* CTA Section */}
         <motion.div className='mt-20 text-center' variants={fadeInUp}>
           <Link href={'/sign-in'}>
-          <Button>
-            Get Started Now
-            <ArrowRight className='ml-2 h-4 w-4' />
-          </Button>
+            <Button>
+              Get Started Now
+              <ArrowRight className='ml-2 h-4 w-4' />
+            </Button>
           </Link>
         </motion.div>
       </motion.div>

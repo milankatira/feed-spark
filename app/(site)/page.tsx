@@ -11,7 +11,6 @@ import HowToUse from '@/components/Home/how-to-use';
 import FeedbackDashboard from '@/components/Home/FeedbackDashboard';
 import PricingSection from '@/components/Home/Pricing';
 
-
 export default function HomePage() {
   return (
     <main>

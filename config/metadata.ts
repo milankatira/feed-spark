@@ -5,8 +5,10 @@ const siteConfig = {
   name: 'FeedSpark',
   url: 'https://feedspark.com',
   ogImage: '/images/og-image.png',
-  description: 'Transform your user feedback into actionable insights. Collect, analyze, and improve your product with FeedSpark\'s powerful feedback management platform.',
-  keywords: 'user feedback, customer feedback, feedback management, product improvement, customer satisfaction',
+  description:
+    "Transform your user feedback into actionable insights. Collect, analyze, and improve your product with FeedSpark's powerful feedback management platform.",
+  keywords:
+    'user feedback, customer feedback, feedback management, product improvement, customer satisfaction',
 };
 
 export function constructMetadata({

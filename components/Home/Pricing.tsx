@@ -6,7 +6,6 @@ import Link from 'next/link';
 import { MagicCard } from '../ui/magic-card';
 function PricingSection() {
   return (
-
     <section id='pricing' className='py-32 relative overflow-hidden'>
       {/* Background elements remain same */}
       <div className='container px-4 mx-auto max-w-screen-xl relative'>
@@ -28,7 +27,8 @@ function PricingSection() {
             </span>
           </motion.div>
           <h2 className='text-4xl md:text-6xl mb-6 font-light'>
-            {`Get Started`}{` `}
+            {`Get Started`}
+            {` `}
             <span className='relative inline-block'>
               <span className='font-bold relative z-10 bg-clip-text'>
                 For Free
@@ -140,13 +140,14 @@ function PricingSection() {
                   <ArrowRight className='ml-2 h-5 w-5' />
                 </Button>
               </Link>
-              <p className='mt-4 text-sm '>Join thousands of happy users today</p>
+              <p className='mt-4 text-sm '>
+                Join thousands of happy users today
+              </p>
             </motion.div>
           </MagicCard>
         </motion.div>
       </div>
     </section>
-
   );
 }
 

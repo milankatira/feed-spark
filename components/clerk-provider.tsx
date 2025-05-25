@@ -4,7 +4,11 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { dark } from '@clerk/themes';
 import { useTheme } from 'next-themes';
 
-export function ClerkThemeProvider({ children }: { children: React.ReactNode }) {
+export function ClerkThemeProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const { theme } = useTheme();
 
   return (

@@ -46,9 +46,7 @@ export function Header() {
 
             <SignedOut>
               <Link href={'/sign-in'}>
-                <Button>
-                  Get Started
-                </Button>
+                <Button>Get Started</Button>
               </Link>
             </SignedOut>
 
