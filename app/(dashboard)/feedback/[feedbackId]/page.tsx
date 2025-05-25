@@ -439,9 +439,9 @@ export default function FeedBackForm({ params }: PageProps) {
   };
 
   const markdownContent = `
- \`\`\`html
-  <FeedSparkWidget project-id="6782a536118d7bbcf8387a51"><FeedSparkWidget/>
-  <script src="http://localhost:4173/widget.umd.js"></script>
+\`\`\`html
+<feed-spark-widget project-id="${params.feedbackId}"></feed-spark-widget>
+<script src="https://feed-spark-widget.vercel.app/widget.umd.js"></script>
 \`\`\`
 `;
 

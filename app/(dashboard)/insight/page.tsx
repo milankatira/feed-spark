@@ -264,7 +264,7 @@ export default function FeedbackDashboard() {
     <div className='space-y-8 p-8 bg-background/95 min-h-screen'>
       {/* Header Section */}
       <div className='space-y-6'>
-        <div className='flex flex-row items-center gap-6 pb-6 border-b'>
+        <div className='flex flex-col md:flex-row  items-start md:items-center gap-6 pb-6 border-b'>
           <div className='flex-1'>
             <h1 className='text-3xl font-bold tracking-tight'>
               Feedback Analytics
@@ -405,9 +405,7 @@ export default function FeedbackDashboard() {
         </div>
       </div>
 
-      {/* Ratings and NPS */}
-      <div className='flex gap-5 flex-row w-full'>
-        {/* Rating Stats */}
+      <div className='flex gap-5 flex-row w-full flex-wrap lg:flex-nowrap'>
         <Card className='p-4 w-full'>
           <CardHeader>
             <CardTitle className='flex items-center gap-2'>
@@ -721,8 +719,7 @@ export default function FeedbackDashboard() {
         </Card>
       </div>
 
-      {/* Locations and Submissions */}
-      <div className='flex gap-5 flex-row w-full'>
+      <div className='flex gap-5 flex-row w-full flex-wrap lg:flex-nowrap'>
         <Card className='w-full'>
           <CardHeader>
             <CardTitle>All Locations</CardTitle>
@@ -757,7 +754,7 @@ export default function FeedbackDashboard() {
 
         {/* remove this card and add a graph for submition by date  */}
 
-        <Card className='w-2/3 h-full'>
+        <Card className='w-full lg:w-2/3 h-full'>
           <CardHeader>
             <CardTitle>Submission Trends</CardTitle>
             <CardDescription>
