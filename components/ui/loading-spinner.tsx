@@ -17,6 +17,8 @@ export const LoadingSpinner = ({
 
   return (
     <div
+      role='status'
+      aria-label='Loading'
       className={cn(
         'animate-spin rounded-full border-2 border-current border-t-transparent',
         sizeClasses[size],
