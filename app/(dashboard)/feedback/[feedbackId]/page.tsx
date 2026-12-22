@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { use, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ChevronLeft,
@@ -87,8 +87,8 @@ interface SectionData {
 }
 
 interface PageProps {
-  params: { feedbackId: string };
-  searchParams?: { code?: string | string[] };
+  params: Promise<{ feedbackId: string }>;
+  searchParams: Promise<{ code?: string | string[] }>;
 }
 
 const DEFAULT_THEME: ThemeData = {
@@ -287,7 +287,8 @@ function EditorSkeleton() {
 }
 
 export default function FeedBackForm({ params, searchParams }: PageProps) {
-  const { feedbackId } = params;
+  const { feedbackId } = use(params);
+  const { code } = use(searchParams);
 
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
     'loading'
@@ -307,7 +308,7 @@ export default function FeedBackForm({ params, searchParams }: PageProps) {
   const [showErrors, setShowErrors] = useState(false);
 
   const [activeTab, setActiveTab] = useState(
-    searchParams?.code === 'true' ? 'code' : 'edit'
+    code === 'true' ? 'code' : 'edit'
   );
   const [activeSectionId, setActiveSectionId] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -651,17 +652,17 @@ export default function FeedBackForm({ params, searchParams }: PageProps) {
                             aria-label={`Show "${section.title}" in the form`}
                           />
                           <div className='min-w-0 flex-1'>
-                            <AccordionTrigger className='gap-4 rounded-r-xl pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:pr-5'>
+                            <AccordionTrigger className='gap-4 rounded-r-xl pr-4 hover:no-underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:pr-5'>
                               <span
                                 className={cn(
                                   'min-w-0 space-y-1',
                                   !section.enabled && 'text-muted-foreground'
                                 )}
                               >
-                                <span className='block break-words text-base font-semibold'>
+                                <span className='block wrap-break-word text-base font-semibold'>
                                   {section.title}
                                 </span>
-                                <span className='block break-words font-normal text-muted-foreground'>
+                                <span className='block wrap-break-word font-normal text-muted-foreground'>
                                   {section.description}
                                 </span>
                                 {hasError && (
