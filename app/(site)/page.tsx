@@ -16,7 +16,7 @@ const serif = Instrument_Serif({
   subsets: ['latin'],
   weight: '400',
   style: 'italic',
-  variable: '--font-serif',
+  variable: '--font-instrument',
 });
 
 export default function HomePage() {
@@ -24,13 +24,13 @@ export default function HomePage() {
     <div className={`landing ${serif.variable} bg-background text-foreground`}>
       <a
         href='#main'
-        className='sr-only z-[60] rounded-md bg-background px-4 py-3 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-ring'
+        className='sr-only z-60 rounded-md bg-background px-4 py-3 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-hidden focus:ring-2 focus:ring-ring'
       >
         Skip to content
       </a>
       <SmoothScroll />
       <Header />
-      <main id='main' tabIndex={-1} className='focus:outline-none'>
+      <main id='main' tabIndex={-1} className='focus:outline-hidden'>
         <Hero />
         <Ticker />
         <Features />
