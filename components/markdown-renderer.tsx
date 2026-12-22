@@ -73,7 +73,7 @@ const CodeBlock: React.FC<CodeBlockProps> = ({ language, value }) => {
             onClick={handleCopy}
             aria-label='Copy code'
             title='Copy code'
-            className='flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-700 text-white transition-colors hover:bg-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+            className='flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-700 text-white transition-colors hover:bg-gray-600 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white'
           >
             {status === 'copied' ? (
               <Check className='size-4 text-green-400' aria-hidden='true' />

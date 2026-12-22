@@ -80,7 +80,7 @@ export function CodeSnippet({ code }: { code: string }) {
         tabIndex={0}
         role='region'
         aria-label='Widget code'
-        className='overflow-x-auto p-4 text-xs leading-relaxed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-5'
+        className='overflow-x-auto p-4 text-xs leading-relaxed focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-5'
       >
         <code className='text-muted-foreground'>{highlight(code)}</code>
       </pre>
