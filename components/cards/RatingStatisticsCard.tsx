@@ -44,7 +44,7 @@ const RatingStatisticsCard = () => {
 
       <div className='p-6 space-y-6'>
         {/* Average Rating Display */}
-        <div className='flex flex-col items-center p-6 bg-gradient-to-br from-yellow-500/5 to-transparent rounded-xl border'>
+        <div className='flex flex-col items-center p-6 bg-linear-to-br from-yellow-500/5 to-transparent rounded-xl border'>
           <div className='text-4xl font-bold mb-2'>{averageRating}</div>
           <div className='text-sm text-gray-500'>
             Based on {totalRatings} ratings

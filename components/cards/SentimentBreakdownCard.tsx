@@ -48,7 +48,7 @@ const SentimentBreakdownCard = () => {
                 content={({ payload }) => {
                   if (!payload?.[0]) return null;
                   return (
-                    <div className='rounded-lg border bg-background p-2 shadow-sm'>
+                    <div className='rounded-lg border bg-background p-2 shadow-xs'>
                       <div className='flex items-center gap-2'>
                         <div
                           className='h-2 w-2 rounded-full'

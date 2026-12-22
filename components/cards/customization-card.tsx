@@ -8,7 +8,7 @@ export const CustomizationCard = () => {
   const [color, setColor] = useState('#000000');
 
   return (
-    <Card className='p-4 border shadow-sm'>
+    <Card className='p-4 border shadow-xs'>
       <div className='space-y-4'>
         <div className='flex items-center gap-2'>
           <label className='text-sm font-medium'>Custom Primary Color</label>
