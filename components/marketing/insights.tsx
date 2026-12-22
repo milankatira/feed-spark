@@ -302,7 +302,7 @@ const Insights = () => {
           }
         >
           Every rating feeds an average, a sentiment split and a Net Promoter
-          Score. Filter responses by date and export them to CSV.
+          Score.
         </SectionHeading>
         <div className='mt-10 grid gap-4 lg:mt-14 lg:grid-cols-5'>
           <Reveal className='grid lg:col-span-3'>
