@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { SubscribeButton } from './subscribe-button';
-import { cn } from '@/lib/utils';
-import { Button } from '../ui/button';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 
 interface PricingPlansProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -21,69 +22,58 @@ export default function PricingPlans({
   const [isYearly, setIsYearly] = useState(false);
 
   return (
-    <div className='py-12' id='pricing'>
-      <div className='text-center mb-12'>
-        <h2 className='text-3xl font-bold mb-4'>Simple, Transparent Pricing</h2>
-        <div className='flex items-center justify-center gap-4'>
-          <span className={!isYearly ? 'font-semibold' : ''}>Monthly</span>
-          <button
-            className='relative inline-flex h-6 w-11 items-center rounded-full bg-primary transition-colors'
-            onClick={() => setIsYearly(!isYearly)}
-          >
-            <span
-              className={cn(
-                'inline-block h-4 w-4 transform rounded-full bg-white transition-transform',
-                isYearly ? 'translate-x-6' : 'translate-x-1'
-              )}
-            />
-          </button>
-          <span className={isYearly ? 'font-semibold' : ''}>
-            Yearly (Save 20%)
-          </span>
+    <section id='pricing' aria-labelledby='plans-heading'>
+      <div className='mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <h2 id='plans-heading' className='text-xl font-bold tracking-tight'>
+          Plans
+        </h2>
+        <div className='flex items-center gap-3'>
+          <Switch
+            id='yearly-prices'
+            checked={isYearly}
+            onCheckedChange={setIsYearly}
+          />
+          <Label htmlFor='yearly-prices'>Show yearly prices (save 20%)</Label>
         </div>
       </div>
 
-      <div className='grid md:grid-cols-3 gap-8 max-w-6xl mx-auto'>
+      <div className='grid gap-4 md:grid-cols-3'>
         {plans.map((plan) => (
-          <Card key={plan.id} className='p-8'>
-            <div className='flex flex-col h-full'>
-              <div>
-                <h3 className='text-2xl font-bold'>{plan.name}</h3>
-                <p className='mt-4 text-3xl font-bold'>
-                  ${isYearly ? (plan.price * 0.8 * 12).toFixed(2) : plan.price}
-                  <span className='text-base font-normal text-muted-foreground'>
-                    /{isYearly ? 'year' : 'month'}
-                  </span>
-                </p>
-                <ul className='mt-8 space-y-4'>
-                  {plan.features.map((feature: string) => (
-                    <li key={feature} className='flex items-center gap-2'>
-                      <Check className='h-4 w-4 text-primary' />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className='mt-8 flex-grow flex items-end'>
-                {currentPlan?.type === plan.type ? (
-                  <Button variant='outline' className='w-full' disabled>
-                    Current Plan
-                  </Button>
-                ) : (
-                  <SubscribeButton
-                    planId={plan.id}
-                    planName={plan.name}
-                    className={cn(
-                      'w-full',
-                      plan.type === 'PRO' && 'bg-primary text-white'
-                    )}
+          <Card key={plan.id} className='flex flex-col p-6'>
+            <h3 className='font-semibold'>{plan.name}</h3>
+            <p className='mt-3 text-3xl font-bold tabular-nums tracking-tight'>
+              ${isYearly ? (plan.price * 0.8 * 12).toFixed(2) : plan.price}
+              <span className='text-base font-normal tracking-normal text-muted-foreground'>
+                /{isYearly ? 'year' : 'month'}
+              </span>
+            </p>
+            <ul className='mb-8 mt-6 space-y-3 text-sm'>
+              {plan.features.map((feature: string) => (
+                <li key={feature} className='flex items-start gap-2'>
+                  <Check
+                    className='mt-0.5 size-4 shrink-0 text-brand'
+                    aria-hidden='true'
                   />
-                )}
-              </div>
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+            <div className='mt-auto'>
+              {currentPlan?.type === plan.type ? (
+                <Button variant='outline' className='w-full' disabled>
+                  Current plan
+                </Button>
+              ) : (
+                <SubscribeButton
+                  planId={plan.id}
+                  planName={plan.name}
+                  className='w-full'
+                />
+              )}
             </div>
           </Card>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

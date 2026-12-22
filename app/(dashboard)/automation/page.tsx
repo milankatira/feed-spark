@@ -1,152 +1,257 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Switch } from '@/components/ui/switch';
-import { Button } from '@/components/ui/button';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
+  CircleAlert,
+  Plus,
+  Trash2,
+  Workflow as WorkflowIcon,
+} from 'lucide-react';
+import {
+  deleteWorkflow,
   fetchUserWorkflows,
   toggleWorkflowPublishStatus,
-  deleteWorkflow,
 } from '@/actions/workflowActions';
-import { SlackIcon } from '@/components/icons/SlackIcon';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { EmptyState } from '@/components/empty-state';
 import { DiscordIcon } from '@/components/icons/DiscordIcon';
-import { Loader2 } from 'lucide-react';
 import { GmailIcon } from '@/components/icons/GmailIcon';
+import { SlackIcon } from '@/components/icons/SlackIcon';
+import { PageHeader, PageShell } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { toast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
-export default function WorkflowPage() {
-  const [workflows, setWorkflows] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+type Workflow = Awaited<ReturnType<typeof fetchUserWorkflows>>[number];
 
-  useEffect(() => {
-    const loadWorkflows = async () => {
-      setLoading(true);
-      const data = await fetchUserWorkflows();
-      setWorkflows(data);
-      setLoading(false);
-    };
+const DESTINATION_ICONS: Record<string, React.ComponentType> = {
+  Slack: SlackIcon,
+  Discord: DiscordIcon,
+  Email: GmailIcon,
+};
 
-    loadWorkflows();
-  }, []);
+function WorkflowMessage({ message }: { message: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const isLong = message.length > 120 || message.split('\n').length > 3;
 
-  const handleTogglePublish = async (workflowId: string, publish: boolean) => {
-    try {
-      const updatedWorkflow = await toggleWorkflowPublishStatus(
-        workflowId,
-        publish
-      );
-      setWorkflows((prevWorkflows) =>
-        prevWorkflows.map((workflow) =>
-          workflow.id === workflowId
-            ? { ...workflow, publish: updatedWorkflow.publish }
-            : workflow
-        )
-      );
-    } catch (error) {
-      console.error('Error updating workflow status:', error);
-    }
-  };
-
-  const handleAddWorkflow = () => {
-    router.push('/automation/create');
-  };
-
-  const handleDeleteWorkflow = async (workflowId: string) => {
-    try {
-      await deleteWorkflow(workflowId);
-      setWorkflows((prevWorkflows) =>
-        prevWorkflows.filter((workflow) => workflow.id !== workflowId)
-      );
-    } catch (error) {
-      console.error('Error deleting workflow:', error);
-    }
-  };
+  if (!message.trim()) {
+    return <p className='text-sm text-muted-foreground'>No message text.</p>;
+  }
 
   return (
-    <div className='p-6 min-h-screen'>
-      <div className='flex justify-between items-center mb-6'>
-        <div className='space-y-1'>
-          <h1 className='text-3xl font-extrabold'>Automations</h1>
-          <p className='text-muted-foreground'>Manage your automated workflows and integrations</p>
-        </div>
-        <Button onClick={handleAddWorkflow} className='transition-all hover:scale-105'>
-          + Create New Automation
-        </Button>
-      </div>
-
-      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-        {loading ? (
-          <div className='flex justify-center items-center py-20 w-[70vw]'>
-            <Loader2 className='animate-spin h-6 w-6 text-muted-foreground' />
-          </div>
-        ) : workflows.length > 0 ? (
-          workflows.map((workflow) => (
-            <Card
-              key={workflow._id || workflow.id}
-              className='flex flex-col justify-between p-6 shadow-md rounded-lg hover:shadow-lg transition-all duration-300 hover:translate-y-[-2px] border border-border'
-            >
-              <div className='space-y-4'>
-                <CardHeader className='p-0 mb-2'>
-                  <CardTitle className='text-lg font-bold text-primary'>
-                    {workflow.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className='p-0'>
-                  <div className='flex items-center space-x-3 mb-4'>
-                    {workflow.destination === 'Slack' && (
-
-                      <SlackIcon />
-
-                    )}
-                    {workflow.destination === 'Discord' && (
-
-                      <DiscordIcon />
-
-                    )}
-                    {workflow.destination === 'Email' && (
-
-                      <GmailIcon />
-
-                    )}
-                    <span className='font-medium'>{workflow.destination}</span>
-                  </div>
-                  <div className='text-sm text-muted-foreground leading-relaxed'>
-                    <p><span className='font-medium text-foreground'>Custom Message:</span> {workflow.customMessage}</p>
-                  </div>
-                </CardContent>
-              </div>
-              <div className='flex justify-between items-center mt-6 pt-4 border-t border-border'>
-                <div className='flex items-center gap-3'>
-                  <Switch
-                    checked={workflow.publish}
-                    onCheckedChange={(checked) =>
-                      handleTogglePublish(workflow.id, checked)
-                    }
-                  />
-                  <span className={`text-sm ${workflow.publish ? 'text-green-500 dark:text-green-500' : 'text-muted-foreground'}`}>
-                    {workflow.publish ? 'Published' : 'Draft'}
-                  </span>
-                </div>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleDeleteWorkflow(workflow.id)}
-                  className="transition-opacity hover:opacity-90"
-                >
-                  Delete
-                </Button>
-              </div>
-            </Card>
-          ))
-        ) : (
-          <div className="col-span-3 flex justify-center items-center py-20">
-            <p className="text-muted-foreground">No workflows found. Create your first automation!</p>
-          </div>
+    <div>
+      <p
+        className={cn(
+          'whitespace-pre-line break-words text-sm text-muted-foreground',
+          isLong && !expanded && 'line-clamp-3'
         )}
-      </div>
+      >
+        {message}
+      </p>
+      {isLong && (
+        <Button
+          variant='link'
+          size='sm'
+          className='h-8 px-0'
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          {expanded ? 'Show less' : 'Show full message'}
+        </Button>
+      )}
     </div>
+  );
+}
+
+function WorkflowSkeletons() {
+  return (
+    <div
+      role='status'
+      aria-label='Loading automations'
+      className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'
+    >
+      {[0, 1, 2].map((item) => (
+        <Card key={item} className='space-y-5 p-5'>
+          <Skeleton className='h-5 w-2/3' />
+          <Skeleton className='h-6 w-24' />
+          <div className='space-y-2'>
+            <Skeleton className='h-4 w-full' />
+            <Skeleton className='h-4 w-4/5' />
+          </div>
+          <Skeleton className='h-9 w-full' />
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+export default function WorkflowPage() {
+  const [workflows, setWorkflows] = useState<Workflow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [togglingIds, setTogglingIds] = useState<string[]>([]);
+  const [deleteTarget, setDeleteTarget] = useState<Workflow | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const loadWorkflows = useCallback(async () => {
+    setLoading(true);
+    setLoadFailed(false);
+    try {
+      setWorkflows(await fetchUserWorkflows());
+    } catch (error) {
+      console.error('Error loading workflows:', error);
+      setLoadFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadWorkflows();
+  }, [loadWorkflows]);
+
+  const setPublish = (workflowId: string, publish: boolean) =>
+    setWorkflows((prev) =>
+      prev.map((workflow) =>
+        workflow.id === workflowId ? { ...workflow, publish } : workflow
+      )
+    );
+
+  const handleTogglePublish = async (workflow: Workflow, publish: boolean) => {
+    setTogglingIds((prev) => [...prev, workflow.id]);
+    setPublish(workflow.id, publish);
+    try {
+      await toggleWorkflowPublishStatus(workflow.id, publish);
+    } catch (error) {
+      console.error('Error updating workflow status:', error);
+      setPublish(workflow.id, !publish);
+      toast({
+        title: `Couldn't turn ${publish ? 'on' : 'off'} "${workflow.title}"`,
+        description: 'Check your connection and try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setTogglingIds((prev) => prev.filter((id) => id !== workflow.id));
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await deleteWorkflow(deleteTarget.id);
+      setWorkflows((prev) =>
+        prev.filter((workflow) => workflow.id !== deleteTarget.id)
+      );
+      toast({ title: 'Automation deleted' });
+    } catch (error) {
+      console.error('Error deleting workflow:', error);
+      toast({
+        title: "Couldn't delete the automation",
+        description: 'Check your connection and try again.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const createButton = (
+    <Button asChild>
+      <Link href='/automation/create'>
+        <Plus aria-hidden='true' />
+        New automation
+      </Link>
+    </Button>
+  );
+
+  return (
+    <PageShell>
+      <PageHeader
+        title='Automations'
+        description='Send new feedback to Slack, Discord or email as it arrives.'
+      >
+        {createButton}
+      </PageHeader>
+
+      {loading ? (
+        <WorkflowSkeletons />
+      ) : loadFailed ? (
+        <EmptyState
+          icon={CircleAlert}
+          title="Couldn't load your automations"
+          description='Check your connection and try again.'
+        >
+          <Button variant='outline' onClick={loadWorkflows}>
+            Try again
+          </Button>
+        </EmptyState>
+      ) : workflows.length === 0 ? (
+        <EmptyState
+          icon={WorkflowIcon}
+          title='No automations yet'
+          description='Pick a form section, choose the answers you want, and FeedSpark sends them to Slack, Discord or email.'
+        >
+          {createButton}
+        </EmptyState>
+      ) : (
+        <ul className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
+          {workflows.map((workflow) => {
+            const DestinationIcon = DESTINATION_ICONS[workflow.destination];
+            return (
+              <li key={workflow.id} className='min-w-0'>
+                <Card className='flex h-full flex-col gap-4 p-5'>
+                  <h2 className='break-words font-semibold'>
+                    {workflow.title || 'Untitled automation'}
+                  </h2>
+                  <div className='flex items-center gap-2 text-sm font-medium'>
+                    {DestinationIcon && <DestinationIcon />}
+                    {workflow.destination}
+                  </div>
+                  <WorkflowMessage message={workflow.customMessage} />
+                  <div className='mt-auto flex items-center justify-between gap-3 border-t pt-4'>
+                    <div className='flex items-center gap-3'>
+                      <Switch
+                        checked={workflow.publish}
+                        disabled={togglingIds.includes(workflow.id)}
+                        onCheckedChange={(checked) =>
+                          handleTogglePublish(workflow, checked)
+                        }
+                        aria-label={`Run "${workflow.title || 'Untitled automation'}"`}
+                      />
+                      <span className='text-sm text-muted-foreground'>
+                        {workflow.publish ? 'On' : 'Off'}
+                      </span>
+                    </div>
+                    <Button
+                      variant='ghost'
+                      size='icon'
+                      className='text-muted-foreground hover:text-destructive'
+                      aria-label={`Delete "${workflow.title || 'Untitled automation'}"`}
+                      onClick={() => {
+                        setDeleteTarget(workflow);
+                        setDeleteOpen(true);
+                      }}
+                    >
+                      <Trash2 aria-hidden='true' />
+                    </Button>
+                  </div>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title='Delete this automation?'
+        description={`"${deleteTarget?.title || 'Untitled automation'}" will stop sending messages. This can't be undone.`}
+        confirmLabel='Delete automation'
+        onConfirm={handleDelete}
+      />
+    </PageShell>
   );
 }

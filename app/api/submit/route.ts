@@ -26,22 +26,34 @@ function formatCustomMessage(
   return formattedMessage;
 }
 
+/**
+ * Where the visitor is, as worked out by Vercel. Anything the widget claims is
+ * ignored: older versions send the same made-up place with every response.
+ */
+function getVisitorLocation({ headers }: NextRequest) {
+  const read = (name: string) => {
+    const value = headers.get(`x-vercel-ip-${name}`);
+    if (!value) return undefined;
+    try {
+      // City names arrive URL-encoded.
+      return decodeURIComponent(value);
+    } catch {
+      return value;
+    }
+  };
+
+  return {
+    country: read('country'),
+    region: read('country-region'),
+    city: read('city'),
+    timezone: read('timezone'),
+  };
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const {
-      feedbackId,
-      guestUserId,
-      ipAddress,
-      city,
-      region,
-      country,
-      location,
-      org,
-      postalCode,
-      timezone,
-      responses,
-    } = body;
+    const { feedbackId, guestUserId, responses } = body;
 
     // ✅ Basic Validation
     if (!feedbackId || !responses || responses.length === 0) {
@@ -53,14 +65,9 @@ export async function POST(req: NextRequest) {
 
     let submissionData: any = {
       feedbackId,
-      ipAddress,
-      city,
-      region,
-      country,
-      location,
-      org,
-      postalCode,
-      timezone,
+      // Required by the schema. The visitor's address is not kept.
+      ipAddress: '',
+      ...getVisitorLocation(req),
     };
 
     // 🔍 Check if guestUserId exists in DB

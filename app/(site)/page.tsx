@@ -1,35 +1,47 @@
-import Wrapper from '@/components/global/wrapper';
-import Analysis from '@/components/marketing/analysis';
+import { Instrument_Serif } from 'next/font/google';
 import CTA from '@/components/marketing/cta';
+import { Faq } from '@/components/marketing/faq';
 import Features from '@/components/marketing/features';
 import { Footer } from '@/components/marketing/footer';
 import Hero from '@/components/marketing/hero';
+import Insights from '@/components/marketing/insights';
 import Integration from '@/components/marketing/integration';
 import { Header } from '@/components/marketing/navbar';
-import { WhyChooseUs } from '@/components/marketing/why-choose-us';
+import { SmoothScroll } from '@/components/marketing/smooth-scroll';
+import { Ticker } from '@/components/marketing/ticker';
 import HowToUse from '@/components/Home/how-to-use';
-import FeedbackDashboard from '@/components/Home/FeedbackDashboard';
 import PricingSection from '@/components/Home/Pricing';
+
+const serif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: 'italic',
+  variable: '--font-serif',
+});
 
 export default function HomePage() {
   return (
-    <main>
-      <Wrapper className='pt-20 relative'>
-        <Header />
+    <div className={`landing ${serif.variable} bg-background text-foreground`}>
+      <a
+        href='#main'
+        className='sr-only z-[60] rounded-md bg-background px-4 py-3 text-sm font-medium focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-none focus:ring-2 focus:ring-ring'
+      >
+        Skip to content
+      </a>
+      <SmoothScroll />
+      <Header />
+      <main id='main' tabIndex={-1} className='focus:outline-none'>
         <Hero />
-        <WhyChooseUs />
+        <Ticker />
         <Features />
+        <Insights />
         <HowToUse />
-        <Analysis />
-        {/* <UseCases /> */}
-        <FeedbackDashboard />
         <Integration />
-        {/* <Testimonials /> */}
-        {/* <Pricing /> */}
         <PricingSection />
+        <Faq />
         <CTA />
-      </Wrapper>
+      </main>
       <Footer />
-    </main>
+    </div>
   );
 }

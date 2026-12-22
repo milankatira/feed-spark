@@ -1,4 +1,29 @@
-import React, { useEffect, useState } from 'react';
+'use client';
+
+import { useEffect, useState } from 'react';
+import {
+  ArrowDownToLine,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Loader2,
+} from 'lucide-react';
+import { getResponsesBySectionId } from '@/actions/insight.action';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -7,326 +32,371 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { TabsContent } from '../ui/tabs';
-import { getResponsesBySectionId } from '@/actions/insight.action';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@/components/ui/pagination';
-import { ArrowDownToLine, Loader2 } from 'lucide-react';
-import { Eye } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
+import { toast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
+import { LoadError } from './LoadError';
+import { useAsyncData } from './use-async-data';
+
+const PAGE_SIZE = 10;
+
+type ResponseRow = Awaited<
+  ReturnType<typeof getResponsesBySectionId>
+>['responses'][number];
 
 interface Field {
+  id: string;
   label: string;
   answer: string;
-  type: string;
+  type?: string;
 }
 
 interface Submission {
   submissionId: string;
+  createdAt: Date;
   fields: Field[];
-  createdAt: string;
 }
 
-interface Section {
+export interface InsightSection {
   id: string;
   title: string;
-  description: string;
+  description: string | null;
   type: string;
 }
 
-interface Response {
-  submissionId: string;
-  answer: string;
-  createdAt: string;
-  formField: {
-    label: string;
-    type: string;
-  };
-}
-
 interface FeedbackTableProps {
-  section: Section;
-  groupResponsesBySubmission: (
-    responses: Response[]
-  ) => Record<string, Submission>;
-  dateRange: {
-    from: Date | undefined;
-    to: Date | undefined;
-  };
-  isActive: boolean;
+  section: InsightSection;
+  from: Date;
+  to: Date;
 }
 
-const FeedbackTable: React.FC<FeedbackTableProps> = ({
-  section,
-  groupResponsesBySubmission,
-  dateRange,
-  isActive,
-}) => {
-  const [response, setResponse] = useState<Response[]>([]);
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(1);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const itemsPerPage = 10; // Customize the items per page
+function groupBySubmission(responses: ResponseRow[]): Submission[] {
+  const submissions = new Map<string, Submission>();
 
-  const hasResponses = response.length > 0;
-
-  useEffect(() => {
-    async function fetchResponses() {
-      if (!dateRange.from || !dateRange.to) return;
-
-      setIsLoading(true); // Show loader while fetching data
-      try {
-        const data = await getResponsesBySectionId(
-          section.id,
-          dateRange.from,
-          dateRange.to,
-          currentPage,
-          itemsPerPage
-        );
-
-        console.log(
-          data,
-          'data',
-          section.id,
-          dateRange.from,
-          dateRange.to,
-          currentPage,
-          itemsPerPage
-        );
-        // @ts-expect-error - Response type mismatch from API
-        setResponse(data.responses);
-        setTotalPages(data.totalPages);
-      } catch (error) {
-        console.error('Error fetching responses:', error);
-      } finally {
-        setIsLoading(false); // Hide loader after data fetch
-      }
+  responses.forEach((response) => {
+    let submission = submissions.get(response.submissionId);
+    if (!submission) {
+      submission = {
+        submissionId: response.submissionId,
+        createdAt: response.createdAt,
+        fields: [],
+      };
+      submissions.set(response.submissionId, submission);
     }
+    submission.fields.push({
+      id: response.id,
+      label: response.formField?.label ?? 'Untitled field',
+      answer: response.answer,
+      type: response.formField?.type,
+    });
+  });
 
-    fetchResponses();
-  }, [
-    section.id,
-    dateRange.from,
-    dateRange.to,
-    currentPage,
-    itemsPerPage,
-    isActive,
-  ]);
+  return Array.from(submissions.values());
+}
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
+function toCsvCell(value: string) {
+  const isNumber = /^[+-]?\d+(\.\d+)?$/.test(value);
+  // A leading quote stops spreadsheets from running the answer as a formula.
+  const safe = !isNumber && /^\s*[=+\-@]/.test(value) ? `'${value}` : value;
+  return `"${safe.replace(/"/g, '""')}"`;
+}
 
-  const groupedResponses = groupResponsesBySubmission(response);
+/** First, last and the pages around the current one. 'gap' marks a skip. */
+function getPageItems(current: number, total: number): (number | 'gap')[] {
+  const pages = Array.from({ length: total }, (_, index) => index + 1);
+  if (total <= 7) return pages;
 
-  const handleDownloadCSV = async () => {
-    if (!dateRange.from || !dateRange.to) return;
+  const items: (number | 'gap')[] = [];
+  pages
+    .filter(
+      (page) => page === 1 || page === total || Math.abs(page - current) <= 1
+    )
+    .forEach((page, index, shown) => {
+      if (index > 0 && page - shown[index - 1] > 1) items.push('gap');
+      items.push(page);
+    });
+  return items;
+}
 
+function FieldValue({ field }: { field: Field }) {
+  if (!field.answer) {
+    return <span className='text-muted-foreground'>No answer</span>;
+  }
+
+  if (field.type === 'IMAGE') {
+    return (
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant='outline' size='sm'>
+            <Eye aria-hidden='true' />
+            View image
+          </Button>
+        </DialogTrigger>
+        <DialogContent className='max-w-3xl' aria-describedby={undefined}>
+          <DialogTitle className='pr-8'>{field.label}</DialogTitle>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={field.answer}
+            alt={`Uploaded for ${field.label}`}
+            className='max-h-[70vh] w-full rounded-lg object-contain'
+          />
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  return (
+    <span className='whitespace-pre-wrap [overflow-wrap:anywhere]'>
+      {field.answer}
+    </span>
+  );
+}
+
+function TableSkeleton() {
+  return (
+    <div className='space-y-3' role='status'>
+      <span className='sr-only'>Loading responses</span>
+      <Skeleton className='h-9 w-full' />
+      {Array.from({ length: 4 }, (_, index) => (
+        <Skeleton key={index} className='h-16 w-full' />
+      ))}
+    </div>
+  );
+}
+
+/** Remount with a new key when the section or dates change, to reset the page. */
+export default function FeedbackTable({
+  section,
+  from,
+  to,
+}: FeedbackTableProps) {
+  const [page, setPage] = useState(1);
+  const [isExporting, setIsExporting] = useState(false);
+
+  const { latest, loading, failed, retry } = useAsyncData(
+    `${section.id}:${from.getTime()}:${to.getTime()}:${page}`,
+    () => getResponsesBySectionId(section.id, from, to, page, PAGE_SIZE)
+  );
+
+  const totalPages = Math.max(1, latest?.totalPages ?? 1);
+  const totalCount = latest?.totalCount ?? 0;
+  const submissions = groupBySubmission(latest?.responses ?? []);
+
+  // Responses can be deleted while someone is on the last page.
+  useEffect(() => {
+    if (latest && page > totalPages) setPage(totalPages);
+  }, [latest, page, totalPages]);
+
+  const handleDownload = async () => {
+    setIsExporting(true);
     try {
-      // Fetch all responses for this section
-      const data = await getResponsesBySectionId(
+      let data = await getResponsesBySectionId(
         section.id,
-        dateRange.from,
-        dateRange.to
+        from,
+        to,
+        1,
+        totalCount
       );
+      // New responses may have arrived since the table loaded.
+      if (data.totalCount > data.responses.length) {
+        data = await getResponsesBySectionId(
+          section.id,
+          from,
+          to,
+          1,
+          data.totalCount
+        );
+      }
 
-      // Prepare CSV rows
-      const csvRows = [
-        [`Section: ${section.title}`], // Add section name
-        ['Submission ID', 'Field Label', 'Answer', 'Submitted At'], // Header row
+      const rows = [
+        [`Section: ${section.title}`],
+        ['Submission ID', 'Field Label', 'Answer', 'Submitted At'],
+        ...groupBySubmission(data.responses).flatMap((submission) =>
+          submission.fields.map((field) => [
+            submission.submissionId,
+            field.label,
+            field.answer,
+            new Date(submission.createdAt).toLocaleString(),
+          ])
+        ),
       ];
+      const csv = rows.map((row) => row.map(toCsvCell).join(',')).join('\r\n');
 
-      // Add response data
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-      // @ts-ignore
-      Object.values(groupResponsesBySubmission(data.responses)).forEach(
-        (submission) => {
-          submission.fields.forEach((field) => {
-            csvRows.push([
-              submission.submissionId,
-              field.label,
-              field.answer,
-              new Date(submission.createdAt).toLocaleString(),
-            ]);
-          });
-        }
+      // The byte order mark makes Excel read the file as UTF-8.
+      const url = URL.createObjectURL(
+        new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' })
       );
-
-      // Convert to CSV string
-      const csvContent = csvRows.map((row) => row.join(',')).join('\n');
-
-      // Create and download file
-      const blob = new Blob([csvContent], { type: 'text/csv' });
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${section.title.replace(/\s+/g, '_')}-responses-${new Date().toISOString()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.URL.revokeObjectURL(url);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${section.title.replace(/[\s/\\:]+/g, '_')}-responses-${new Date().toISOString()}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Error downloading CSV:', error);
+      toast({
+        title: 'Could not download the CSV',
+        description: 'Check your connection, then try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsExporting(false);
     }
-  };
-
-  const renderFieldValue = (field: Field) => {
-    console.log(field, 'field');
-    if (field.type === 'IMAGE') {
-      return (
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant='ghost' size='sm' className='gap-2'>
-              <Eye className='h-4 w-4' />
-              View Image
-            </Button>
-          </DialogTrigger>
-          <DialogContent className='max-w-3xl'>
-            <div className='relative aspect-video w-full overflow-hidden rounded-lg'>
-              <img
-                src={field.answer}
-                alt={field.label}
-                className='object-contain w-full h-full'
-                loading='lazy'
-              />
-            </div>
-          </DialogContent>
-        </Dialog>
-      );
-    }
-    return (
-      <span className='text-sm text-muted-foreground'>{field.answer}</span>
-    );
   };
 
   return (
-    <TabsContent key={section.id} value={section.id}>
-      <Card className='shadow-md'>
-        <CardHeader className='flex flex-row justify-between'>
-          <div>
-            <CardTitle className='text-xl font-semibold'>
-              {section.title}
-            </CardTitle>
-            <p className='text-sm text-muted-foreground'>
-              {section.description}
-            </p>
-          </div>
-          <Button
-            onClick={handleDownloadCSV}
-            disabled={isLoading || !hasResponses}
-            className='gap-2'
-          >
-            <ArrowDownToLine className='h-4 w-4' />
-            Download CSV
-          </Button>
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className='flex justify-center py-16'>
-              <Loader2 className='animate-spin w-6 h-6 text-muted-foreground' />
-            </div>
-          ) : hasResponses ? (
-            <>
-              <div className='overflow-x-auto min-h-10'>
-                <Table>
-                  <TableHeader>
-                    <TableRow className='bg-muted/50'>
-                      <TableHead className='w-[150px] font-semibold'>
-                        Submission ID
-                      </TableHead>
-                      <TableHead className='font-semibold'>Responses</TableHead>
-                      <TableHead className='w-[200px] font-semibold'>
-                        Submitted At
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {Object.values(groupedResponses).map((submission) => (
-                      <TableRow
-                        key={submission.submissionId}
-                        className='hover:bg-muted/50 transition-colors'
-                      >
-                        <TableCell className='font-medium'>
-                          {submission.submissionId}
-                        </TableCell>
-                        <TableCell>
-                          <div className='space-y-2'>
-                            {submission.fields.map((field, index) => (
-                              <div
-                                key={`${submission.submissionId}-${index}`}
-                                className='flex gap-2 items-start'
-                              >
-                                <span className='font-medium text-sm min-w-[120px]'>
-                                  {field.label}:
-                                </span>
-                                {renderFieldValue(field)}
-                              </div>
-                            ))}
-                          </div>
-                        </TableCell>
-                        <TableCell className='text-sm text-muted-foreground'>
-                          {new Date(submission.createdAt).toLocaleString()}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-              <div className='flex justify-between items-center mt-6'>
-                <p className='text-sm text-muted-foreground w-24'>
-                  Page {currentPage} of {totalPages}
-                </p>
-                <Pagination>
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        onClick={() => handlePageChange(currentPage - 1)}
-                        // @ts-expect-error - disabled prop not in type definition
-                        disabled={currentPage === 1}
-                      />
-                    </PaginationItem>
-                    {Array.from({ length: totalPages }).map((_, index) => (
-                      <PaginationItem key={index}>
-                        <PaginationLink
-                          isActive={index + 1 === currentPage}
-                          onClick={() => handlePageChange(index + 1)}
-                        >
-                          {index + 1}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ))}
-                    <PaginationItem>
-                      <PaginationNext
-                        aria-disabled={currentPage === totalPages}
-                        onClick={() =>
-                          currentPage !== totalPages &&
-                          handlePageChange(currentPage + 1)
-                        }
-                        // @ts-expect-error - disabled prop not in type definition
-                        disabled={currentPage === totalPages}
-                      />
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pagination>
-              </div>
-            </>
-          ) : (
-            <div className='text-center py-16 text-muted-foreground'>
-              No responses for this section yet.
-            </div>
+    <Card className='min-w-0'>
+      <CardHeader className='flex-col gap-4 space-y-0 sm:flex-row sm:items-start sm:justify-between'>
+        <div className='min-w-0 space-y-1.5'>
+          <CardTitle>
+            <h3>{section.title}</h3>
+          </CardTitle>
+          {section.description && (
+            <CardDescription>{section.description}</CardDescription>
           )}
-        </CardContent>
-      </Card>
-    </TabsContent>
-  );
-};
+        </div>
+        <Button
+          variant='outline'
+          className='shrink-0'
+          onClick={handleDownload}
+          disabled={isExporting || totalCount === 0}
+        >
+          {isExporting ? (
+            <Loader2 className='animate-spin' aria-hidden='true' />
+          ) : (
+            <ArrowDownToLine aria-hidden='true' />
+          )}
+          {isExporting ? 'Preparing CSV' : 'Download CSV'}
+        </Button>
+      </CardHeader>
+      <CardContent>
+        {failed ? (
+          <LoadError title='Could not load responses' onRetry={retry} />
+        ) : !latest ? (
+          <TableSkeleton />
+        ) : submissions.length === 0 ? (
+          <p className='py-14 text-center text-sm text-muted-foreground'>
+            No responses in this date range
+          </p>
+        ) : (
+          <>
+            <div
+              aria-busy={loading}
+              className={cn(
+                'transition-opacity duration-150',
+                loading && 'opacity-60'
+              )}
+            >
+              <Table className='min-w-[36rem]'>
+                <TableHeader>
+                  <TableRow className='hover:bg-transparent'>
+                    <TableHead className='w-32'>Submission</TableHead>
+                    <TableHead>Responses</TableHead>
+                    <TableHead className='w-44'>Submitted</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {submissions.map((submission) => (
+                    <TableRow
+                      key={submission.submissionId}
+                      className='align-top hover:bg-transparent'
+                    >
+                      <TableCell
+                        className='py-3 align-top font-mono text-xs leading-5'
+                        title={submission.submissionId}
+                      >
+                        <span aria-hidden='true'>
+                          …{submission.submissionId.slice(-8)}
+                        </span>
+                        <span className='sr-only'>
+                          {submission.submissionId}
+                        </span>
+                      </TableCell>
+                      <TableCell className='py-3 align-top'>
+                        <dl className='space-y-3'>
+                          {submission.fields.map((field) => (
+                            <div key={field.id} className='space-y-0.5'>
+                              <dt className='text-muted-foreground'>
+                                {field.label}
+                              </dt>
+                              <dd>
+                                <FieldValue field={field} />
+                              </dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </TableCell>
+                      <TableCell className='py-3 align-top tabular-nums text-muted-foreground'>
+                        {new Date(submission.createdAt).toLocaleString(
+                          undefined,
+                          { dateStyle: 'medium', timeStyle: 'short' }
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
 
-export default FeedbackTable;
+            {totalPages > 1 && (
+              <div className='mt-4 flex flex-col items-center justify-between gap-3 border-t pt-4 sm:flex-row'>
+                <p
+                  className='text-sm tabular-nums text-muted-foreground'
+                  aria-live='polite'
+                >
+                  Page {page} of {totalPages}
+                </p>
+                <nav
+                  aria-label={`${section.title} pages`}
+                  className='flex flex-wrap items-center justify-center gap-1'
+                >
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    aria-label='Previous page'
+                    disabled={page <= 1}
+                    onClick={() => setPage((n) => Math.max(1, n - 1))}
+                  >
+                    <ChevronLeft aria-hidden='true' />
+                  </Button>
+                  {getPageItems(page, totalPages).map((item, index) =>
+                    item === 'gap' ? (
+                      <span
+                        key={`gap-${index}`}
+                        aria-hidden='true'
+                        className='w-5 text-center text-muted-foreground'
+                      >
+                        …
+                      </span>
+                    ) : (
+                      <Button
+                        key={item}
+                        variant={item === page ? 'outline' : 'ghost'}
+                        size='icon'
+                        className='tabular-nums'
+                        aria-label={`Page ${item}`}
+                        aria-current={item === page ? 'page' : undefined}
+                        onClick={() => setPage(item)}
+                      >
+                        {item}
+                      </Button>
+                    )
+                  )}
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    aria-label='Next page'
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((n) => Math.min(totalPages, n + 1))}
+                  >
+                    <ChevronRight aria-hidden='true' />
+                  </Button>
+                </nav>
+              </div>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

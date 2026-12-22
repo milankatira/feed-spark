@@ -1,16 +1,47 @@
 'use client';
-import { HexColorPicker } from 'react-colorful';
 
-import React, { useEffect, useState } from 'react';
-import { ChevronLeft, Eye, ImageIcon, Plus } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+  ChevronLeft,
+  CircleAlert,
+  Eye,
+  Loader2,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import {
+  getFeedbackFormById,
+  updateFeedbackFormFields,
+  updateFeedbackTheme,
+} from '@/actions/feedback.action';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { EmptyState } from '@/components/empty-state';
+import FormPreview, {
+  DynamicField,
+  type PreviewView,
+} from '@/components/Feedback/preview-dialog';
+import {
+  ThemeEditor,
+  type ThemeData,
+} from '@/components/Feedback/theme-editor';
+import { CodeSnippet } from '@/components/Home/code-snippet';
+import { PageShell } from '@/components/page-header';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -20,138 +51,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Slider } from '@/components/ui/slider';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import PreviewDialog from '@/components/Feedback/preview-dialog';
-import {
-  getFeedbackFormById,
-  getFeedbackTheme,
-  updateFeedbackFormFields,
-  updateFeedbackTheme,
-} from '@/actions/feedback.action';
-import { Trash2 } from 'lucide-react';
-import MarkdownRenderer from '@/components/markdown-renderer';
 import { toast } from '@/hooks/use-toast';
-import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { cn } from '@/lib/utils';
 
-interface FieldConfig {
-  label: string;
-  placeholder: string;
-  type: 'text' | 'email' | 'textarea' | 'rating' | 'image' | 'url';
-  url?: string;
-}
+const FIELD_TYPES = [
+  { value: 'TEXT', label: 'Short text' },
+  { value: 'TEXTAREA', label: 'Long text' },
+  { value: 'EMAIL', label: 'Email' },
+  { value: 'RATING', label: 'Rating' },
+  { value: 'IMAGE', label: 'Image' },
+  { value: 'URL', label: 'Link' },
+] as const;
 
-const FormField = ({
-  config,
-  onUpdate,
-}: {
-  config: FieldConfig;
-  onUpdate?: (value: string) => void;
-}) => {
-  switch (config.type.toLowerCase()) {
-    case 'textarea':
-      return (
-        <div className='space-y-2'>
-          <Label>{config.label}</Label>
-          <Textarea placeholder={config.placeholder} />
-        </div>
-      );
-    case 'rating':
-      return (
-        <div className='space-y-4'>
-          <Label>{config.label}</Label>
-          <div className='space-y-2'>
-            <Slider defaultValue={[3]} max={5} step={1} />
-            <div className='flex justify-between text-xs text-muted-foreground'>
-              <span>1</span>
-              <span>2</span>
-              <span>3</span>
-              <span>4</span>
-              <span>5</span>
-            </div>
-          </div>
-        </div>
-      );
-    case 'image':
-      return (
-        <div className='space-y-2'>
-          <Label>{config.label}</Label>
-          <div className='flex items-center justify-center w-full'>
-            <label className='flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer hover:bg-muted'>
-              <div className='flex flex-col items-center justify-center pt-5 pb-6'>
-                <ImageIcon className='w-8 h-8 mb-2 text-muted-foreground' />
-                <p className='text-sm text-muted-foreground'>
-                  {config.placeholder}
-                </p>
-              </div>
-              {/* <input type='file' className='hidden' accept='image/*' /> */}
-            </label>
-          </div>
-        </div>
-      );
-
-    case 'url':
-      return (
-        <div className='space-y-2'>
-          <Label>{config.label}</Label>
-          <Input
-            type='url'
-            placeholder='Enter URL'
-            value={config.url || ''}
-            onChange={(e) => onUpdate?.(e.target.value)}
-          />
-        </div>
-      );
-    default:
-      return (
-        <div className='space-y-2'>
-          <Label>{config.label}</Label>
-          <Input type={config.type} placeholder={config.placeholder} />
-        </div>
-      );
-  }
-};
-
-interface ThemeData {
-  primaryColor: string;
-  secondaryColor: string;
-  borderRadius: string;
-}
-
-interface PageProps {
-  params: {
-    feedbackId: string | undefined;
-  };
-}
+type FieldType = (typeof FIELD_TYPES)[number]['value'];
 
 interface FormFieldData {
   id: string;
   label: string;
-  type: 'TEXT' | 'EMAIL' | 'TEXTAREA' | 'RATING' | 'IMAGE' | 'URL';
+  type: FieldType;
   placeholder?: string;
   required?: boolean;
   url?: string;
 }
 
 interface SectionData {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  hasError: any;
   id: string;
   title: string;
   description: string;
@@ -160,888 +86,686 @@ interface SectionData {
   type: 'GENERAL_FEEDBACK' | 'REPORT_BUG' | 'FEATURE_REQUEST' | 'CONTACT_US';
 }
 
-interface ThemeData {
-  primaryColor: string;
-  secondaryColor: string;
-  borderRadius: string;
+interface PageProps {
+  params: { feedbackId: string };
+  searchParams?: { code?: string | string[] };
 }
 
-interface FeedbackFormData {
-  id: string;
-  title: string;
-  description: string;
-  sections: SectionData[];
-  theme?: ThemeData;
-}
-export default function FeedBackForm({ params }: PageProps) {
-  const [feedbackData, setFeedbackData] = useState<FeedbackFormData | null>(
-    null
+const DEFAULT_THEME: ThemeData = {
+  primaryColor: '#0000FF',
+  secondaryColor: '#FFFFFF',
+  borderRadius: '8px',
+};
+const isFieldType = (type: string): type is FieldType =>
+  FIELD_TYPES.some(({ value }) => value === type);
+
+const toPayload = (sections: SectionData[]) =>
+  sections.map((section) => ({
+    id: section.id,
+    title: section.title,
+    description: section.description,
+    enabled: section.enabled,
+    type: section.type,
+    fields: section.formFields.map((field) => ({
+      id: field.id,
+      label: field.label,
+      url: field.url || '',
+      placeholder: field.placeholder,
+      type: field.type,
+      required: true,
+    })),
+  }));
+
+const serialize = (sections: SectionData[]) =>
+  JSON.stringify(toPayload(sections));
+
+/** Swaps "new-" ids for the ones the server stored the records under. */
+const applyNewIds = (sections: SectionData[], newIds: Record<string, string>) =>
+  sections.map((section) => ({
+    ...section,
+    id: newIds[section.id] ?? section.id,
+    formFields: section.formFields.map((field) => ({
+      ...field,
+      id: newIds[field.id] ?? field.id,
+    })),
+  }));
+
+const getFieldErrors = (field: FormFieldData) => ({
+  label: field.label.trim() ? undefined : 'Enter a label.',
+  url: field.type === 'URL' && !field.url?.trim() ? 'Enter a link.' : undefined,
+});
+
+const hasFieldErrors = (section: SectionData) =>
+  section.formFields.some((field) => {
+    const { label, url } = getFieldErrors(field);
+    return Boolean(label || url);
+  });
+
+const errorTextClass = 'text-sm text-destructive dark:text-red-400';
+
+function FieldEditor({
+  field,
+  index,
+  canDelete,
+  showErrors,
+  onChange,
+  onDelete,
+}: {
+  field: FormFieldData;
+  index: number;
+  canDelete: boolean;
+  showErrors: boolean;
+  onChange: (updates: Partial<FormFieldData>) => void;
+  onDelete: () => void;
+}) {
+  const errors: Partial<ReturnType<typeof getFieldErrors>> = showErrors
+    ? getFieldErrors(field)
+    : {};
+  const id = `field-${field.id}`;
+
+  return (
+    <div
+      role='group'
+      aria-label={`Field ${index + 1}`}
+      className='space-y-4 rounded-lg border p-4'
+    >
+      <div className='flex h-9 items-center justify-between'>
+        <p className='text-sm font-medium'>Field {index + 1}</p>
+        {canDelete && (
+          <Button
+            variant='ghost'
+            size='icon'
+            className='text-muted-foreground hover:text-destructive'
+            aria-label={`Delete field ${index + 1}: ${field.label}`}
+            onClick={onDelete}
+          >
+            <Trash2 aria-hidden='true' />
+          </Button>
+        )}
+      </div>
+
+      <div className='grid gap-4 sm:grid-cols-2'>
+        <div className='space-y-2'>
+          <Label htmlFor={`${id}-type`}>Type</Label>
+          <Select
+            value={field.type}
+            onValueChange={(type: FieldType) => onChange({ type })}
+          >
+            <SelectTrigger id={`${id}-type`}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {FIELD_TYPES.map(({ value, label }) => (
+                <SelectItem key={value} value={value}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className='space-y-2'>
+          <Label htmlFor={`${id}-label`}>Label</Label>
+          <Input
+            id={`${id}-label`}
+            value={field.label}
+            onChange={(e) => onChange({ label: e.target.value })}
+            aria-invalid={Boolean(errors.label)}
+            aria-describedby={errors.label ? `${id}-label-error` : undefined}
+          />
+          {errors.label && (
+            <p id={`${id}-label-error`} className={errorTextClass}>
+              {errors.label}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {field.type === 'URL' ? (
+        <div className='space-y-2'>
+          <Label htmlFor={`${id}-url`}>Link</Label>
+          <Input
+            id={`${id}-url`}
+            type='url'
+            value={field.url ?? ''}
+            onChange={(e) => onChange({ url: e.target.value })}
+            placeholder='https://example.com/contact'
+            aria-invalid={Boolean(errors.url)}
+            aria-describedby={errors.url ? `${id}-url-error` : undefined}
+          />
+          {errors.url && (
+            <p id={`${id}-url-error`} className={errorTextClass}>
+              {errors.url}
+            </p>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className='space-y-2'>
+            <Label htmlFor={`${id}-placeholder`}>Placeholder</Label>
+            <Input
+              id={`${id}-placeholder`}
+              value={field.placeholder ?? ''}
+              onChange={(e) => onChange({ placeholder: e.target.value })}
+            />
+          </div>
+          <div className='space-y-3 rounded-lg bg-muted/50 p-4 lg:hidden'>
+            <p className='text-xs text-muted-foreground'>Preview</p>
+            <DynamicField field={field} />
+          </div>
+        </>
+      )}
+    </div>
   );
-  const [customThemeModalOpen, setCustomThemeModalOpen] = useState(false);
-  const [selectedPrimaryColor, setSelectedPrimaryColor] =
-    useState<string>('#0000FF');
-  const [selectedSecondaryColor, setSelectedSecondaryColor] =
-    useState<string>('#FFFFFF');
-  const [selectedBorderRadius, setSelectedBorderRadius] =
-    useState<string>('8px');
-  const [loading, setLoading] = useState<boolean>(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-  const [primaryColors, setPrimaryColors] = useState<string[]>([
-    '#0000FF',
-    '#FFFFFF',
-    '#800080',
-  ]);
+}
 
-  const [secondaryColors, setSecondaryColors] = useState<string[]>([
-    '#0000FF',
-    '#800080',
-    '#808080',
-    '#9370DB',
-  ]);
+function EditorSkeleton() {
+  return (
+    <div role='status' aria-label='Loading form'>
+      <div className='border-b'>
+        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8'>
+          <div className='flex items-center gap-3'>
+            <Skeleton className='size-9' />
+            <Skeleton className='h-5 w-40' />
+          </div>
+          <Skeleton className='h-9 w-24' />
+        </div>
+      </div>
+      <PageShell>
+        <div className='grid gap-8 lg:grid-cols-2'>
+          <div className='space-y-4'>
+            <Skeleton className='h-9 w-full max-w-sm' />
+            {[0, 1, 2, 3].map((item) => (
+              <Skeleton key={item} className='h-20 w-full rounded-xl' />
+            ))}
+          </div>
+          <Skeleton className='hidden h-96 w-full rounded-xl lg:block' />
+        </div>
+      </PageShell>
+    </div>
+  );
+}
 
-  const fetchTheme = async () => {
-    if (params.feedbackId) {
-      try {
-        const themeData: ThemeData = await getFeedbackTheme(params.feedbackId);
+export default function FeedBackForm({ params, searchParams }: PageProps) {
+  const { feedbackId } = params;
 
-        // Set the selected colors
-        setSelectedPrimaryColor(themeData.primaryColor);
-        setSelectedSecondaryColor(themeData.secondaryColor);
-        setSelectedBorderRadius(themeData.borderRadius);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>(
+    'loading'
+  );
+  const [title, setTitle] = useState('');
+  const [sections, setSections] = useState<SectionData[]>([]);
+  const [publishedSnapshot, setPublishedSnapshot] = useState('');
+  const [theme, setTheme] = useState<ThemeData>(DEFAULT_THEME);
+  const [savedTheme, setSavedTheme] = useState<ThemeData>(DEFAULT_THEME);
 
-        // Dynamically add colors using a Set for uniqueness
-        setPrimaryColors((prev) =>
-          Array.from(new Set([...prev, themeData.primaryColor]))
-        );
-        setSecondaryColors((prev) =>
-          Array.from(new Set([...prev, themeData.secondaryColor]))
-        );
-      } catch (error) {
-        console.error('Failed to load theme:', error);
-      }
-    }
-  };
-  useEffect(() => {
-    fetchTheme();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.feedbackId]);
+  const [publishing, setPublishing] = useState(false);
+  // How many answers the pending publish would delete. Kept while the dialog
+  // closes, so its text does not change on the way out.
+  const [answersAtRisk, setAnswersAtRisk] = useState(0);
+  const [confirmPublishOpen, setConfirmPublishOpen] = useState(false);
+  const [savingTheme, setSavingTheme] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
 
-  // ✅ Fetch feedback form data on component load
-  useEffect(() => {
-    const fetchFeedbackForm = async () => {
-      if (!params.feedbackId) return;
+  const [activeTab, setActiveTab] = useState(
+    searchParams?.code === 'true' ? 'code' : 'edit'
+  );
+  const [activeSectionId, setActiveSectionId] = useState('');
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewView, setPreviewView] = useState<PreviewView>('menu');
+  const [highlightIcon, setHighlightIcon] = useState(false);
 
-      setLoading(true);
+  const hasUnpublishedChanges =
+    status === 'ready' && serialize(sections) !== publishedSnapshot;
+  const hasUnsavedTheme =
+    theme.primaryColor !== savedTheme.primaryColor ||
+    theme.secondaryColor !== savedTheme.secondaryColor ||
+    theme.borderRadius !== savedTheme.borderRadius;
+  const hasPendingChanges = hasUnpublishedChanges || hasUnsavedTheme;
 
-      try {
-        const data = await getFeedbackFormById(params.feedbackId);
-
-        if (data && data.sections) {
-          const updatedSections = data.sections.map((section) => ({
-            ...section,
-            formFields: section.formFields
-              .filter((field) =>
-                [
-                  'TEXT',
-                  'EMAIL',
-                  'TEXTAREA',
-                  'RATING',
-                  'IMAGE',
-                  'URL',
-                ].includes(field.type)
-              )
-              .map((field) => ({
-                ...field,
-                placeholder:
-                  field.type === 'URL' ? undefined : field.placeholder || '',
-                url: field.type === 'URL' ? field.url || '' : undefined,
-              })),
-          }));
-
-          setFeedbackData({
-            ...data,
-            // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-            // @ts-expect-error
-            sections: updatedSections,
-            theme: data.theme || undefined,
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching feedback form:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchFeedbackForm();
-  }, [params.feedbackId]);
-
-  // Handler to update theme
-  const handleUpdateTheme = async () => {
-    setLoading(true);
+  const loadForm = useCallback(async () => {
+    setStatus('loading');
     try {
-      const themeData: ThemeData = {
-        primaryColor: selectedPrimaryColor,
-        secondaryColor: selectedSecondaryColor,
-        borderRadius: selectedBorderRadius,
-      };
-
-      if (params.feedbackId) {
-        await updateFeedbackTheme(params.feedbackId, themeData);
-        await fetchTheme();
-      }
-
-      setSuccessMessage('Theme updated successfully!');
-    } catch (error) {
-      console.error('Error updating theme:', error);
-      setSuccessMessage('Failed to update the theme.');
-    } finally {
-      setLoading(false);
-      setTimeout(() => setSuccessMessage(null), 3000);
-    }
-  };
-
-  const [activeTab, setActiveTab] = React.useState('edit');
-  const [showPreview, setShowPreview] = React.useState(false);
-  const [activeSectionId, setActiveSectionId] = React.useState<string | null>(
-    null
-  );
-
-  const addFieldToSection = (sectionId: string) => {
-    if (!feedbackData) return; // ✅ Prevent errors if feedbackData is null
-
-    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-expect-error
-    setFeedbackData((prevData) => {
-      if (!prevData) return prevData; // ✅ Double-check for safety
-
-      return {
-        ...prevData,
-        sections: prevData.sections.map((section) => {
-          if (section.id === sectionId) {
-            return {
-              ...section,
-              formFields: [
-                ...section.formFields,
-                {
-                  type: 'TEXT',
-                  label: 'New Field',
-                  placeholder: 'Enter text here',
-                  required: false, // ✅ Default required status
-                },
-              ],
-            };
+      const data = await getFeedbackFormById(feedbackId);
+      const loadedSections = (data.sections as unknown as SectionData[]).map(
+        (section) => ({
+          ...section,
+          formFields: section.formFields
+            .filter((field) => isFieldType(field.type))
+            .map((field) => ({
+              ...field,
+              placeholder:
+                field.type === 'URL' ? undefined : field.placeholder || '',
+              url: field.type === 'URL' ? field.url || '' : undefined,
+            })),
+        })
+      );
+      const loadedTheme: ThemeData = data.theme
+        ? {
+            primaryColor: data.theme.primaryColor,
+            secondaryColor: data.theme.secondaryColor,
+            borderRadius: data.theme.borderRadius,
           }
-          return section;
-        }),
-      };
-    });
-  };
+        : DEFAULT_THEME;
+
+      setTitle((data as unknown as { title: string }).title);
+      setSections(loadedSections);
+      setPublishedSnapshot(serialize(loadedSections));
+      setTheme(loadedTheme);
+      setSavedTheme(loadedTheme);
+      setStatus('ready');
+    } catch (error) {
+      console.error('Error fetching feedback form:', error);
+      setStatus('failed');
+    }
+  }, [feedbackId]);
+
+  useEffect(() => {
+    loadForm();
+  }, [loadForm]);
+
+  useEffect(() => {
+    if (!hasPendingChanges) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasPendingChanges]);
+
+  const updateSection = (
+    sectionId: string,
+    update: (section: SectionData) => SectionData
+  ) =>
+    setSections((prev) =>
+      prev.map((section) =>
+        section.id === sectionId ? update(section) : section
+      )
+    );
+
+  const addField = (sectionId: string) =>
+    updateSection(sectionId, (section) => ({
+      ...section,
+      formFields: [
+        ...section.formFields,
+        {
+          // Only a local key. The server assigns the real id on publish.
+          id: `new-${Date.now()}-${section.formFields.length}`,
+          type: 'TEXT',
+          label: 'New field',
+          placeholder: 'Enter text here',
+          required: false,
+        },
+      ],
+    }));
 
   const updateField = (
     sectionId: string,
-    fieldIndex: number,
+    fieldId: string,
     updates: Partial<FormFieldData>
-  ) => {
-    if (!feedbackData) return;
-    setFeedbackData({
-      ...feedbackData,
-      sections: feedbackData.sections.map((section) => {
-        if (section.id === sectionId) {
-          const newFields = [...section.formFields];
-          newFields[fieldIndex] = { ...newFields[fieldIndex], ...updates };
-          return { ...section, formFields: newFields };
-        }
-        return section;
-      }),
-    });
-  };
-
-  const toggleSection = (sectionId: string) => {
-    if (!feedbackData) return; // ✅ Prevents errors if feedbackData is null
-
-    setFeedbackData((prevData) => ({
-      ...prevData!,
-      sections: prevData!.sections.map((section) =>
-        section.id === sectionId
-          ? { ...section, enabled: !section.enabled }
-          : section
+  ) =>
+    updateSection(sectionId, (section) => ({
+      ...section,
+      formFields: section.formFields.map((field) =>
+        field.id === fieldId ? { ...field, ...updates } : field
       ),
     }));
+
+  const deleteField = (sectionId: string, fieldId: string) =>
+    updateSection(sectionId, (section) => ({
+      ...section,
+      formFields: section.formFields.filter((field) => field.id !== fieldId),
+    }));
+
+  const handlePublish = async () => {
+    const invalidSection = sections.find(hasFieldErrors);
+    if (invalidSection) {
+      setShowErrors(true);
+      setActiveTab('edit');
+      setActiveSectionId(invalidSection.id);
+      toast({
+        title: `Check "${invalidSection.title}"`,
+        description: 'Fill in the missing labels or links, then publish again.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setShowErrors(false);
+    await publish();
   };
 
-  const handleUpdateFormFields = async () => {
-    setLoading(true);
+  const publish = async (deleteAnswers = false) => {
+    setPublishing(true);
     try {
-      if (params.feedbackId && feedbackData) {
-        const sectionsWithErrors = new Set<string>();
-
-        const hasEmptyFields = feedbackData.sections.some((section) =>
-          section.formFields.some((field) => {
-            if (field.required && !field.label) {
-              sectionsWithErrors.add(section.id);
-              return true;
-            }
-            if (field.type === 'URL' && !field.url) {
-              sectionsWithErrors.add(section.id);
-              return true;
-            }
-            return false;
-          })
-        );
-
-        if (hasEmptyFields) {
-          setFeedbackData((prev) => {
-            if (!prev) return prev;
-            return {
-              ...prev,
-              sections: prev.sections.map((section) => ({
-                ...section,
-                hasError: sectionsWithErrors.has(section.id),
-              })),
-            };
-          });
-
-          toast({
-            title: 'Error',
-            description: 'Please fill out all required fields before publishing.',
-            variant: 'destructive',
-          });
-          return;
-        }
-
-        setFeedbackData((prev) => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            sections: prev.sections.map((section) => ({
-              ...section,
-              hasError: false,
-            })),
-          };
-        });
-
-        const sectionsData = feedbackData.sections.map((section) => ({
-          title: section.title,
-          description: section.description,
-          enabled: section.enabled,
-          type: section.type,
-          fields: section.formFields.map((field) => ({
-            label: field.label,
-            url: field.url || '',
-            placeholder: field.placeholder,
-            type: field.type.toUpperCase() as
-              | 'TEXT'
-              | 'EMAIL'
-              | 'TEXTAREA'
-              | 'RATING'
-              | 'IMAGE'
-              | 'URL',
-            required: true,
-          })),
-        }));
-        await updateFeedbackFormFields(params.feedbackId, sectionsData);
-        toast({
-          title: 'Success!',
-          description: 'Your feedback form has been published successfully.',
-          variant: 'default',
-        });
+      const result = await updateFeedbackFormFields(
+        feedbackId,
+        toPayload(sections),
+        deleteAnswers
+      );
+      if (result.status === 'needs-confirmation') {
+        setAnswersAtRisk(result.answers);
+        setConfirmPublishOpen(true);
+        return;
       }
+      // Edits made while publishing stay, and still count as unpublished.
+      setSections((prev) => applyNewIds(prev, result.newIds));
+      setPublishedSnapshot(serialize(applyNewIds(sections, result.newIds)));
+      toast({
+        title: 'Form published',
+        description: 'Visitors now see the latest version.',
+      });
+      // Publishing means everything on screen goes live, colors included.
+      if (hasUnsavedTheme) await saveTheme(theme);
     } catch (error) {
       console.error('Error updating form fields:', error);
       toast({
-        title: 'Error',
-        description: 'Failed to publish feedback form. Please try again.',
+        title: "Couldn't publish the form",
+        description:
+          'Your changes are still here. Try again. If you edited this form in another tab, reload the page first.',
         variant: 'destructive',
       });
     } finally {
-      setLoading(false);
+      setPublishing(false);
     }
   };
 
-  const deleteFieldFromSection = (sectionId: string, fieldIndex: number) => {
-    if (!feedbackData) return;
-
-    setFeedbackData((prevData) => {
-      if (!prevData) return prevData;
-
-      return {
-        ...prevData,
-        sections: prevData.sections.map((section) => {
-          if (section.id === sectionId) {
-            // ⚠️ Prevent deletion if only one field exists
-            if (section.formFields.length <= 1) {
-              alert('Each section must have at least one form field.');
-              return section;
-            }
-
-            // ✅ Remove the selected field
-            const updatedFields = section.formFields.filter(
-              (_, index) => index !== fieldIndex
-            );
-            return { ...section, formFields: updatedFields };
-          }
-          return section;
-        }),
-      };
-    });
+  const saveTheme = async (nextTheme: ThemeData) => {
+    setSavingTheme(true);
+    try {
+      await updateFeedbackTheme(feedbackId, nextTheme);
+      setTheme(nextTheme);
+      setSavedTheme(nextTheme);
+      toast({ title: 'Theme saved' });
+      return true;
+    } catch (error) {
+      console.error('Error updating theme:', error);
+      toast({
+        title: "Couldn't save the theme",
+        description: 'Check your connection and try again.',
+        variant: 'destructive',
+      });
+      return false;
+    } finally {
+      setSavingTheme(false);
+    }
   };
 
-  const markdownContent = `
-\`\`\`html
-<feed-spark-widget project-id="${params.feedbackId}"></feed-spark-widget>
-<script src="https://feed-spark-widget.vercel.app/widget.umd.js"></script>
-\`\`\`
-`;
+  if (status === 'loading') return <EditorSkeleton />;
 
-  if (!feedbackData && loading) {
+  if (status === 'failed') {
     return (
-      <div className='min-h-screen bg-background'>
-        <header className='flex items-center justify-between border-b px-6 py-3'>
-          <div className='flex items-center gap-2'>
-            <Button variant='ghost' size='icon'>
-              <ChevronLeft className='h-4 w-4' />
+      <PageShell>
+        <EmptyState
+          icon={CircleAlert}
+          title="Couldn't open this form"
+          description='It may have been deleted, or the connection dropped.'
+        >
+          <div className='flex flex-wrap justify-center gap-2'>
+            <Button variant='outline' asChild>
+              <Link href='/feedback'>Back to forms</Link>
             </Button>
-            <span className='text-lg font-semibold'>Edit Feedback</span>
+            <Button onClick={loadForm}>Try again</Button>
           </div>
-        </header>
-        <div className='flex justify-center items-center py-20'>
-          <LoadingSpinner />
-        </div>
-      </div>
+        </EmptyState>
+      </PageShell>
     );
   }
 
+  const showInPreview = (view: PreviewView, highlight = false) => {
+    setPreviewView(view);
+    setHighlightIcon(highlight);
+  };
+
+  // A form with a Submit button, so the button color has somewhere to show.
+  const showFormInPreview = () => {
+    const openForm = sections.find(({ id }) => id === previewView);
+    // The shortest one, so the button is close to the top.
+    const [shortestForm] = sections
+      .filter(
+        ({ enabled, formFields }) =>
+          enabled && formFields.some(({ type }) => type !== 'URL')
+      )
+      .sort((a, b) => a.formFields.length - b.formFields.length);
+    showInPreview((openForm ?? shortestForm)?.id ?? 'menu');
+  };
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    if (tab === 'theme') showFormInPreview();
+    if (tab === 'code') showInPreview('menu');
+    if (tab === 'edit') showInPreview(activeSectionId || 'menu');
+  };
+
+  const preview = (className: string) => (
+    <FormPreview
+      sections={sections}
+      selectedPrimaryColor={theme.primaryColor}
+      selectedSecondaryColor={theme.secondaryColor}
+      selectedBorderRadius={theme.borderRadius}
+      view={previewView}
+      onViewChange={showInPreview}
+      highlightIcon={highlightIcon}
+      showSubmit={activeTab === 'theme'}
+      className={className}
+    />
+  );
+
+  const embedCode = `<feed-spark-widget
+  project-id="${feedbackId}"
+></feed-spark-widget>
+
+<script
+  src="https://feed-spark-widget.vercel.app/widget.umd.js"
+></script>`;
+
   return (
-    <div className='min-h-screen bg-background'>
-      <header className='flex items-center justify-between border-b px-6 py-3'>
-        <div className='flex items-center gap-2'>
-          <Button variant='ghost' size='icon'>
-            <ChevronLeft className='h-4 w-4' />
-          </Button>
-          <span className='text-lg font-semibold'>Edit Feedback</span>
-        </div>
-        <Button onClick={handleUpdateFormFields} disabled={loading}>
-          {loading ? (
-            <div className='flex items-center gap-2'>
-              Publishing...
-            </div>
-          ) : (
-            'Publish'
-          )}
-        </Button>
-      </header>
-
-      <div className='container mx-auto p-6'>
-        <div className='grid grid-cols-1 lg:grid-cols-2 gap-6'>
-          <div className='space-y-6'>
-            <Tabs
-              value={activeTab}
-              onValueChange={setActiveTab}
-              className='space-y-6'
+    <>
+      <div className='sticky top-14 z-10 border-b bg-background'>
+        <div className='mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8'>
+          <div className='flex min-w-0 items-center gap-2'>
+            <Button
+              variant='ghost'
+              size='icon'
+              className='-ml-2 shrink-0'
+              asChild
             >
-              <TabsList className='grid w-[400px] grid-cols-3'>
-                <TabsTrigger value='edit'>Edit</TabsTrigger>
-                <TabsTrigger value='theme'>Theme</TabsTrigger>
-                <TabsTrigger value='code'>Code</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value='edit' className='space-y-6'>
-                <Accordion
-                  type='single'
-                  collapsible
-                  className='w-full space-y-4'
-                  value={activeSectionId || undefined}
-                  onValueChange={setActiveSectionId}
-                >
-                  {feedbackData &&
-                    feedbackData?.sections &&
-                    feedbackData?.sections.map((section, sectionIndex) => (
-                      <AccordionItem
-                        key={section.id}
-                        value={section.id}
-                        className='border-0'
-                      >
-                        <Card className={section.hasError ? 'border-red-500' : ''}>
-                          <CardHeader className='border-b'>
-                            <AccordionTrigger className='hover:no-underline'>
-                              <div className='flex items-center gap-4'>
-                                {section.hasError && (
-                                  <span className='text-red-500'>*</span>
-                                )}
-                                <div className='flex items-center gap-2'>
-                                  <div className='rounded bg-muted p-4'>
-                                    {sectionIndex + 1}
-                                  </div>
-                                  <div>
-                                    <CardTitle>{section.title}</CardTitle>
-                                    <CardDescription className='mt-1'>
-                                      {section.description}
-                                    </CardDescription>
-                                  </div>
-                                </div>
-                              </div>
-                              <div className='ml-auto mr-4'>
-                                <Switch
-                                  checked={section.enabled}
-                                  onCheckedChange={() =>
-                                    toggleSection(section.id)
-                                  }
-                                />
-                              </div>
-                            </AccordionTrigger>
-                          </CardHeader>
-                          <AccordionContent>
-                            <CardContent className='pt-4'>
-                              <div className='space-y-6'>
-                                {section.formFields &&
-                                  section.formFields?.length > 0 &&
-                                  section.formFields.map(
-                                    (field, fieldIndex) => (
-                                      <Card key={fieldIndex}>
-                                        {field.type !== 'URL' && (
-                                          <CardHeader className='flex flex-row justify-between'>
-                                            <CardTitle className='text-sm'>
-                                              Field {fieldIndex + 1}
-                                            </CardTitle>
-                                            {section.formFields.length > 1 && (
-                                              <Button
-                                                variant='ghost'
-                                                size='icon'
-                                                onClick={() =>
-                                                  deleteFieldFromSection(
-                                                    section.id,
-                                                    fieldIndex
-                                                  )
-                                                }
-                                              >
-                                                <Trash2 className='w-4 h-4 text-red-500' />
-                                              </Button>
-                                            )}
-                                          </CardHeader>
-                                        )}
-                                        <CardContent className='space-y-4'>
-                                          {field.type !== 'URL' && (
-                                            <>
-                                              <div className='space-y-2'>
-                                                <Label>Type</Label>
-                                                <Select
-                                                  value={field.type.toLocaleLowerCase()}
-                                                  onValueChange={(
-                                                    value: FieldConfig['type']
-                                                  ) =>
-                                                    updateField(
-                                                      section.id,
-                                                      fieldIndex,
-                                                      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                                                      // @ts-expect-error
-                                                      { type: value }
-                                                    )
-                                                  }
-                                                >
-                                                  <SelectTrigger>
-                                                    <SelectValue />
-                                                  </SelectTrigger>
-                                                  <SelectContent>
-                                                    <SelectItem value='text'>
-                                                      Text
-                                                    </SelectItem>
-                                                    <SelectItem value='email'>
-                                                      Email
-                                                    </SelectItem>
-                                                    <SelectItem value='textarea'>
-                                                      Text Area
-                                                    </SelectItem>
-                                                    <SelectItem value='rating'>
-                                                      Rating
-                                                    </SelectItem>
-                                                    <SelectItem value='image'>
-                                                      Image
-                                                    </SelectItem>
-                                                    <SelectItem value='url'>
-                                                      Url
-                                                    </SelectItem>
-                                                  </SelectContent>
-                                                </Select>
-                                              </div>
-
-                                              <div className='space-y-2'>
-                                                <Label>Label</Label>
-                                                <Input
-                                                  value={field.label}
-                                                  onChange={(e) =>
-                                                    updateField(
-                                                      section.id,
-                                                      fieldIndex,
-                                                      { label: e.target.value }
-                                                    )
-                                                  }
-                                                />
-                                              </div>
-                                            </>
-                                          )}
-
-                                          {field.type === 'URL' ? (
-                                            <div className='space-y-2 mt-4'>
-                                              <Label>URL</Label>
-                                              <Input
-                                                value={field.url || ''}
-                                                onChange={(e) =>
-                                                  updateField(
-                                                    section.id,
-                                                    fieldIndex,
-                                                    { url: e.target.value }
-                                                  )
-                                                }
-                                                className={section.hasError ? 'border-red-500' : ''}
-                                              />
-                                            </div>
-                                          ) : (
-                                            <div className='space-y-2'>
-                                              <Label>Placeholder</Label>
-                                              <Input
-                                                value={field.placeholder}
-                                                onChange={(e) =>
-                                                  updateField(
-                                                    section.id,
-                                                    fieldIndex,
-                                                    {
-                                                      placeholder:
-                                                        e.target.value,
-                                                    }
-                                                  )
-                                                }
-                                              />
-                                            </div>
-                                          )}
-                                          {field.type !== 'URL' && (
-                                            <div className='border rounded-lg p-4 bg-muted/50'>
-                                              <FormField
-                                                //  @ts-expect-error FieldConfig type mismatch
-                                                config={field}
-                                                onUpdate={(value) =>
-                                                  updateField(
-                                                    section.id,
-                                                    fieldIndex,
-                                                    { url: value }
-                                                  )
-                                                }
-                                              />
-                                            </div>
-                                          )}
-                                        </CardContent>
-                                      </Card>
-                                    )
-                                  )}
-
-                                <Button
-                                  className='w-full'
-                                  variant='outline'
-                                  onClick={() => addFieldToSection(section.id)}
-                                >
-                                  <Plus className='mr-2 h-4 w-4' />
-                                  Add Field
-                                </Button>
-                              </div>
-                            </CardContent>
-                          </AccordionContent>
-                        </Card>
-                      </AccordionItem>
-                    ))}
-                </Accordion>
-              </TabsContent>
-
-              <TabsContent value='theme' className='space-y-6'>
-                <div className='space-y-6'>
-                  <div className='space-y-4'>
-                    <div className='flex items-center justify-between'>
-                      <Label className='text-base'>Select Theme</Label>
-                      <Button
-                        variant='outline'
-                        className='border-primary'
-                        onClick={handleUpdateTheme}
-                        disabled={loading}
-                      >
-                        {loading ? (
-                          <div className='flex items-center gap-2'>
-                            <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-primary'></div>
-                            Saving...
-                          </div>
-                        ) : (
-                          'Save Theme'
-                        )}
-                      </Button>
-                    </div>
-                    {successMessage && (
-                      <p className='text-sm text-green-500'>{successMessage}</p>
-                    )}
-                  </div>
-
-                  {/* Primary Color Selection */}
-                  <div className='space-y-4'>
-                    <Label className='text-base'>Primary Color</Label>
-                    <div className='flex gap-2'>
-                      {primaryColors.map((color) => (
-                        <button
-                          key={color}
-                          onClick={() => setSelectedPrimaryColor(color)}
-                          className={`h-8 w-8 rounded-full border ${selectedPrimaryColor === color ? 'ring-2 ring-primary' : ''}`}
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                      <button
-                        className='flex h-8 w-8 items-center justify-center rounded-full border border-dashed'
-                        onClick={() => setCustomThemeModalOpen(true)}
-                      >
-                        <Plus className='h-4 w-4' />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Secondary Color Selection */}
-                  <div className='space-y-4'>
-                    <Label className='text-base'>Secondary Color</Label>
-                    <div className='flex gap-2'>
-                      {secondaryColors.map((color) => (
-                        <button
-                          key={color}
-                          onClick={() => setSelectedSecondaryColor(color)}
-                          className={`h-8 w-8 rounded-full border ${selectedSecondaryColor === color ? 'ring-2 ring-primary' : ''}`}
-                          style={{ backgroundColor: color }}
-                        />
-                      ))}
-                      <button
-                        className='flex h-8 w-8 items-center justify-center rounded-full border border-dashed'
-                        onClick={() => setCustomThemeModalOpen(true)}
-                      >
-                        <Plus className='h-4 w-4' />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Border Radius Selection */}
-                  <div className='space-y-4'>
-                    <Label className='text-base'>Border Radius</Label>
-                    <RadioGroup
-                      value={selectedBorderRadius}
-                      onValueChange={setSelectedBorderRadius}
-                      className='grid grid-cols-4 gap-4'
-                    >
-                      {['4px', '8px', '12px', '16px'].map((radius) => (
-                        <Label
-                          key={radius}
-                          className={`flex cursor-pointer items-center justify-center rounded-md border p-4 hover:bg-accent ${selectedBorderRadius === radius
-                            ? 'border-primary'
-                            : 'border-muted'
-                            }`}
-                        >
-                          <RadioGroupItem value={radius} className='sr-only' />
-                          {radius}
-                        </Label>
-                      ))}
-                    </RadioGroup>
-                  </div>
-                </div>
-              </TabsContent>
-
-              <TabsContent value='code'>
-                <div className='p-4'>
-                  <MarkdownRenderer content={markdownContent} />
-                </div>
-              </TabsContent>
-              {/* Theme tab content remains the same */}
-            </Tabs>
-          </div>
-
-          <div className='relative hidden lg:block'>
-            <div className='sticky top-6'>
-              <Card className='border-2 border-dashed'>
-                <CardHeader className='border-b'>
-                  <div className='flex items-center justify-between'>
-                    <CardTitle>Preview</CardTitle>
-                  </div>
-                </CardHeader>
-                {feedbackData && (
-                  <PreviewDialog
-                    sections={feedbackData?.sections}
-                    selectedPrimaryColor={selectedPrimaryColor}
-                    selectedSecondaryColor={selectedSecondaryColor}
-                    selectedBorderRadius={selectedBorderRadius}
-                  />
-                )}
-              </Card>
+              <Link href='/feedback' aria-label='Back to forms'>
+                <ChevronLeft aria-hidden='true' />
+              </Link>
+            </Button>
+            <div className='min-w-0'>
+              <h1 className='truncate font-semibold' title={title}>
+                {title || 'Edit form'}
+              </h1>
+              <p
+                role='status'
+                className='truncate text-xs text-muted-foreground'
+              >
+                {hasUnpublishedChanges
+                  ? 'Unpublished changes'
+                  : hasUnsavedTheme
+                    ? 'Unsaved theme changes'
+                    : 'All changes published'}
+              </p>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Mobile Preview Dialog */}
-      <Dialog open={showPreview} onOpenChange={setShowPreview}>
-        <DialogContent className='sm:max-w-[425px] max-h-96 overflow-scroll'>
-          <div className='flex items-center justify-between mb-4'>
-            <h2 className='text-lg font-semibold'>Preview</h2>
-          </div>
-          <div className='space-y-8'>
-            {feedbackData?.sections
-              ?.filter((section) => section.enabled)
-              .map((section) => (
-                <div key={section.id} className='space-y-4'>
-                  <div className='space-y-2'>
-                    <h2 className='text-xl font-semibold'>{section.title}</h2>
-                    <p className='text-sm text-muted-foreground'>
-                      {section.description}
-                    </p>
-                  </div>
-                  <div className='space-y-4'>
-                    {section.formFields.map((field, index) => (
-                      <FormField
-                        key={index}
-                        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-                        // @ts-expect-error
-                        config={{
-                          ...field,
-                          placeholder: field.placeholder || '',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
-            <Button className='w-full'>Submit</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={customThemeModalOpen}
-        onOpenChange={setCustomThemeModalOpen}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className='text-lg font-bold'>
-              Add Custom Theme
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className='space-y-6'>
-            {/* Custom Primary Color Section */}
-            <div className='space-y-4'>
-              <Label className='text-sm font-semibold'>
-                Custom Primary Color
-              </Label>
-              <div className='space-y-2'>
-                {/* Color Picker */}
-                <HexColorPicker
-                  color={selectedPrimaryColor}
-                  onChange={setSelectedPrimaryColor}
-                  className='w-full max-w-[300px] mx-auto'
-                />
-                {/* HEX Input Field */}
-                <Input
-                  value={selectedPrimaryColor}
-                  onChange={(e) => {
-                    const hex = e.target.value;
-                    if (/^#[0-9A-Fa-f]{0,6}$/.test(hex)) {
-                      setSelectedPrimaryColor(hex);
-                    }
-                  }}
-                  placeholder='Enter HEX code (e.g., #000 or #0000FF)'
-                  maxLength={7}
-                  className={`border rounded-md px-3 py-2 text-sm ${/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                    selectedPrimaryColor
-                  )
-                    ? 'border-gray-300'
-                    : 'border-red-500'
-                    }`}
-                />
-                {/* Error Message */}
-                {!/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                  selectedPrimaryColor
-                ) && <p className='text-xs text-red-500'>Invalid HEX Code</p>}
-              </div>
-            </div>
-
-            {/* Custom Secondary Color Section */}
-            <div className='space-y-4'>
-              <Label className='text-sm font-semibold'>
-                Custom Secondary Color
-              </Label>
-              <div className='space-y-2'>
-                {/* Color Picker */}
-                <HexColorPicker
-                  color={selectedSecondaryColor}
-                  onChange={setSelectedSecondaryColor}
-                  className='w-full max-w-[300px] mx-auto'
-                />
-                {/* HEX Input Field */}
-                <Input
-                  value={selectedSecondaryColor}
-                  onChange={(e) => {
-                    const hex = e.target.value;
-                    if (/^#[0-9A-Fa-f]{0,6}$/.test(hex)) {
-                      setSelectedSecondaryColor(hex);
-                    }
-                  }}
-                  placeholder='Enter HEX code (e.g., #FFF or #FFFFFF)'
-                  maxLength={7}
-                  className={`border rounded-md px-3 py-2 text-sm ${/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                    selectedSecondaryColor
-                  )
-                    ? 'border-gray-300'
-                    : 'border-red-500'
-                    }`}
-                />
-                {/* Error Message */}
-                {!/^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                  selectedSecondaryColor
-                ) && <p className='text-xs text-red-500'>Invalid HEX Code</p>}
-              </div>
-            </div>
-          </div>
-
-          {/* Footer */}
-          <DialogFooter className='flex justify-end space-x-2'>
+          <div className='flex shrink-0 items-center gap-2'>
             <Button
               variant='outline'
-              onClick={() => setCustomThemeModalOpen(false)}
-              className='px-4 py-2 text-sm'
+              className='px-3 lg:hidden'
+              onClick={() => setPreviewOpen(true)}
             >
-              Cancel
+              <Eye aria-hidden='true' />
+              <span className='sr-only sm:not-sr-only'>Preview</span>
             </Button>
-            <Button
-              onClick={() => {
-                if (
-                  /^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                    selectedPrimaryColor
-                  ) &&
-                  /^#[0-9A-Fa-f]{3}$|^#[0-9A-Fa-f]{6}$/.test(
-                    selectedSecondaryColor
-                  )
-                ) {
-                  handleUpdateTheme();
-                  setCustomThemeModalOpen(false);
-                } else {
-                  alert('Please enter valid HEX codes for both colors.');
-                }
-              }}
-            >
-              Save Theme
+            <Button onClick={handlePublish} disabled={publishing}>
+              {publishing && (
+                <Loader2 className='animate-spin' aria-hidden='true' />
+              )}
+              {publishing ? 'Publishing...' : 'Publish'}
             </Button>
-          </DialogFooter>
+          </div>
+        </div>
+      </div>
+
+      <PageShell>
+        <div className='grid gap-8 lg:grid-cols-2'>
+          <Tabs
+            value={activeTab}
+            onValueChange={handleTabChange}
+            className='min-w-0'
+          >
+            <TabsList className='grid w-full max-w-sm grid-cols-3'>
+              <TabsTrigger value='edit'>Edit</TabsTrigger>
+              <TabsTrigger value='theme'>Theme</TabsTrigger>
+              <TabsTrigger value='code'>Code</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value='edit' className='mt-6'>
+              <Accordion
+                type='single'
+                collapsible
+                className='space-y-4'
+                value={activeSectionId}
+                onValueChange={(sectionId) => {
+                  setActiveSectionId(sectionId);
+                  showInPreview(sectionId || 'menu');
+                }}
+              >
+                {sections.map((section) => {
+                  const hasError = showErrors && hasFieldErrors(section);
+                  return (
+                    <AccordionItem
+                      key={section.id}
+                      value={section.id}
+                      className='border-0'
+                    >
+                      <Card className={cn(hasError && 'border-destructive')}>
+                        <div className='flex items-center gap-4 pl-4 sm:pl-5'>
+                          <Switch
+                            checked={section.enabled}
+                            onCheckedChange={(enabled) =>
+                              updateSection(section.id, (prev) => ({
+                                ...prev,
+                                enabled,
+                              }))
+                            }
+                            aria-label={`Show "${section.title}" in the form`}
+                          />
+                          <div className='min-w-0 flex-1'>
+                            <AccordionTrigger className='gap-4 rounded-r-xl pr-4 hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:pr-5'>
+                              <span
+                                className={cn(
+                                  'min-w-0 space-y-1',
+                                  !section.enabled && 'text-muted-foreground'
+                                )}
+                              >
+                                <span className='block break-words text-base font-semibold'>
+                                  {section.title}
+                                </span>
+                                <span className='block break-words font-normal text-muted-foreground'>
+                                  {section.description}
+                                </span>
+                                {hasError && (
+                                  <span className={cn('block', errorTextClass)}>
+                                    Some fields need attention.
+                                  </span>
+                                )}
+                              </span>
+                            </AccordionTrigger>
+                          </div>
+                        </div>
+                        <AccordionContent className='space-y-4 border-t p-4 pt-4 sm:p-5'>
+                          {section.formFields.map((field, index) => (
+                            <FieldEditor
+                              key={field.id}
+                              field={field}
+                              index={index}
+                              // A section always keeps at least one field.
+                              canDelete={section.formFields.length > 1}
+                              showErrors={showErrors}
+                              onChange={(updates) =>
+                                updateField(section.id, field.id, updates)
+                              }
+                              onDelete={() => deleteField(section.id, field.id)}
+                            />
+                          ))}
+                          <Button
+                            className='w-full'
+                            variant='outline'
+                            onClick={() => addField(section.id)}
+                          >
+                            <Plus aria-hidden='true' />
+                            Add field
+                          </Button>
+                        </AccordionContent>
+                      </Card>
+                    </AccordionItem>
+                  );
+                })}
+              </Accordion>
+            </TabsContent>
+
+            <TabsContent value='theme' className='mt-6'>
+              <ThemeEditor
+                theme={theme}
+                changed={hasUnsavedTheme}
+                saving={savingTheme}
+                onPrimaryChange={(primaryColor) => {
+                  setTheme((prev) => ({ ...prev, primaryColor }));
+                  showFormInPreview();
+                }}
+                onSecondaryChange={(secondaryColor) => {
+                  setTheme((prev) => ({ ...prev, secondaryColor }));
+                  showInPreview('menu', true);
+                }}
+                onRadiusChange={(borderRadius) => {
+                  setTheme((prev) => ({ ...prev, borderRadius }));
+                  if (previewView === 'closed') showInPreview('menu');
+                }}
+                onDiscard={() => setTheme(savedTheme)}
+                onSave={() => saveTheme(theme)}
+              />
+            </TabsContent>
+
+            <TabsContent value='code' className='mt-6'>
+              <Card className='p-5 sm:p-6'>
+                <h2 className='font-medium'>Add the form to your site</h2>
+                <p className='mb-5 mt-1 max-w-prose text-pretty text-sm text-muted-foreground'>
+                  Paste this before the closing body tag on every page where the
+                  form should appear.
+                </p>
+                <CodeSnippet code={embedCode} />
+              </Card>
+            </TabsContent>
+          </Tabs>
+
+          <div className='hidden lg:block'>
+            <section aria-label='Form preview' className='sticky top-36'>
+              {preview('h-[min(42rem,calc(100svh-10.5rem))]')}
+            </section>
+          </div>
+        </div>
+      </PageShell>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className='max-h-[85svh] max-w-md overflow-y-auto p-4 sm:p-6'>
+          <DialogHeader>
+            <DialogTitle>Preview</DialogTitle>
+            <DialogDescription>
+              Tap a section to see its form.
+            </DialogDescription>
+          </DialogHeader>
+          {preview('h-[60svh]')}
         </DialogContent>
       </Dialog>
 
-      {/* Mobile Preview Button */}
-      <div className='fixed bottom-6 right-6 lg:hidden'>
-        <Button
-          onClick={() => setShowPreview(true)}
-          size='lg'
-          className='rounded-full shadow-lg'
-        >
-          <Eye className='h-4 w-4 mr-2' />
-          Preview
-        </Button>
-      </div>
-    </div>
+      <ConfirmDialog
+        open={confirmPublishOpen}
+        onOpenChange={setConfirmPublishOpen}
+        title={`Delete ${answersAtRisk} collected ${answersAtRisk === 1 ? 'answer' : 'answers'}?`}
+        description='You removed fields that people have already answered. Publishing permanently deletes the answers to those fields. Answers to every other field are kept. To save a copy first, export your responses from Insight.'
+        confirmLabel='Delete answers and publish'
+        onConfirm={() => publish(true)}
+      />
+    </>
   );
 }

@@ -1,21 +1,23 @@
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { AppSidebar } from '@/components/app-sidebar';
 import DynamicBreadcrumb from '@/components/ui/dynamic-breadcrumb';
-import { ClerkProvider } from '@clerk/nextjs';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider>
-      <SidebarProvider>
-        <AppSidebar />
-        <main className='w-screen'>
-          <div className='flex flex-row items-center gap-4 ml-2  w-full'>
-            <SidebarTrigger />
-            <DynamicBreadcrumb />
+    <SidebarProvider>
+      <AppSidebar />
+      <div className='flex app-glow min-w-0 flex-1 flex-col'>
+        <header className='sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 bg-gradient-to-b from-background from-60% to-transparent px-4 sm:px-6'>
+          <SidebarTrigger className='-ml-2' />
+          <DynamicBreadcrumb />
+          {/* Page-wide actions go here, before the theme switch. */}
+          <div className='ml-auto flex items-center gap-1'>
+            <ThemeToggle />
           </div>
-          {children}
-        </main>
-      </SidebarProvider>
-    </ClerkProvider>
+        </header>
+        <main className='flex-1'>{children}</main>
+      </div>
+    </SidebarProvider>
   );
 }

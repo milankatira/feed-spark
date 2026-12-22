@@ -36,30 +36,29 @@ export default function SubscriptionUsage({
   };
 
   return (
-    <div className='grid gap-6 md:grid-cols-2'>
+    <div className='grid gap-4 md:grid-cols-2'>
       <Card className='p-6'>
-        <h3 className='font-semibold mb-4'>Response Usage</h3>
+        <h2 className='mb-4 font-semibold'>Responses</h2>
         <div className='space-y-4'>
           <Progress
+            aria-label='Responses used'
             value={getUsagePercentage(usage.responses, usage.maxResponses)}
           />
-          <p className='text-sm text-muted-foreground'>
-            {usage.responses} /{' '}
-            {usage.maxResponses === 'unlimited' ? '∞' : usage.maxResponses}{' '}
-            responses
+          <p className='text-sm tabular-nums text-muted-foreground'>
+            {usage.maxResponses === 'unlimited'
+              ? `${usage.responses} responses, no limit`
+              : `${usage.responses} of ${usage.maxResponses} responses`}
           </p>
           {isNearLimit(usage.responses, usage.maxResponses) && (
             <Alert variant='default'>
               <AlertTriangle className='h-4 w-4' />
-              <AlertTitle>Approaching Limit</AlertTitle>
+              <AlertTitle>Close to your response limit</AlertTitle>
               <AlertDescription>
-                {` You're close to your monthly response limit. Consider upgrading
-                to continue collecting feedback.`}
-                <Link href='#pricing'>
-                  <Button variant='link' className='p-0 h-auto font-normal'>
-                    View Plans →
-                  </Button>
-                </Link>
+                You are close to your monthly response limit. Upgrade to keep
+                collecting feedback.{' '}
+                <Button asChild variant='link' className='h-auto p-0'>
+                  <Link href='#pricing'>View plans</Link>
+                </Button>
               </AlertDescription>
             </Alert>
           )}
@@ -67,25 +66,26 @@ export default function SubscriptionUsage({
       </Card>
 
       <Card className='p-6'>
-        <h3 className='font-semibold mb-4'>Active Forms</h3>
+        <h2 className='mb-4 font-semibold'>Active forms</h2>
         <div className='space-y-4'>
-          <Progress value={getUsagePercentage(usage.forms, usage.maxForms)} />
-          <p className='text-sm text-muted-foreground'>
-            {usage.forms} /{' '}
-            {usage.maxForms === 'unlimited' ? '∞' : usage.maxForms} forms
+          <Progress
+            aria-label='Forms used'
+            value={getUsagePercentage(usage.forms, usage.maxForms)}
+          />
+          <p className='text-sm tabular-nums text-muted-foreground'>
+            {usage.maxForms === 'unlimited'
+              ? `${usage.forms} forms, no limit`
+              : `${usage.forms} of ${usage.maxForms} forms`}
           </p>
           {isNearLimit(usage.forms, usage.maxForms) && (
             <Alert variant='default'>
               <AlertTriangle className='h-4 w-4' />
-              <AlertTitle>Form Limit</AlertTitle>
+              <AlertTitle>Close to your form limit</AlertTitle>
               <AlertDescription>
-                {` You're reaching your form limit. Upgrade to create more feedback
-                forms.`}
-                <Link href='#pricing'>
-                  <Button variant='link' className='p-0 h-auto font-normal'>
-                    View Plans →
-                  </Button>
-                </Link>
+                You are close to your form limit. Upgrade to create more forms.{' '}
+                <Button asChild variant='link' className='h-auto p-0'>
+                  <Link href='#pricing'>View plans</Link>
+                </Button>
               </AlertDescription>
             </Alert>
           )}

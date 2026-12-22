@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -14,70 +10,89 @@ body {
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    /* Light: cool white and navy ink. Dark: deep navy. */
+    --background: 225 60% 99%;
+    --foreground: 233 45% 11%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 233 45% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
+    --popover-foreground: 233 45% 11%;
+    --primary: 233 60% 10%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 226 36% 95%;
+    --secondary-foreground: 233 45% 11%;
+    --muted: 226 36% 95%;
+    --muted-foreground: 230 14% 40%;
+    --accent: 226 44% 94%;
+    --accent-foreground: 233 45% 11%;
+    --brand: 221 83% 53%;
+    --brand-foreground: 0 0% 100%;
+    /* The two light colors that go with the brand blue. */
+    --sky: 202 90% 46%;
+    --spark: 20 90% 42%;
+    /* Spark for lines and shapes, where it can be brighter than text. */
+    --ember: 26 96% 56%;
+    /* Where chart lines end. Blue into orange turns brown on white. */
+    --line-end: 196 92% 58%;
+    --shade: 230 60% 30% / 0.22;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 10% 3.9%;
+    --border: 228 28% 90%;
+    --input: 228 22% 84%;
+    --ring: 221 83% 53%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --radius: 0.75rem;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --sidebar-background: 226 50% 97.5%;
+    --sidebar-foreground: 232 20% 32%;
+    --sidebar-primary: 233 60% 10%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 226 44% 92%;
+    --sidebar-accent-foreground: 233 45% 11%;
+    --sidebar-border: 228 28% 90%;
+    --sidebar-ring: 221 83% 53%;
   }
   @layer base {
     .dark {
-      --background: 0 0% 5%; /* #0D0D0D */
-      --foreground: 0 0% 90%; /* #E5E5E5 */
-      --card: 0 0% 8%; /* #141414 */
-      --card-foreground: 0 0% 90%;
-      --popover: 0 0% 8%;
-      --popover-foreground: 0 0% 90%;
-      --primary: 0 0% 100%; /* Pure White for Key Text */
-      --primary-foreground: 0 0% 10%; /* Dark for Contrast */
-      --secondary: 0 0% 12%; /* #161616 */
-      --secondary-foreground: 0 0% 85%;
-      --muted: 0 0% 15%; /* #222 */
-      --muted-foreground: 0 0% 65%;
-      --accent: 0 0% 12%;
-      --accent-foreground: 0 0% 85%;
-      --destructive: 0 0% 25%;
-      --destructive-foreground: 0 0% 95%;
-      --border: 0 0% 15%;
-      --input: 0 0% 12%;
-      --ring: 0 0% 35%;
-      --radius: 0.5rem;
-      --sidebar-background: 0 0% 7%;
-      --sidebar-foreground: 0 0% 85%;
+      --background: 233 100% 5%;
+      --foreground: 225 40% 97%;
+      --card: 231 62% 8%;
+      --card-foreground: 225 40% 97%;
+      --popover: 231 55% 10%;
+      --popover-foreground: 225 40% 97%;
+      --primary: 0 0% 100%;
+      --primary-foreground: 233 100% 5%;
+      --secondary: 230 40% 15%;
+      --secondary-foreground: 225 40% 97%;
+      --muted: 230 40% 14%;
+      --muted-foreground: 227 24% 73%;
+      --accent: 230 40% 16%;
+      --accent-foreground: 225 40% 97%;
+      --brand: 221 90% 57%;
+      --brand-foreground: 0 0% 100%;
+      --sky: 200 95% 72%;
+      --spark: 28 95% 68%;
+      --ember: 28 95% 68%;
+      --line-end: 28 95% 68%;
+      --shade: 233 100% 3%;
+      --destructive: 0 72% 45%;
+      --destructive-foreground: 0 0% 98%;
+      --border: 230 38% 18%;
+      --input: 230 34% 24%;
+      --ring: 213 94% 72%;
+      --sidebar-background: 232 80% 6%;
+      --sidebar-foreground: 227 24% 76%;
       --sidebar-primary: 0 0% 100%;
-      --sidebar-primary-foreground: 0 0% 10%;
-      --sidebar-accent: 0 0% 12%;
-      --sidebar-accent-foreground: 0 0% 85%;
-      --sidebar-border: 0 0% 10%;
-      --sidebar-ring: 0 0% 30%;
+      --sidebar-primary-foreground: 233 100% 5%;
+      --sidebar-accent: 230 40% 15%;
+      --sidebar-accent-foreground: 225 40% 97%;
+      --sidebar-border: 230 38% 15%;
+      --sidebar-ring: 213 94% 72%;
       --chart-1: 220 70% 50%;
       --chart-2: 160 60% 45%;
       --chart-3: 30 80% 55%;
@@ -113,4 +128,138 @@ body {
 
 .cl-internal-1dauvpw {
   display: none;
+}
+
+/* Fills the overscroll area too. */
+html {
+  background: hsl(var(--background));
+}
+
+/* A faint light behind the top of every dashboard page. */
+.app-glow {
+  background: radial-gradient(
+      64rem 22rem at 50% -4rem,
+      hsl(var(--brand) / 0.12),
+      transparent
+    )
+    no-repeat;
+}
+
+/* The main buttons glow, and white ones stay white rather than turn gray. */
+@media (hover: hover) {
+  .landing a.bg-primary:hover {
+    background-color: hsl(var(--primary));
+    box-shadow: 0 0 32px hsl(var(--ring) / 0.45);
+  }
+}
+
+/* The visitor's own site inside the demo, bright against the dark page. */
+.dark .paper {
+  color-scheme: light;
+  --background: 0 0% 100%;
+  --foreground: 233 45% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 233 45% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 233 45% 12%;
+  --muted: 228 30% 95%;
+  --muted-foreground: 230 12% 42%;
+  --accent: 228 40% 95%;
+  --accent-foreground: 233 45% 12%;
+  --primary: 233 45% 12%;
+  --primary-foreground: 0 0% 100%;
+  --border: 228 24% 89%;
+  --input: 228 20% 84%;
+  --ring: 221 90% 50%;
+}
+
+/* Seen until the WebGL ribbon starts, and instead of it without WebGL. */
+.aurora:not([data-live]) {
+  background: radial-gradient(
+      ellipse 45% 22% at 30% 50%,
+      hsl(221 90% 57% / 0.6),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 40% 18% at 72% 46%,
+      hsl(28 95% 62% / 0.45),
+      transparent
+    );
+}
+
+/* A lit top edge, so cards read as surfaces. */
+.spotlight {
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.07);
+}
+
+.spotlight::before,
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+
+.spotlight::before {
+  background: radial-gradient(
+    420px circle at var(--x, 50%) var(--y, 0%),
+    hsl(var(--brand) / 0.14),
+    transparent 70%
+  );
+}
+
+/* Only the 1px ring is painted, so the border itself lights up. */
+.spotlight::after {
+  padding: 1px;
+  background: radial-gradient(
+    320px circle at var(--x, 50%) var(--y, 0%),
+    hsl(var(--ember)),
+    hsl(var(--ring) / 0.8) 40%,
+    transparent 75%
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+@media (hover: hover) {
+  .spotlight:hover::before,
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Lenis eases the scroll itself, so the browser must not as well. */
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+html:not(.lenis) {
+  scroll-behavior: smooth;
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+::selection {
+  background: hsl(var(--brand) / 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

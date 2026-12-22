@@ -1,8 +1,14 @@
 'use server';
 
 import { defaultSections } from '@/constant/defaultData';
+import { requireFeedback, requireSection } from '@/lib/ownership';
 import prisma from '@/lib/prisma';
-import { FeedbackWithDetails, SectionData, ThemeData } from '@/types/feedback';
+import {
+  publishForm,
+  type PublishResult,
+  type PublishSection,
+} from '@/lib/publish-form';
+import { FeedbackWithDetails, ThemeData } from '@/types/feedback';
 import { Feedback, Theme } from '@prisma/client';
 import { ObjectId } from 'mongodb';
 import { fetchCurrentUser } from './auth.action';
@@ -87,16 +93,7 @@ export async function updateFeedbackTheme(
   themeData: ThemeData
 ): Promise<Theme> {
   try {
-    const validFeedbackId = new ObjectId(feedbackId.trim());
-
-    const feedback = await prisma.feedback.findUnique({
-      where: { id: validFeedbackId.toString() },
-      include: { theme: true },
-    });
-
-    if (!feedback) {
-      throw new Error('Feedback not found.');
-    }
+    const feedback = await requireFeedback(feedbackId);
 
     let theme: Theme;
 
@@ -119,7 +116,7 @@ export async function updateFeedbackTheme(
       });
 
       await prisma.feedback.update({
-        where: { id: validFeedbackId.toString() },
+        where: { id: feedback.id },
         data: { themeId: theme.id },
       });
     }
@@ -133,23 +130,14 @@ export async function updateFeedbackTheme(
 
 export async function getFeedbackTheme(feedbackId: string) {
   try {
-    // Validate the Feedback ID
-    const validFeedbackId = new ObjectId(feedbackId.trim());
+    const { id } = await requireFeedback(feedbackId);
 
-    // Fetch the Feedback with the related Theme
     const feedback = await prisma.feedback.findUnique({
-      where: { id: validFeedbackId.toString() },
-      include: {
-        theme: true, // Include the related theme
-      },
+      where: { id },
+      include: { theme: true },
     });
 
-    // If no feedback or no theme is found, handle it gracefully
-    if (!feedback) {
-      throw new Error('Feedback not found.');
-    }
-
-    if (!feedback.theme) {
+    if (!feedback?.theme) {
       throw new Error('No theme associated with this feedback.');
     }
 
@@ -161,89 +149,28 @@ export async function getFeedbackTheme(feedbackId: string) {
   }
 }
 
+/**
+ * Publishes the editor's version of a form. If that would delete collected
+ * answers, nothing is saved until it is called again with `deleteAnswers`.
+ */
 export async function updateFeedbackFormFields(
   feedbackId: string,
-  sections: SectionData[]
-): Promise<{ message: string }> {
+  sections: PublishSection[],
+  deleteAnswers: boolean = false
+): Promise<PublishResult> {
   try {
-    const user = await fetchCurrentUser();
-    const validUserId = new ObjectId(user.id.trim());
-    // ✅ Validate Feedback ID
-    if (!feedbackId || !ObjectId.isValid(feedbackId.trim())) {
-      throw new Error('Invalid feedback ID provided.');
-    }
+    const feedback = await requireFeedback(feedbackId);
 
-    const validFeedbackId = new ObjectId(feedbackId.trim());
-
-    // ✅ 1. Find all sections for the feedback
-    const existingSections = await prisma.section.findMany({
-      where: { feedbackId: validFeedbackId.toString() },
-      select: { id: true },
-    });
-
-    const sectionIds = existingSections.map((section) => section.id);
-
-    // ✅ 2. Manually delete form fields linked to the sections
-    if (sectionIds.length > 0) {
-      const formFieldIds = await prisma.formField
-        .findMany({
-          where: { sectionId: { in: sectionIds } },
-          select: { id: true },
-        })
-        .then((fields) => fields.map((f) => f.id));
-
-      await prisma.response.deleteMany({
-        where: {
-          formFieldId: {
-            in: await prisma.formField
-              .findMany({
-                where: { sectionId: { in: sectionIds } },
-                select: { id: true },
-              })
-              .then((fields) => fields.map((f) => f.id)),
-          },
-        },
-      });
-
-      await prisma.guestUser.deleteMany({
-        where: {
-          formFieldId: { in: formFieldIds },
-        },
-      });
-
-      await prisma.formField.deleteMany({
-        where: { sectionId: { in: sectionIds } },
-      });
-
-      // ✅ 3. Delete the sections
-      await prisma.section.deleteMany({
-        where: { id: { in: sectionIds } },
-      });
-    }
-
-    // ✅ 4. Create new sections and form fields
-    for (const section of sections) {
-      await prisma.section.create({
-        data: {
-          userId: validUserId.toString(),
-          title: section.title,
-          description: section.description,
-          enabled: section.enabled,
-          feedbackId: validFeedbackId.toString(),
-          formFields: {
-            create: section.fields.map((field) => ({
-              label: field.label,
-              type: field.type,
-              placeholder: field.type === 'URL' ? null : field.placeholder,
-              url: field.type === 'URL' ? field.url : null,
-              required: field.required ?? false,
-            })),
-          },
-        },
-      });
-    }
-
-    return { message: 'Feedback form fields updated successfully.' };
+    return await prisma.$transaction(
+      (tx) =>
+        publishForm(tx, {
+          feedbackId: feedback.id,
+          userId: feedback.userId,
+          sections,
+          deleteAnswers: deleteAnswers === true,
+        }),
+      { timeout: 20000 }
+    );
   } catch (error) {
     console.error('Error updating feedback form fields:', error);
     throw new Error('Failed to update feedback form fields.');
@@ -254,16 +181,11 @@ export async function getFeedbackFormById(
   feedbackId: string
 ): Promise<FeedbackWithDetails> {
   try {
-    // ✅ Validate Feedback ID
-    if (!feedbackId || !ObjectId.isValid(feedbackId.trim())) {
-      throw new Error('Invalid feedback ID.');
-    }
-
-    const validFeedbackId = new ObjectId(feedbackId.trim());
+    const { id } = await requireFeedback(feedbackId);
 
     // ✅ Fetch Feedback with Sections and FormFields
     const feedbackForm = await prisma.feedback.findUnique({
-      where: { id: validFeedbackId.toString() },
+      where: { id },
       include: {
         sections: {
           include: {
@@ -293,12 +215,11 @@ export async function deleteFeedback(
   feedbackId: string
 ): Promise<{ success: boolean; message: string }> {
   try {
-    // Validate and format the feedback ID
-    const validFeedbackId = new ObjectId(feedbackId.trim());
+    const { id } = await requireFeedback(feedbackId);
 
     // Fetch the feedback with related data
     const feedback = await prisma.feedback.findUnique({
-      where: { id: validFeedbackId.toString() },
+      where: { id },
       include: {
         sections: {
           include: {
@@ -354,7 +275,7 @@ export async function deleteFeedback(
 
       // 3. Delete all submissions related to feedback
       await transaction.submission.deleteMany({
-        where: { feedbackId: validFeedbackId.toString() },
+        where: { feedbackId: id },
       });
 
       // 4. Delete all form fields related to sections
@@ -368,7 +289,7 @@ export async function deleteFeedback(
 
       // 5. Delete all sections related to feedback
       await transaction.section.deleteMany({
-        where: { feedbackId: validFeedbackId.toString() },
+        where: { feedbackId: id },
       });
 
       // 6. Delete the theme if associated with feedback
@@ -380,7 +301,7 @@ export async function deleteFeedback(
 
       // 7. Finally, delete the feedback itself
       await transaction.feedback.delete({
-        where: { id: validFeedbackId.toString() },
+        where: { id },
       });
     });
 
@@ -395,9 +316,10 @@ export async function deleteFeedback(
 }
 export async function fetchFieldsBySectionId(sectionId: string) {
   try {
+    const section = await requireSection(sectionId);
     const fields = await prisma.formField.findMany({
       where: {
-        sectionId: sectionId,
+        sectionId: section.id,
       },
       select: {
         id: true,
@@ -449,14 +371,21 @@ export async function fetchCampaignsWithSections() {
 
 export async function fetchFeedbackMetrics() {
   try {
+    const user = await fetchCurrentUser();
+
     // Fetch total feedback count
-    const totalFeedbackCount = await prisma.feedback.count();
+    const totalFeedbackCount = await prisma.feedback.count({
+      where: { userId: user.id },
+    });
 
     // Fetch total ratings and calculate average rating
     const ratingStats = await prisma.response.groupBy({
       by: ['answer'],
       _count: { answer: true },
-      where: { formField: { type: 'RATING' } },
+      where: {
+        formField: { type: 'RATING' },
+        section: { feedback: { userId: user.id } },
+      },
     });
 
     const totalRatings = ratingStats.reduce(

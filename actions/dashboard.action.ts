@@ -1,5 +1,6 @@
 'use server';
 
+import { parseId } from '@/lib/ownership';
 import prisma from '@/lib/prisma';
 import { fetchCurrentUser } from './auth.action';
 
@@ -55,8 +56,9 @@ export async function fetchAuthorizedOrigins() {
 
 export async function deleteAuthorizedOrigin(originId: string) {
   try {
+    const auth = await fetchCurrentUser();
     await prisma.authorizedOrigin.delete({
-      where: { id: originId },
+      where: { id: parseId(originId), userId: auth.id },
     });
     return true;
   } catch (error) {

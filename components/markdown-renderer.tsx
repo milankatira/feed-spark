@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneDark } from 'react-syntax-highlighter/dist/cjs/styles/prism';
@@ -42,33 +42,47 @@ interface CodeBlockProps {
 }
 
 const CodeBlock: React.FC<CodeBlockProps> = ({ language, value }) => {
-  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setStatus('copied');
     } catch (error) {
       console.error('Failed to copy code:', error);
+      setStatus('failed');
     }
+    clearTimeout(resetTimer.current);
+    resetTimer.current = setTimeout(() => setStatus('idle'), 2000);
   };
 
   return (
-    <div className='relative group rounded-lg bg-[#282c34] p-4'>
-      <button
-        onClick={handleCopy}
-        className='absolute top-4 right-4 opacity-0 group-hover:opacity-100 text-white p-1.5 rounded-md bg-gray-700 hover:bg-gray-600 transition-all duration-200'
-        title='Copy to clipboard'
-      >
-        {copied ? (
-          <Check className='w-4 h-4 text-green-400' />
-        ) : (
-          <Copy className='w-4 h-4' />
-        )}
-      </button>
-
-      <div className='text-xs text-gray-400 mb-2 font-mono'>{language}</div>
+    <div className='rounded-lg bg-[#282c34] p-4'>
+      <div className='mb-3 flex items-center justify-between gap-4'>
+        <span className='font-mono text-xs text-gray-300'>{language}</span>
+        <div className='flex items-center gap-2'>
+          <span role='status' className='text-xs text-gray-200'>
+            {status === 'copied' && 'Copied'}
+            {status === 'failed' && 'Copy failed. Select the code instead.'}
+          </span>
+          <button
+            type='button'
+            onClick={handleCopy}
+            aria-label='Copy code'
+            title='Copy code'
+            className='flex size-9 shrink-0 items-center justify-center rounded-md bg-gray-700 text-white transition-colors hover:bg-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white'
+          >
+            {status === 'copied' ? (
+              <Check className='size-4 text-green-400' aria-hidden='true' />
+            ) : (
+              <Copy className='size-4' aria-hidden='true' />
+            )}
+          </button>
+        </div>
+      </div>
 
       <SyntaxHighlighter
         language={language}

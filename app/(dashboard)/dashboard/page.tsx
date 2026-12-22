@@ -1,253 +1,263 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Globe, Plus, Trash2, AlertCircle, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { useCallback, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { AlertCircle, Globe, Loader2, Plus, Trash2 } from 'lucide-react';
 import {
   fetchAuthorizedOrigins,
   addAuthorizedOrigin,
   deleteAuthorizedOrigin,
 } from '@/actions/dashboard.action';
-import FeedbackDialog from '@/components/Feedback/feedback-dialog';
-import { useRouter } from 'next/navigation';
-import { useToast } from '@/hooks/use-toast';
 import { syncUserInDb } from '@/actions/auth.action';
+import FeedbackDialog from '@/components/Feedback/feedback-dialog';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { EmptyState } from '@/components/empty-state';
+import { PageHeader, PageShell } from '@/components/page-header';
+import { Button } from '@/components/ui/button';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useToast } from '@/hooks/use-toast';
 
-export default function GetStartedPage() {
+type Origin = Awaited<ReturnType<typeof fetchAuthorizedOrigins>>[number];
+
+/** Returns the scheme, host and port of a web address, or null if invalid. */
+const parseOrigin = (value: string) => {
+  try {
+    const url = new URL(value.trim());
+    return ['http:', 'https:'].includes(url.protocol) ? url.origin : null;
+  } catch {
+    return null;
+  }
+};
+
+export default function DashboardPage() {
   const { toast } = useToast();
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
-  const [isAdding, setIsAdding] = useState(false);
-  const [isDeleting, setIsDeleting] = useState<string | null>(null);
-  const [origins, setOrigins] = useState<
-    {
-      id: string;
-      userId: string;
-      createdAt: Date;
-      updatedAt: Date;
-      origin: string;
-    }[]
-  >([]);
+  const [origins, setOrigins] = useState<Origin[]>([]);
+  const [status, setStatus] = useState<'loading' | 'error' | 'ready'>(
+    'loading'
+  );
   const [newOrigin, setNewOrigin] = useState('');
   const [error, setError] = useState('');
-  const [open, setOpen] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
+  const [originToDelete, setOriginToDelete] = useState<Origin | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const loadOrigins = useCallback(async () => {
+    setStatus('loading');
+    try {
+      // A new account has no database user until this finishes.
+      await syncUserInDb();
+      setOrigins(await fetchAuthorizedOrigins());
+      setStatus('ready');
+    } catch (err) {
+      console.error('Error loading origins:', err);
+      setStatus('error');
+    }
+  }, []);
 
   useEffect(() => {
-    const loadOrigins = async () => {
-      try {
-        setIsLoading(true);
-        const data = await fetchAuthorizedOrigins();
-        setOrigins(data);
-        // eslint-disable-next-line @typescript-eslint/ban-ts-comment, @typescript-eslint/no-unused-vars
-      } catch (err) {
-        toast({
-          title: 'Error Loading Origins',
-          description: 'Failed to load authorized origins. Please try again.',
-          variant: 'destructive',
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    syncUserInDb();
     loadOrigins();
-  }, [toast]);
+  }, [loadOrigins]);
 
-  const handleAddOrigin = async () => {
-    if (!newOrigin.trim()) {
-      setError('Origin URL is required');
+  const handleAddOrigin = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isAdding) return;
+
+    const origin = parseOrigin(newOrigin);
+    if (!origin) {
+      setError('Enter a full address that starts with https:// or http://.');
+      return;
+    }
+    if (origins.some((item) => item.origin === origin)) {
+      setError(`${origin} is already in your list.`);
       return;
     }
 
+    setError('');
+    setIsAdding(true);
     try {
-      setIsAdding(true);
-      setError('');
-      const newEntry = await addAuthorizedOrigin(newOrigin);
-      setOrigins([...origins, newEntry]);
+      const entry = await addAuthorizedOrigin(origin);
+      setOrigins((current) => [...current, entry]);
       setNewOrigin('');
-      setOpen(false);
-      toast({
-        title: 'Origin Added Successfully',
-        description: `${newOrigin} has been added to authorized origins.`,
-      });
+      toast({ title: 'Origin added', description: origin });
     } catch (err) {
-      setNewOrigin('');
-      const errorMessage =
-        err instanceof Error ? err.message : 'Failed to add origin';
-      setError(errorMessage);
-      toast({
-        title: 'Error Adding Origin',
-        description: errorMessage,
-        variant: 'destructive',
-      });
+      console.error('Error adding origin:', err);
+      setError('Could not add this origin. Please try again.');
     } finally {
       setIsAdding(false);
     }
   };
 
-  const handleDeleteOrigin = async (originId: string) => {
+  const handleDeleteOrigin = async () => {
+    if (!originToDelete) return;
     try {
-      setIsDeleting(originId);
-      await deleteAuthorizedOrigin(originId);
-      setOrigins(origins.filter((origin) => origin.id !== originId));
-      toast({
-        title: 'Origin Deleted',
-        description: 'The origin has been removed successfully.',
-      });
-      // eslint-disable-next-line @typescript-eslint/ban-ts-comment, @typescript-eslint/no-unused-vars
+      await deleteAuthorizedOrigin(originToDelete.id);
+      setOrigins((current) =>
+        current.filter((item) => item.id !== originToDelete.id)
+      );
+      toast({ title: 'Origin removed', description: originToDelete.origin });
     } catch (err) {
+      console.error('Error deleting origin:', err);
       toast({
-        title: 'Error Deleting Origin',
-        description: 'Failed to delete the origin. Please try again.',
+        title: 'Could not remove the origin',
+        description: 'It is still in your list. Please try again.',
         variant: 'destructive',
       });
-    } finally {
-      setIsDeleting(null);
     }
   };
 
   return (
-    <div className='p-8 min-h-screen bg-gradient-to-b from-background to-background/95 space-y-12'>
-      <div className='rounded-2xl bg-gradient-to-br from-primary/5 to-primary/10 p-12 space-y-6 border shadow-lg'>
-        <div className='max-w-2xl space-y-4'>
-          <h1 className='text-4xl font-bold tracking-tight bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent'>
-            Collect Feedback Easily
-          </h1>
-          <p className='text-xl text-muted-foreground leading-relaxed'>
-            Create feedback forms in minutes to understand user needs and drive
-            improvements for your product.
-          </p>
-          <FeedbackDialog
-            onSuccess={(data: { id: string }) => router.push(`/feedback/${data.id}`)}
-          >
-            <Button size='lg' className='mt-4'>
-              <Plus className='h-4 w-4 mr-2' />
-              Create Feedback Form
-            </Button>
-          </FeedbackDialog>
-        </div>
-      </div>
+    <PageShell>
+      <PageHeader
+        title='Dashboard'
+        description='Create a feedback form, then list the sites where you will use it.'
+      >
+        <FeedbackDialog
+          onSuccess={(data) => router.push(`/feedback/${data.id}`)}
+        >
+          <Button>
+            <Plus aria-hidden='true' />
+            Create form
+          </Button>
+        </FeedbackDialog>
+      </PageHeader>
 
-      <div className='space-y-6'>
-        <div className='flex items-center justify-between'>
-          <div className='space-y-1'>
-            <h2 className='text-2xl font-semibold tracking-tight'>
-              Manage JavaScript Origins
-            </h2>
-            <p className='text-muted-foreground'>
-              Add and manage authorized domains for your feedback forms
-            </p>
-          </div>
-          <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className='h-4 w-4 mr-2' />
-                Add Origin
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Add New Origin</DialogTitle>
-                <DialogDescription>
-                  Enter the origin URL to authorize for your feedback forms
-                </DialogDescription>
-              </DialogHeader>
-              <div className='space-y-4'>
-                <Input
-                  placeholder='https://example.com'
-                  value={newOrigin}
-                  onChange={(e) => setNewOrigin(e.target.value)}
-                />
-                {error && (
-                  <div className='flex items-center gap-2 text-destructive text-sm'>
-                    <AlertCircle className='h-4 w-4' />
-                    {error}
-                  </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Authorized origins</h2>
+          </CardTitle>
+          <CardDescription className='max-w-prose text-pretty'>
+            An origin is the first part of a site&apos;s address, such as
+            https://example.com.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className='space-y-6'>
+          <form onSubmit={handleAddOrigin} noValidate className='space-y-2'>
+            <Label htmlFor='new-origin'>Site address</Label>
+            <div className='flex flex-col gap-2 sm:flex-row'>
+              <Input
+                id='new-origin'
+                type='url'
+                inputMode='url'
+                autoComplete='url'
+                placeholder='https://example.com'
+                value={newOrigin}
+                onChange={(e) => {
+                  setNewOrigin(e.target.value);
+                  setError('');
+                }}
+                disabled={status !== 'ready'}
+                aria-invalid={!!error}
+                aria-describedby={error ? 'new-origin-error' : undefined}
+                className='sm:max-w-md'
+              />
+              <Button
+                type='submit'
+                variant='outline'
+                disabled={isAdding || status !== 'ready'}
+              >
+                {isAdding ? (
+                  <Loader2 className='animate-spin' aria-hidden='true' />
+                ) : (
+                  <Plus aria-hidden='true' />
                 )}
-              </div>
-              <DialogFooter>
-                <Button onClick={handleAddOrigin} disabled={isAdding}>
-                  {isAdding ? (
-                    <Loader2 className='h-4 w-4 animate-spin mr-2' />
-                  ) : (
-                    'Add Origin'
-                  )}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </div>
-
-        <Card className='border shadow-md'>
-          <CardHeader>
-            <CardTitle className='flex items-center gap-2'>
-              <Globe className='h-5 w-5 text-primary' />
-              Authorized JavaScript Origins
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className='space-y-3'>
-              {isLoading ? (
-                <div className='flex items-center justify-center p-8'>
-                  <Loader2 className='h-8 w-8 animate-spin text-primary' />
-                </div>
-              ) : origins.length > 0 ? (
-                origins.map((origin, index) => (
-                  <div
-                    key={origin.id}
-                    className={cn(
-                      'group flex items-center justify-between p-3 rounded-lg border bg-card transition-colors',
-                      isDeleting === origin.id
-                        ? 'opacity-50'
-                        : 'hover:bg-accent/50'
-                    )}
-                  >
-                    <div className='flex items-center gap-3'>
-                      <span className='flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-medium'>
-                        {index + 1}
-                      </span>
-                      <span className='font-medium'>{origin.origin}</span>
-                    </div>
-                    <Button
-                      variant='ghost'
-                      size='sm'
-                      onClick={() => handleDeleteOrigin(origin.id)}
-                      disabled={isDeleting === origin.id}
-                      className={cn('transition-all')}
-                    >
-                      {isDeleting === origin.id ? (
-                        <Loader2 className='h-4 w-4 animate-spin ' />
-                      ) : (
-                        <Trash2 className='h-4 w-4' />
-                      )}
-                    </Button>
-                  </div>
-                ))
-              ) : (
-                <div className='flex flex-col items-center justify-center p-8 text-center rounded-lg border border-dashed'>
-                  <Globe className='h-8 w-8 text-muted-foreground mb-3' />
-                  <p className='text-muted-foreground'>No origins added yet</p>
-                  <p className='text-sm text-muted-foreground'>
-                    Add your first origin below to get started
-                  </p>
-                </div>
-              )}
+                {isAdding ? 'Adding…' : 'Add origin'}
+              </Button>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+            {error && (
+              <p
+                id='new-origin-error'
+                role='alert'
+                className='break-words text-sm text-destructive dark:text-red-400'
+              >
+                {error}
+              </p>
+            )}
+          </form>
+
+          {status === 'loading' && (
+            <div role='status' className='space-y-2'>
+              <span className='sr-only'>Loading origins</span>
+              {[0, 1, 2].map((item) => (
+                <Skeleton key={item} className='h-[54px] rounded-lg' />
+              ))}
+            </div>
+          )}
+
+          {status === 'error' && (
+            <EmptyState
+              icon={AlertCircle}
+              title='Could not load your origins'
+              description='Check your connection and try again.'
+            >
+              <Button variant='outline' onClick={loadOrigins}>
+                Try again
+              </Button>
+            </EmptyState>
+          )}
+
+          {status === 'ready' && origins.length === 0 && (
+            <EmptyState
+              icon={Globe}
+              title='No origins yet'
+              description='Add the address of the first site where you will show a form.'
+            />
+          )}
+
+          {status === 'ready' && origins.length > 0 && (
+            <ul className='divide-y rounded-lg border'>
+              {origins.map((origin) => (
+                <li
+                  key={origin.id}
+                  className='flex items-center gap-3 py-2 pl-4 pr-2'
+                >
+                  <Globe
+                    className='size-4 shrink-0 text-muted-foreground'
+                    aria-hidden='true'
+                  />
+                  <span
+                    className='min-w-0 flex-1 truncate text-sm font-medium'
+                    title={origin.origin}
+                  >
+                    {origin.origin}
+                  </span>
+                  <Button
+                    variant='ghost'
+                    size='icon'
+                    aria-label={`Remove ${origin.origin}`}
+                    className='shrink-0 text-muted-foreground'
+                    onClick={() => {
+                      setOriginToDelete(origin);
+                      setConfirmOpen(true);
+                    }}
+                  >
+                    <Trash2 aria-hidden='true' />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title='Remove this origin?'
+        description={`${originToDelete?.origin ?? 'This origin'} will be removed from your list. You can add it again later.`}
+        confirmLabel='Remove origin'
+        onConfirm={handleDeleteOrigin}
+      />
+    </PageShell>
   );
 }

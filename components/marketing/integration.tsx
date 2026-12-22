@@ -1,111 +1,148 @@
-import { cn } from '@/lib/utils';
-import { ArrowRightIcon } from 'lucide-react';
-import Link from 'next/link';
-import Container from '../global/container';
-import Icons from '../global/icons';
-import { Button } from '../ui/button';
-import Ripple from '../ui/ripple';
-import Images from '../global/images';
-import GradientText from '../ui/GradientText';
+'use client';
 
-const WORKFLOW_PLATFORMS = [
-  {
-    icon: Icons.discord,
-    position: 'left-3',
-    size: 'small',
-    iconSize: 'small',
-    className: ' flex',
-  },
-  { icon: Icons.slack, position: 'left-2', size: 'medium', iconSize: 'medium' },
-  {
-    icon: Icons.gmail,
-    position: 'right-2',
-    size: 'medium',
-    iconSize: 'medium',
-  },
+import { useEffect, useRef, useState } from 'react';
+import { Bug, Lightbulb, MessageSquare, Zap } from 'lucide-react';
+import { DiscordIcon } from '@/components/icons/DiscordIcon';
+import { GmailIcon } from '@/components/icons/GmailIcon';
+import { SlackIcon } from '@/components/icons/SlackIcon';
+import { PauseButton } from './pause-button';
+import { Accent, SectionHeading } from './heading';
+import { Reveal } from './reveal';
+
+const SOURCES = [
+  { icon: Bug, label: 'Bug report' },
+  { icon: Lightbulb, label: 'Feature request' },
+  { icon: MessageSquare, label: 'General feedback' },
+];
+const DESTINATIONS = [
+  { icon: SlackIcon, label: 'Slack' },
+  { icon: DiscordIcon, label: 'Discord' },
+  { icon: GmailIcon, label: 'Email' },
 ];
 
-const Integration = () => {
-  const getPositionClasses = (position: string) => {
-    switch (position) {
-      case 'left-3':
-        return '-translate-x-[285px]';
-      case 'left-2':
-        return '-translate-x-[210px]';
-      case 'right-2':
-        return 'translate-x-[210px]';
-      default:
-        return '';
-    }
-  };
+/** Seconds between one report setting off and the next. */
+const STEP = 1.4;
+/** Seconds a report takes to reach the hub. */
+const HOP = 0.85;
 
-  const getSizeClasses = (size: string) => {
-    switch (size) {
-      case 'medium':
-        return 'size-16';
-      case 'small':
-        return 'size-12';
-      default:
-        return 'size-16';
-    }
-  };
+/** Draws at real pixel size, because stretched lines distort their dashes. */
+function Wires({ side, paused }: { side: 'in' | 'out'; paused: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([{ contentRect }]) =>
+      setSize({ width: contentRect.width, height: contentRect.height })
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const { width, height } = size;
+  const middle = height / 2;
 
   return (
-    <div className='relative flex flex-col items-center justify-center w-full py-20'>
-      {/* Text Section */}
-      <div className='flex flex-col items-center text-center max-w-3xl mx-auto lg:absolute lg:top-1/4 inset-x-0 mt-12 lg:mt-0'>
-        <GradientText
-          className='text-2xl md:text-4xl lg:text-6xl font-heading font-semibold !leading-snug'
-          element='H2'
-        >
-          Workflow Integration
-        </GradientText>
-
-        <p className='text-base md:text-lg text-accent-foreground/80 mt-4'>
-          Seamlessly integrate with Discord, Slack, Gmail, and other tools to
-          streamline your workflow.
-        </p>
-      </div>
-
-      {/* CTA Button */}
-      <div className='flex flex-col items-center text-center max-w-3xl mx-auto lg:absolute lg:bottom-1/4 inset-x-0 z-20 mt-8 lg:mt-0'>
-        <Link href='#'>
-          <Button size='lg'>
-            See All Integrations
-            <ArrowRightIcon className='size-4' />
-          </Button>
-        </Link>
-      </div>
-
-      {/* Workflow Icons */}
-      <Container delay={0.3}>
-        <div className='relative hidden lg:flex items-center justify-center overflow-visible'>
-          <div className='absolute top-1/2 -translate-y-1/2 right-1/4 w-3/5 h-14 lg:h-20 bg-gradient-to-r from-blue-400 to-indigo-500 rounded-full -rotate-12 blur-[6.5rem] -z-10'></div>
-
-          <div className='relative flex h-dvh w-full flex-col items-center justify-center overflow-visible'>
-            <Ripple />
-          </div>
-
-          <div className='absolute z-20 flex items-center justify-center group'>
-            <Images.logo className='size-24 group-hover:scale-110 transition-all duration-500' />
-          </div>
-
-          {WORKFLOW_PLATFORMS.map((platform, index) => (
-            <div
-              key={index}
-              className={cn(
-                'absolute z-20 size-16 p-3 rounded-full flex items-center justify-center bg-gradient-to-b from-foreground/5 to-transparent shadow-xl shadow-black/10 backdrop-blur-lg transition-all duration-300 hover:scale-110',
-                getPositionClasses(platform.position),
-                getSizeClasses(platform.size),
-                platform.className
-              )}
-            >
-              <platform.icon />
-            </div>
-          ))}
-        </div>
-      </Container>
+    <div ref={ref} aria-hidden='true' className='relative'>
+      {width > 0 && (
+        <svg width={width} height={height} className='absolute inset-0'>
+          {[1, 3, 5].map((sixth, index) => {
+            const y = (height * sixth) / 6;
+            const [start, end] = side === 'in' ? [y, middle] : [middle, y];
+            const path = `M0,${start} C${width * 0.55},${start} ${width * 0.45},${end} ${width},${end}`;
+            return (
+              <g key={sixth} fill='none' strokeLinecap='round'>
+                <path d={path} stroke='hsl(var(--input))' strokeWidth='2' />
+                <path
+                  d={path}
+                  pathLength='100'
+                  stroke={
+                    side === 'in' ? 'hsl(var(--sky))' : 'hsl(var(--ember))'
+                  }
+                  strokeWidth='3'
+                  strokeDasharray='14 200'
+                  strokeDashoffset='16'
+                  className='animate-route-pulse motion-reduce:hidden'
+                  style={{
+                    animationDelay: `${index * STEP + (side === 'out' ? HOP : 0)}s`,
+                    animationPlayState: paused ? 'paused' : 'running',
+                  }}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      )}
     </div>
+  );
+}
+
+function Node({
+  icon: Icon,
+  label,
+}: (typeof SOURCES)[number] | (typeof DESTINATIONS)[number]) {
+  return (
+    <li className='my-2.5 flex h-14 items-center gap-3 rounded-xl border bg-card px-4 text-base font-medium text-card-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.07),0_8px_20px_-10px_hsl(var(--shade))] sm:my-4 sm:h-16 sm:px-5'>
+      <Icon className='size-5 shrink-0 text-muted-foreground' />
+      <span className='sr-only sm:not-sr-only sm:whitespace-nowrap'>
+        {label}
+      </span>
+    </li>
+  );
+}
+
+const Integration = () => {
+  const [paused, setPaused] = useState(false);
+
+  return (
+    <section id='integrations'>
+      <div className='mx-auto max-w-6xl px-4 py-24 sm:px-6 lg:py-32'>
+        <SectionHeading
+          title={
+            <>
+              Hear about it <Accent>where you already work</Accent>
+            </>
+          }
+        >
+          Choose the fields that matter and write the message. FeedSpark sends
+          it to Slack, Discord or email when a response comes in.
+        </SectionHeading>
+
+        <Reveal className='relative mt-10 lg:mt-14'>
+          <div className='grid grid-cols-[auto_1fr_auto_1fr_auto] items-stretch rounded-3xl border bg-card bg-[radial-gradient(ellipse_at_50%_50%,hsl(var(--brand)/0.22),transparent_60%)] px-4 py-10 sm:px-10 sm:py-12 lg:px-20 lg:py-16'>
+            <ul aria-label='Responses' className='grid grid-rows-3'>
+              {SOURCES.map((source) => (
+                <Node key={source.label} {...source} />
+              ))}
+            </ul>
+            <Wires side='in' paused={paused} />
+            <div className='flex items-center'>
+              <span className='flex size-16 items-center justify-center rounded-2xl border border-foreground/10 dark:border-white/20 bg-card text-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.15),0_0_90px_hsl(var(--brand)/0.6)] sm:size-24 sm:rounded-3xl'>
+                <Zap
+                  className='size-7 fill-current sm:size-10'
+                  strokeWidth={1.5}
+                  aria-hidden='true'
+                />
+                <span className='sr-only'>FeedSpark sends them to</span>
+              </span>
+            </div>
+            <Wires side='out' paused={paused} />
+            <ul aria-label='Alerts' className='grid grid-rows-3'>
+              {DESTINATIONS.map((destination) => (
+                <Node key={destination.label} {...destination} />
+              ))}
+            </ul>
+          </div>
+          <PauseButton
+            paused={paused}
+            onToggle={() => setPaused((prev) => !prev)}
+            label='diagram'
+            className='absolute bottom-1.5 right-1.5 text-muted-foreground hover:bg-accent'
+          />
+        </Reveal>
+      </div>
+    </section>
   );
 };
 

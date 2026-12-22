@@ -1,5 +1,6 @@
 'use server';
 
+import { requireFeedback, requireSection } from '@/lib/ownership';
 import prisma from '@/lib/prisma';
 import { fetchCurrentUser } from './auth.action';
 
@@ -15,14 +16,16 @@ export async function getUserFeedbacks() {
 }
 
 export async function getSubmissionCount(feedbackId: string) {
+  const { id } = await requireFeedback(feedbackId);
   return await prisma.submission.count({
-    where: { feedbackId },
+    where: { feedbackId: id },
   });
 }
 
 export async function getSectionsByFeedbackId(feedbackId: string) {
+  const { id } = await requireFeedback(feedbackId);
   return await prisma.section.findMany({
-    where: { feedbackId },
+    where: { feedbackId: id },
     select: {
       id: true,
       title: true,
@@ -39,12 +42,13 @@ export async function getResponsesBySectionId(
   page: number = 1, // Current page (default: 1)
   limit: number = 10 // Items per page (default: 10)
 ) {
+  const section = await requireSection(sectionId);
   const skip = (page - 1) * limit; // Calculate items to skip for the current page
 
   // Fetch total count of responses
   const totalCount = await prisma.response.count({
     where: {
-      sectionId,
+      sectionId: section.id,
       ...(startDate && endDate
         ? {
             createdAt: {
@@ -62,7 +66,7 @@ export async function getResponsesBySectionId(
   // Fetch paginated responses
   const responses = await prisma.response.findMany({
     where: {
-      sectionId,
+      sectionId: section.id,
       ...(startDate && endDate
         ? {
             createdAt: {
@@ -102,9 +106,10 @@ export async function getResponsesBySectionId(
 }
 
 export async function getLocationStats(feedbackId: string) {
+  const { id } = await requireFeedback(feedbackId);
   return await prisma.submission.groupBy({
     by: ['country'],
-    where: { feedbackId },
+    where: { feedbackId: id },
     _count: {
       country: true,
     },
@@ -112,9 +117,10 @@ export async function getLocationStats(feedbackId: string) {
 }
 
 export async function getRatingStatistics(feedbackId: string) {
+  const { id } = await requireFeedback(feedbackId);
   const ratings = await prisma.response.findMany({
     where: {
-      section: { feedbackId },
+      section: { feedbackId: id },
       formField: { type: 'RATING' },
     },
     select: { answer: true },
@@ -138,9 +144,10 @@ export async function getRatingStatistics(feedbackId: string) {
 }
 
 export async function calculateNPS(feedbackId: string) {
+  const { id } = await requireFeedback(feedbackId);
   const responses = await prisma.response.findMany({
     where: {
-      section: { feedbackId },
+      section: { feedbackId: id },
       formField: { type: 'RATING' },
     },
     select: { answer: true },
@@ -179,10 +186,11 @@ export async function getSubmissionsByDate(
   startDate: Date,
   endDate: Date
 ) {
+  const { id } = await requireFeedback(feedbackId);
   const pipeline = [
     {
       $match: {
-        feedbackId: { $oid: feedbackId },
+        feedbackId: { $oid: id },
         createdAt: {
           $gte: { $date: startDate.toISOString() },
           $lte: { $date: endDate.toISOString() },

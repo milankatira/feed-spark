@@ -1,64 +1,42 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import Link from 'next/link';
-import Container from '../global/container';
-import { Button } from '../ui/button';
-import Particles from '../ui/particles';
-import GradientText from '../ui/GradientText';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Aurora } from './aurora';
+import { Accent } from './heading';
+import { Reveal } from './reveal';
 
 const CTA = () => {
   return (
-    <div className='relative flex flex-col items-center justify-center w-full py-20'>
-      <Container className='py-20 max-w-6xl mx-auto'>
-        <div className='relative flex flex-col items-center justify-center py-12 lg:py-20 px-0 rounded-2xl lg:rounded-3xl bg-background/20 text-center border border-foreground/20 overflow-hidden'>
-          <Particles
-            refresh
-            ease={80}
-            quantity={80}
-            color='#d4d4d4'
-            className='hidden lg:block absolute inset-0 z-0'
-          />
-          <Particles
-            refresh
-            ease={80}
-            quantity={35}
-            color='#d4d4d4'
-            className='block lg:hidden absolute inset-0 z-0'
-          />
-
-          <motion.div
-            className='absolute -bottom-1/8 left-1/3 -translate-x-1/2 w-44 h-32 lg:h-52 lg:w-1/3 rounded-full blur-[5rem] lg:blur-[10rem] -z-10'
-            style={{
-              background:
-                'conic-gradient(from 0deg at 50% 50%, #a855f7 0deg, #3b82f6 180deg, #06b6d4 360deg)',
-            }}
-            animate={{
-              rotate: 360,
-            }}
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: 'linear',
-            }}
-          />
-
-          <GradientText
-            className='text-3xl md:text-5xl lg:text-6xl font-heading font-medium !leading-snug'
-            element='H2'
-          >
-            Understand Users Like Never Before
-          </GradientText>
-          <p className='text-sm md:text-lg text-center text-accent-foreground/80 max-w-2xl mx-auto mt-4'>
-            Empower your users, collect actionable insights, and optimize your
-            product to boost engagement and retention.
-          </p>
-          <Link href='/sign-in' className='mt-8'>
-            <Button size='lg'>Get Started Free</Button>
+    <section className='relative overflow-hidden py-32 lg:py-48'>
+      {/* The ribbon fades behind the words, so they stay readable. */}
+      <div className='absolute inset-0 [mask-image:radial-gradient(ellipse_50%_55%_at_50%_50%,rgb(0_0_0/0.18),black)]'>
+        <Aurora
+          offset={40}
+          className='absolute inset-0 opacity-90 [mask-image:linear-gradient(transparent,black_35%,black_65%,transparent)]'
+        />
+      </div>
+      <Reveal className='relative mx-auto max-w-5xl px-4 text-center sm:px-6'>
+        <h2 className='text-balance text-5xl font-bold leading-[1] tracking-[-0.04em] sm:text-7xl lg:text-[5.5rem]'>
+          Find out what <Accent>your users think</Accent>
+        </h2>
+        <p className='mx-auto mt-6 max-w-xl text-pretty text-lg sm:text-xl'>
+          Create your first form and add it to your site today.
+        </p>
+        <Button
+          asChild
+          size='lg'
+          className='group mt-9 h-12 w-full rounded-full px-8 text-base sm:w-auto'
+        >
+          <Link href='/sign-up'>
+            Start for free
+            <ArrowRight
+              aria-hidden='true'
+              className='transition-transform duration-200 ease-out-strong group-hover:translate-x-1'
+            />
           </Link>
-        </div>
-      </Container>
-    </div>
+        </Button>
+      </Reveal>
+    </section>
   );
 };
 
