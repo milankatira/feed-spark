@@ -2,16 +2,8 @@ import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 
 const publicRoutes = createRouteMatcher([
   '/',
-  '/api(.*)',
   '/sign-in(.*)',
   '/sign-up(.*)',
-  // Allow static files and images
-  '/_next/static/(.*)',
-  '/images/(.*)',
-  '/favicon.ico',
-  '/_next/static/(.*)',
-  '/images/(.*)',
-  '/api/webhook/(.*)',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
@@ -21,10 +13,9 @@ export default clerkMiddleware(async (auth, req) => {
 });
 
 export const config = {
+  // Pages only. Static files need no login check, and the API is public, so a
+  // check there would only slow the widget down.
   matcher: [
-    // Only allow the landing page ("/"), block everything else
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    // Explicitly block all routes except "/"
-    '/((?!^$).*)', // Match everything except the root path "/"
+    '/((?!api/|_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
   ],
 };
