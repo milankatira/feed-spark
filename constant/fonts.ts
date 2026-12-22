@@ -5,5 +5,5 @@ export const satoshi = localFont({
   weight: '300 900',
   style: 'normal',
   display: 'swap',
-  variable: '--font-sans',
+  variable: '--font-satoshi',
 });
