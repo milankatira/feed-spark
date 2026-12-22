@@ -126,9 +126,9 @@ function Trend() {
         <span
           aria-hidden='true'
           className={cn(
-            'absolute right-0 size-3 -translate-y-1/2 translate-x-1/2 rounded-full bg-[hsl(var(--ember))] ring-4 ring-[hsl(var(--ember)/0.25)] transition-[opacity,transform] duration-300 ease-out-strong',
+            'absolute right-0 size-3 -translate-y-1/2 translate-x-1/2 rounded-full bg-[hsl(var(--ember))] ring-4 ring-[hsl(var(--ember)/0.25)] transition-[opacity,transform,translate,scale,rotate] duration-300 ease-out-strong',
             inView
-              ? 'scale-100 opacity-100 delay-[1500ms]'
+              ? 'scale-100 opacity-100 delay-1500'
               : 'scale-0 opacity-0'
           )}
           style={{ top: `${(POINTS[POINTS.length - 1].y / 40) * 100}%` }}
@@ -177,7 +177,7 @@ function Score() {
             strokeDashoffset={100 - progress}
             className={cn(
               'transition-[stroke-dashoffset] ease-in-out-strong',
-              inView ? 'duration-[1400ms]' : 'opacity-0 duration-0'
+              inView ? 'duration-1400' : 'opacity-0 duration-0'
             )}
           />
         </svg>
@@ -232,7 +232,7 @@ function Ratings() {
             >
               <span
                 className={cn(
-                  'block h-full origin-left rounded-full bg-gradient-to-r from-brand to-sky',
+                  'block h-full origin-left rounded-full bg-linear-to-r from-brand to-sky',
                   GROW
                 )}
                 style={{
