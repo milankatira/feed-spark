@@ -22,7 +22,7 @@ export function PauseButton({
       onClick={onToggle}
       aria-label={`${paused ? 'Play' : 'Pause'} ${label}`}
       className={cn(
-        'flex size-11 items-center justify-center rounded-full transition-[background-color,transform] duration-150 ease-out-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:hidden',
+        'flex size-11 items-center justify-center rounded-full transition-[background-color,transform,translate,scale,rotate] duration-150 ease-out-strong focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring active:scale-95 motion-reduce:hidden',
         className
       )}
     >
