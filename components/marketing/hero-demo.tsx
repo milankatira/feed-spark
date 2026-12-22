@@ -152,7 +152,7 @@ function CustomerSite() {
           <span
             key={index}
             style={{ height: `${height}%` }}
-            className='flex-1 rounded-t bg-gradient-to-t from-brand/10 to-brand/25'
+            className='flex-1 rounded-t bg-linear-to-t from-brand/10 to-brand/25'
           />
         ))}
       </div>
@@ -246,7 +246,7 @@ function Panel({
   return (
     <div
       className={cn(
-        'absolute inset-0 p-4 transition-[opacity,transform] duration-300',
+        'absolute inset-0 p-4 transition-[opacity,transform,translate,scale,rotate] duration-300',
         EASE,
         show ? 'opacity-100' : 'translate-y-2 opacity-0',
         className
@@ -270,7 +270,7 @@ function DemoWidget({ scene }: { scene: Scene }) {
     >
       <div
         className={cn(
-          'relative h-[272px] w-full max-w-72 lg:w-72 origin-bottom-right overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl transition-[opacity,transform] duration-300 lg:origin-bottom-left',
+          'relative h-[272px] w-full max-w-72 lg:w-72 origin-bottom-right overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl transition-[opacity,transform,translate,scale,rotate] duration-300 lg:origin-bottom-left',
           EASE,
           open ? 'opacity-100' : 'translate-y-2 scale-95 opacity-0'
         )}
@@ -402,7 +402,7 @@ function Inbox({ scene }: { scene: Scene }) {
     <div
       className={cn(
         WINDOW,
-        'absolute inset-x-4 bottom-28 transition-[opacity,transform] duration-700 sm:left-auto sm:w-[400px] lg:bottom-auto lg:right-8 lg:top-20 lg:w-[456px] lg:translate-y-0 lg:opacity-100',
+        'absolute inset-x-4 bottom-28 transition-[opacity,transform,translate,scale,rotate] duration-700 sm:left-auto sm:w-[400px] lg:bottom-auto lg:right-8 lg:top-20 lg:w-[456px] lg:translate-y-0 lg:opacity-100',
         EASE,
         scene.inbox ? 'opacity-100' : 'translate-y-12 opacity-0'
       )}
@@ -471,7 +471,7 @@ function SlackAlert({ show }: { show: boolean }) {
     <div
       className={cn(
         WINDOW,
-        'absolute inset-x-4 bottom-5 flex gap-3 p-4 transition-[opacity,transform] sm:left-auto sm:w-[400px] lg:bottom-8 lg:right-14 lg:w-[380px]',
+        'absolute inset-x-4 bottom-5 flex gap-3 p-4 transition-[opacity,transform,translate,scale,rotate] sm:left-auto sm:w-[400px] lg:bottom-8 lg:right-14 lg:w-[380px]',
         EASE,
         show
           ? 'opacity-100 duration-700'
@@ -508,7 +508,7 @@ export function HeroDemo() {
         ref={stageRef}
         role='img'
         aria-label='Example: a visitor reports a bug through the FeedSpark widget. The report appears in FeedSpark, then an alert arrives in Slack.'
-        className='relative h-[540px] select-none overflow-hidden rounded-3xl border border-foreground/10 bg-background/40 dark:border-white/15 dark:bg-white/[0.06] text-left shadow-[inset_0_1px_0_hsl(0_0%_100%/0.2),0_40px_120px_-20px_hsl(var(--shade))] lg:h-[580px]'
+        className='relative h-[540px] select-none overflow-hidden rounded-3xl border border-foreground/10 bg-background/40 dark:border-white/15 dark:bg-white/6 text-left shadow-[inset_0_1px_0_hsl(0_0%_100%/0.2),0_40px_120px_-20px_hsl(var(--shade))] lg:h-[580px]'
       >
         <div
           className={cn(
@@ -534,7 +534,7 @@ export function HeroDemo() {
 
         {flight && (
           <span
-            className='absolute left-0 top-0 whitespace-nowrap rounded-md bg-brand px-2.5 py-1.5 text-[13px] font-medium text-brand-foreground shadow-xl shadow-brand/40 transition-transform duration-[780ms] ease-in-out-strong'
+            className='absolute left-0 top-0 whitespace-nowrap rounded-md bg-brand px-2.5 py-1.5 text-[13px] font-medium text-brand-foreground shadow-xl shadow-brand/40 transition-transform duration-780 ease-in-out-strong'
             style={{
               transform: flight.go
                 ? `translate(${flight.to.x - 10}px, ${flight.to.y - 6}px)`
@@ -548,7 +548,7 @@ export function HeroDemo() {
         <svg
           viewBox='0 0 24 24'
           className={cn(
-            'absolute left-0 top-0 size-6 drop-shadow-md transition-[transform,opacity] ease-in-out-strong',
+            'absolute left-0 top-0 size-6 drop-shadow-md transition-[transform,translate,scale,rotate,opacity] ease-in-out-strong',
             cursor.pressed ? 'duration-100' : 'duration-700',
             cursor.visible ? 'opacity-100' : 'opacity-0'
           )}
