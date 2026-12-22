@@ -85,7 +85,7 @@ function NavList({
               asChild
               isActive={isActive}
               tooltip={item.title}
-              className='h-10 gap-3 rounded-lg px-3 transition-colors duration-150 hover:bg-sidebar-foreground/[0.05] active:bg-sidebar-foreground/[0.1] data-[active=true]:bg-sidebar-foreground/[0.1] data-[active=true]:hover:bg-sidebar-foreground/[0.1]'
+              className='h-10 gap-3 rounded-lg px-3 transition-colors duration-150 hover:bg-sidebar-foreground/5 active:bg-sidebar-foreground/10 data-[active=true]:bg-sidebar-foreground/10 data-[active=true]:hover:bg-sidebar-foreground/10'
             >
               <Link
                 href={item.url}
@@ -144,9 +144,9 @@ export function AppSidebar() {
           <Link
             href='/dashboard'
             onClick={closeMobile}
-            className='flex w-fit items-center rounded-md outline-none ring-sidebar-ring focus-visible:ring-2'
+            className='flex w-fit items-center rounded-md outline-hidden ring-sidebar-ring focus-visible:ring-2'
           >
-            <Logo className='text-base group-data-[collapsible=icon]:[&>span]:sr-only' />
+            <Logo className='text-base [&>span]:group-data-[collapsible=icon]:sr-only' />
           </Link>
         </SidebarHeader>
 
