@@ -183,11 +183,11 @@ export default function FeedbackPage() {
                 <li key={form.id} className='min-w-0'>
                   <Card className='relative flex h-full flex-col p-5 transition-colors focus-within:border-ring hover:border-foreground/25'>
                     <div className='flex items-start gap-2'>
-                      <h2 className='min-w-0 flex-1 break-words font-medium leading-snug'>
+                      <h2 className='min-w-0 flex-1 wrap-break-word font-medium leading-snug'>
                         {/* The link covers the card. The menu sits above it. */}
                         <Link
                           href={`/feedback/${form.id}`}
-                          className='outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring'
+                          className='outline-hidden after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring'
                         >
                           {form.title}
                         </Link>
@@ -230,7 +230,7 @@ export default function FeedbackPage() {
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
-                    <p className='mb-5 mt-1 line-clamp-2 break-words text-sm text-muted-foreground'>
+                    <p className='mb-5 mt-1 line-clamp-2 wrap-break-word text-sm text-muted-foreground'>
                       {form.description}
                     </p>
                     <p className='mt-auto text-sm tabular-nums'>
