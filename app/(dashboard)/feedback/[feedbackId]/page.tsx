@@ -135,7 +135,9 @@ const getFieldErrors = (field: FormFieldData) => ({
   url: field.type === 'URL' && !field.url?.trim() ? 'Enter a link.' : undefined,
 });
 
+/** Visitors never see a section that is switched off, so it can be unfinished. */
 const hasFieldErrors = (section: SectionData) =>
+  section.enabled &&
   section.formFields.some((field) => {
     const { label, url } = getFieldErrors(field);
     return Boolean(label || url);
@@ -423,7 +425,8 @@ export default function FeedBackForm({ params, searchParams }: PageProps) {
       setActiveSectionId(invalidSection.id);
       toast({
         title: `Check "${invalidSection.title}"`,
-        description: 'Fill in the missing labels or links, then publish again.',
+        description:
+          'Fill in the missing labels or links, or switch this section off.',
         variant: 'destructive',
       });
       return;
@@ -682,7 +685,7 @@ export default function FeedBackForm({ params, searchParams }: PageProps) {
                               index={index}
                               // A section always keeps at least one field.
                               canDelete={section.formFields.length > 1}
-                              showErrors={showErrors}
+                              showErrors={showErrors && section.enabled}
                               onChange={(updates) =>
                                 updateField(section.id, field.id, updates)
                               }
