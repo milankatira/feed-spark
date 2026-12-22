@@ -44,3 +44,15 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Widget API (Go)
+
+`GET /api/feedback/:id` and `POST /api/submit` are written in Go, in `goapi`.
+On Vercel they run as one function, `api/widget.go`. Locally, start them next to
+the app:
+
+```bash
+yarn dev:api   # Go, on port 8080
+yarn dev       # Next.js, which passes those two routes on to Go
+go test ./...  # tests
+```
