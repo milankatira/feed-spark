@@ -43,7 +43,7 @@ const HEX_COLOR = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 const isSame = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 const SWATCH =
-  'relative flex size-10 items-center justify-center rounded-full transition-transform duration-150 ease-out-strong hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card';
+  'relative flex size-10 items-center justify-center rounded-full transition-transform duration-150 ease-out-strong hover:scale-110 active:scale-95 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card';
 
 function CustomColor({
   label,
@@ -177,7 +177,7 @@ function ColorSetting({
                 aria-hidden='true'
                 strokeWidth={3}
                 className={cn(
-                  'size-4 transition-[opacity,transform] duration-200 ease-out-strong',
+                  'size-4 transition-[opacity,transform,translate,scale,rotate] duration-200 ease-out-strong',
                   !selected && 'scale-50 opacity-0'
                 )}
               />
@@ -250,7 +250,7 @@ export function ThemeEditor({
       </div>
 
       <ColorSetting
-        className='lg:!border-t-0'
+        className='lg:border-t-0!'
         label='Button color'
         hint='Fills the Submit button on every form.'
         value={theme.primaryColor}
@@ -290,11 +290,11 @@ export function ThemeEditor({
               >
                 {/* One corner, enlarged so the difference is easy to see. */}
                 <span
-                  className='h-10 w-3/5 border-l-2 border-t-2 border-foreground/60 bg-card group-has-[:checked]:border-brand'
+                  className='h-10 w-3/5 border-l-2 border-t-2 border-foreground/60 bg-card group-has-checked:border-brand'
                   style={{ borderTopLeftRadius: `calc(${value} * 1.6)` }}
                 />
               </span>
-              <span className='mt-2 block text-xs font-medium text-muted-foreground group-has-[:checked]:text-foreground sm:text-sm'>
+              <span className='mt-2 block text-xs font-medium text-muted-foreground group-has-checked:text-foreground sm:text-sm'>
                 {name}
               </span>
             </label>
