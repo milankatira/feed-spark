@@ -1,9 +1,21 @@
 import { ReactNode } from 'react';
+import Link from 'next/link';
+import { Logo } from '@/components/logo';
 
 const Layout = ({ children }: { children: ReactNode }) => {
   return (
-    <div className='w-screen flex items-center justify-center h-screen'>
-      {children}
+    <div className='flex min-h-svh flex-col'>
+      <header className='px-4 py-4 sm:px-6'>
+        <Link
+          href='/'
+          className='inline-flex min-h-11 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        >
+          <Logo />
+        </Link>
+      </header>
+      <main className='flex flex-1 items-center justify-center px-4 pb-16 pt-4'>
+        {children}
+      </main>
     </div>
   );
 };

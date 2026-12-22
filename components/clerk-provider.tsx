@@ -9,12 +9,20 @@ export function ClerkThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
 
   return (
     <ClerkProvider
       appearance={{
-        baseTheme: theme === 'dark' ? dark : undefined,
+        baseTheme: resolvedTheme === 'dark' ? dark : undefined,
+        variables:
+          resolvedTheme === 'dark'
+            ? {
+                colorBackground: '#080c21',
+                colorInputBackground: '#10153a',
+                borderRadius: '0.75rem',
+              }
+            : { colorPrimary: '#0a0d29', borderRadius: '0.75rem' },
       }}
     >
       {children}
