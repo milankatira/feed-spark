@@ -23,7 +23,7 @@ export function SectionHeading({
     <Reveal className={cn(centered && 'text-center')}>
       <h2
         className={cn(
-          'max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-6xl',
+          'max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-6xl/none',
           centered && 'mx-auto'
         )}
       >
