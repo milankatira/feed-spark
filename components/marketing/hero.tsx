@@ -9,13 +9,13 @@ const Hero = () => {
   return (
     <section className='relative overflow-hidden pb-24 pt-32 sm:pt-40 lg:pb-32'>
       {/* The ribbon fades behind the words, so they stay readable. */}
-      <div className='absolute inset-0 [mask-image:radial-gradient(ellipse_34rem_23rem_at_50%_23rem,rgb(0_0_0/0.15)_35%,black)]'>
-        <Aurora className='absolute inset-x-0 top-[26rem] h-[44rem] animate-aurora-in [mask-image:linear-gradient(transparent,black_22%,black_70%,transparent)] sm:top-[23rem] lg:h-[52rem]' />
+      <div className='absolute inset-0 mask-[radial-gradient(ellipse_34rem_23rem_at_50%_23rem,rgb(0_0_0/0.15)_35%,black)]'>
+        <Aurora className='absolute inset-x-0 top-104 h-176 animate-aurora-in mask-[linear-gradient(transparent,black_22%,black_70%,transparent)] sm:top-92 lg:h-208' />
       </div>
 
       <div className='relative mx-auto max-w-6xl px-4 sm:px-6'>
         <div className='text-center'>
-          <h1 className='text-[2.75rem] font-bold leading-[1] tracking-[-0.04em] sm:text-7xl lg:text-[5.75rem]'>
+          <h1 className='text-[2.75rem] font-bold leading-none tracking-[-0.04em] sm:text-7xl lg:text-[5.75rem]'>
             <span className='block animate-rise'>Collect user feedback</span>
             <span
               className='block animate-rise pb-2'
@@ -47,7 +47,7 @@ const Hero = () => {
                 asChild
                 size='lg'
                 variant='outline'
-                className='h-12 rounded-full border-foreground/15 bg-background/60 px-7 text-base backdrop-blur hover:bg-foreground/10'
+                className='h-12 rounded-full border-foreground/15 bg-background/60 px-7 text-base backdrop-blur-sm hover:bg-foreground/10'
               >
                 <a href='#how-it-works'>See how it works</a>
               </Button>
