@@ -1,113 +1,67 @@
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LogOut, Trash2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/dialog';
-import { useRouter } from 'next/navigation';
+'use client';
+
+import { useState } from 'react';
 import { useClerk } from '@clerk/nextjs';
+import { LogOut, UserCog } from 'lucide-react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 
 export default function AccountActions() {
   const { toast } = useToast();
-  const router = useRouter();
-  const { signOut } = useClerk();
+  const { openUserProfile, signOut } = useClerk();
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const handleLogout = async () => {
+  const handleSignOut = async () => {
     try {
-      await signOut();
+      await signOut({ redirectUrl: '/' });
+    } catch (error) {
+      console.error('Error signing out:', error);
       toast({
-        title: 'Logged out',
-        description: 'You have successfully logged out.',
-        variant: 'default',
-      });
-      router.push('/');
-    } catch (_error) {
-      toast({
-        title: `Error ${_error}`,
-        description: 'Failed to logout. Please try again.',
+        title: 'Could not sign out',
+        description: 'Check your connection and try again.',
         variant: 'destructive',
       });
     }
   };
 
-  const handleDeleteAccount = () => {
-    toast({
-      title: 'Account deleted',
-      description: 'Your account has been permanently deleted.',
-      variant: 'destructive',
-    });
-  };
-
   return (
-    <Card className='shadow-sm'>
+    <Card>
       <CardHeader>
-        <CardTitle className='text-xl'>Account Actions</CardTitle>
+        <CardTitle>
+          <h2>Account</h2>
+        </CardTitle>
+        <CardDescription className='max-w-prose text-pretty'>
+          Update your profile, email addresses and sign-in security.
+        </CardDescription>
       </CardHeader>
-      <CardContent className='space-y-4'>
-        {/* Logout Dialog */}
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button
-              variant='outline'
-              className='w-full flex items-center gap-2'
-            >
-              <LogOut className='h-4 w-4' /> Logout
-            </Button>
-          </DialogTrigger>
-          <DialogContent className='sm:max-w-[425px]'>
-            <DialogHeader>
-              <DialogTitle>Confirm Logout</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to logout?
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className='space-x-2'>
-              <Button variant='outline' onClick={() => {}}>
-                Cancel
-              </Button>
-              <Button variant='default' onClick={handleLogout}>
-                Logout
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {/* Delete Account Dialog */}
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button
-              variant='destructive'
-              className='w-full flex items-center gap-2'
-            >
-              <Trash2 className='h-4 w-4' /> Delete Account
-            </Button>
-          </DialogTrigger>
-          <DialogContent className='sm:max-w-[425px]'>
-            <DialogHeader>
-              <DialogTitle>Confirm Delete Account</DialogTitle>
-              <DialogDescription>
-                Are you sure you want to delete your account? This action cannot
-                be undone.
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter className='space-x-2'>
-              <Button variant='outline' onClick={() => {}}>
-                Cancel
-              </Button>
-              <Button variant='destructive' onClick={handleDeleteAccount}>
-                Delete
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+      <CardContent className='flex flex-wrap gap-2'>
+        <Button onClick={() => openUserProfile()}>
+          <UserCog aria-hidden='true' />
+          Manage account
+        </Button>
+        <Button variant='outline' onClick={() => setConfirmOpen(true)}>
+          <LogOut aria-hidden='true' />
+          Sign out
+        </Button>
       </CardContent>
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title='Sign out of FeedSpark?'
+        description='You can sign back in at any time. Your forms keep collecting feedback.'
+        confirmLabel='Sign out'
+        destructive={false}
+        onConfirm={handleSignOut}
+      />
     </Card>
   );
 }
