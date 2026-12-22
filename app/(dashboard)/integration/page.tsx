@@ -405,7 +405,7 @@ export default function IntegrationPage() {
                       key={item.id}
                       className='flex items-center justify-between gap-2 py-2 first:pt-0 last:pb-0'
                     >
-                      <span className='min-w-0 text-sm [overflow-wrap:anywhere]'>
+                      <span className='min-w-0 text-sm wrap-anywhere'>
                         {item.email}
                       </span>
                       <Button
