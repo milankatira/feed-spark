@@ -5,10 +5,10 @@ import prisma from '@/lib/prisma';
 // Dynamic route handler for /api/feedback/[feedbackId]
 export const GET = async (
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
   try {
-    const feedbackId = params.id;
+    const { id: feedbackId } = await params;
 
     if (!feedbackId || !ObjectId.isValid(feedbackId.trim())) {
       return NextResponse.json(

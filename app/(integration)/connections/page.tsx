@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { use, useEffect, useRef, useState } from 'react';
 import { storeDiscordUserInfo } from '@/actions/discord.action';
 import { storeSlackUserInfo } from '@/actions/slack.action';
 import { toast } from '@/hooks/use-toast';
@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 type Props = {
-  searchParams?: { [key: string]: string | undefined };
+  searchParams: Promise<{ [key: string]: string | undefined }>;
 };
 
 const Page = (props: Props) => {
@@ -32,7 +32,7 @@ const Page = (props: Props) => {
     webhook_url = '',
     guild_name = '',
     guild_id,
-  } = props.searchParams || {};
+  } = use(props.searchParams);
 
   const connectAccounts = async () => {
     setFailed(false);

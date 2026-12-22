@@ -3,7 +3,7 @@ import { Logo } from '@/components/logo';
 import { NAV_LINKS } from '@/constant/links';
 
 const linkClass =
-  'inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9';
+  'inline-flex min-h-11 items-center rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring sm:min-h-9';
 
 export function Footer() {
   return (
@@ -57,7 +57,7 @@ export function Footer() {
       </div>
       <p
         aria-hidden='true'
-        className='select-none bg-gradient-to-b from-brand/30 to-brand/5 dark:from-foreground/20 dark:to-foreground/5 pb-16 pr-[0.06em] pt-6 sm:pb-24 bg-clip-text text-center text-[19vw] font-bold leading-[1.1] tracking-[-0.06em] text-transparent'
+        className='select-none bg-linear-to-b from-brand/30 to-brand/5 dark:from-foreground/20 dark:to-foreground/5 pb-16 pr-[0.06em] pt-6 sm:pb-24 bg-clip-text text-center text-[19vw] font-bold leading-[1.1] tracking-[-0.06em] text-transparent'
       >
         FeedSpark
       </p>

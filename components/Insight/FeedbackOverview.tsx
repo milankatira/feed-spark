@@ -332,7 +332,7 @@ export function FeedbackOverview({ data }: { data: OverviewData }) {
                 {visibleCountries.map(({ name, count }) => (
                   <li key={name} className='space-y-1.5 text-sm'>
                     <div className='flex justify-between gap-3'>
-                      <span className='min-w-0 break-words font-medium'>
+                      <span className='min-w-0 wrap-break-word font-medium'>
                         {name}
                       </span>
                       <span className='shrink-0 tabular-nums'>
@@ -342,7 +342,7 @@ export function FeedbackOverview({ data }: { data: OverviewData }) {
                     <div className='flex'>
                       <Bar
                         value={percent(count, data.submissionCount)}
-                        className='bg-gradient-to-r from-brand to-sky'
+                        className='bg-linear-to-r from-brand to-sky'
                       />
                     </div>
                   </li>

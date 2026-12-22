@@ -124,7 +124,7 @@ export function SubmissionTrend({
                   const day = payload?.[0]?.payload as DayCount | undefined;
                   if (!active || !day) return null;
                   return (
-                    <div className='rounded-lg border bg-background px-3 py-2 shadow-sm'>
+                    <div className='rounded-lg border bg-background px-3 py-2 shadow-xs'>
                       <p className='text-muted-foreground'>
                         {format(parseISO(day._id), 'd MMM yyyy')}
                       </p>

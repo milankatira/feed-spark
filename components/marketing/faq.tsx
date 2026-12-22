@@ -55,7 +55,7 @@ export function Faq() {
                 value={question}
                 className='rounded-2xl border bg-card px-5 shadow-[inset_0_1px_0_hsl(0_0%_100%/0.06)] transition-colors duration-200 hover:border-foreground/25 sm:px-6'
               >
-                <AccordionTrigger className='rounded-md py-5 text-left text-lg font-medium hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+                <AccordionTrigger className='rounded-md py-5 text-left text-lg font-medium hover:no-underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'>
                   {question}
                 </AccordionTrigger>
                 <AccordionContent className='max-w-prose pb-5 text-base text-muted-foreground'>

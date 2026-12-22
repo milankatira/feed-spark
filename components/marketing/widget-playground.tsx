@@ -62,7 +62,7 @@ export function WidgetPlayground() {
           <Tabs.Trigger
             key={section.id}
             value={section.id}
-            className='group flex items-start gap-4 rounded-2xl border border-transparent p-4 text-left transition-[background-color,border-color,box-shadow] duration-200 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-border data-[state=active]:bg-card data-[state=active]:shadow-sm sm:p-5'
+            className='group flex items-start gap-4 rounded-2xl border border-transparent p-4 text-left transition-[background-color,border-color,box-shadow] duration-200 hover:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:border-border data-[state=active]:bg-card data-[state=active]:shadow-xs sm:p-5'
           >
             <span className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors duration-200 group-data-[state=active]:bg-brand group-data-[state=active]:text-brand-foreground'>
               <Icon className='size-5' aria-hidden='true' />
@@ -91,7 +91,7 @@ export function WidgetPlayground() {
               <Tabs.Content
                 key={section.id}
                 value={section.id}
-                className='animate-fade-up focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='animate-fade-up focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
               >
                 <DynamicForm section={section} selectedPrimaryColor={color} />
               </Tabs.Content>
@@ -112,7 +112,7 @@ export function WidgetPlayground() {
                 aria-label={name}
                 aria-pressed={color === value}
                 onClick={() => setColor(value)}
-                className='group flex size-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                className='group flex size-11 items-center justify-center rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
               >
                 <span
                   className='flex size-7 items-center justify-center rounded-full border border-foreground/25 text-white transition-transform duration-150 ease-out-strong group-hover:scale-110 group-active:scale-95'
@@ -122,7 +122,7 @@ export function WidgetPlayground() {
                     aria-hidden='true'
                     strokeWidth={3}
                     className={cn(
-                      'size-3.5 transition-[opacity,transform] duration-200 ease-out-strong',
+                      'size-3.5 transition-[opacity,transform,translate,scale,rotate] duration-200 ease-out-strong',
                       color === value ? 'opacity-100' : 'scale-50 opacity-0'
                     )}
                   />
@@ -142,9 +142,9 @@ export function WidgetPlayground() {
                 aria-pressed={corner === value}
                 onClick={() => setCorner(value)}
                 className={cn(
-                  'h-9 rounded-md px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'h-9 rounded-md px-3 text-sm font-medium transition-[background-color,color,box-shadow] duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                   corner === value
-                    ? 'bg-background text-foreground shadow-sm'
+                    ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >

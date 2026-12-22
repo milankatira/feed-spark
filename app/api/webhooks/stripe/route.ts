@@ -6,12 +6,21 @@ import prisma from '@/lib/prisma';
 export const dynamic = 'force-dynamic';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-01-27.acacia',
+  apiVersion: '2026-12-16.endive',
 });
+
+type Period = { current_period_start: number; current_period_end: number };
+
+// The payload follows the webhook endpoint's API version: the period is on the
+// items since 2025-03-31.basil, and on the subscription itself before that.
+function getPeriod(subscription: Stripe.Subscription): Period {
+  const item = subscription.items.data[0];
+  return item?.current_period_end ? item : (subscription as unknown as Period);
+}
 
 export async function POST(req: Request) {
   const body = await req.text();
-  const signature = headers().get('stripe-signature')!;
+  const signature = (await headers()).get('stripe-signature')!;
 
   try {
     const event = stripe.webhooks.constructEvent(
@@ -48,16 +57,15 @@ export async function POST(req: Request) {
     // Handle subscription status changes
     if (event.type === 'customer.subscription.updated') {
       const subscription = event.data.object as Stripe.Subscription;
+      const period = getPeriod(subscription);
 
       await prisma.subscription.update({
         where: { stripeSubscriptionId: subscription.id },
         data: {
           status: subscription.status,
           isActive: subscription.status === 'active',
-          currentPeriodStart: new Date(
-            subscription.current_period_start * 1000
-          ),
-          currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+          currentPeriodStart: new Date(period.current_period_start * 1000),
+          currentPeriodEnd: new Date(period.current_period_end * 1000),
         },
       });
     }

@@ -8,7 +8,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
       <header className='px-4 py-4 sm:px-6'>
         <Link
           href='/'
-          className='inline-flex min-h-11 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring'
+          className='inline-flex min-h-11 items-center rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
         >
           <Logo />
         </Link>

@@ -43,7 +43,7 @@ const NPSCard = () => {
           <div
             className={cn(
               'h-36 w-36 rounded-full flex items-center justify-center',
-              'bg-gradient-to-br from-background to-primary/5',
+              'bg-linear-to-br from-background to-primary/5',
               'border-4',
               npsScore >= 70
                 ? 'border-green-500'
@@ -65,7 +65,7 @@ const NPSCard = () => {
           <div
             className={cn(
               'p-3 rounded-lg border transition-colors',
-              'bg-gradient-to-r from-green-500/10 to-transparent'
+              'bg-linear-to-r from-green-500/10 to-transparent'
             )}
           >
             <div className='flex items-center justify-between'>
@@ -96,7 +96,7 @@ const NPSCard = () => {
           <div
             className={cn(
               'p-3 rounded-lg border transition-colors',
-              'bg-gradient-to-r from-yellow-500/10 to-transparent'
+              'bg-linear-to-r from-yellow-500/10 to-transparent'
             )}
           >
             <div className='flex items-center justify-between'>
@@ -127,7 +127,7 @@ const NPSCard = () => {
           <div
             className={cn(
               'p-3 rounded-lg border transition-colors',
-              'bg-gradient-to-r from-red-500/10 to-transparent'
+              'bg-linear-to-r from-red-500/10 to-transparent'
             )}
           >
             <div className='flex items-center justify-between'>

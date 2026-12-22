@@ -52,7 +52,7 @@ interface FeedbackPageProps {
 }
 
 const ROW_CLASS =
-  'group flex w-full items-center gap-4 rounded-xl p-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'group flex w-full items-center gap-4 rounded-xl p-3 text-left transition-colors hover:bg-accent focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring';
 
 const SECTION_ICONS: Record<
   string,
@@ -94,16 +94,16 @@ function SectionRowContent({
           width={24}
           height={24}
           className={cn(
-            'size-6 transition-colors duration-200 group-hover:text-[color:var(--widget-accent)] group-focus-visible:text-[color:var(--widget-accent)]',
+            'size-6 transition-colors duration-200 group-hover:text-(--widget-accent) group-focus-visible:text-(--widget-accent)',
             highlighted
-              ? 'text-[color:var(--widget-accent)]'
+              ? 'text-(--widget-accent)'
               : 'text-muted-foreground'
           )}
         />
       </span>
       <span className='min-w-0 flex-1'>
-        <span className='block break-words font-medium'>{section.title}</span>
-        <span className='block break-words text-sm text-muted-foreground'>
+        <span className='block wrap-break-word font-medium'>{section.title}</span>
+        <span className='block wrap-break-word text-sm text-muted-foreground'>
           {section.description}
         </span>
       </span>
@@ -184,8 +184,8 @@ export default function FormPreview({
       <div className='relative flex min-h-0 flex-1 flex-col items-end justify-end gap-3 bg-muted/60 p-4 sm:p-5'>
         <div aria-hidden='true' className='absolute inset-x-6 top-7 space-y-3'>
           <div className='h-4 w-2/5 rounded-full bg-foreground/10' />
-          <div className='h-2.5 w-3/5 rounded-full bg-foreground/[0.06]' />
-          <div className='h-2.5 w-1/2 rounded-full bg-foreground/[0.06]' />
+          <div className='h-2.5 w-3/5 rounded-full bg-foreground/6' />
+          <div className='h-2.5 w-1/2 rounded-full bg-foreground/6' />
         </div>
 
         {view !== 'closed' && (
@@ -201,7 +201,7 @@ export default function FormPreview({
                   type='button'
                   data-focus='back'
                   onClick={() => go('menu', openSection.id)}
-                  className='-ml-1.5 mb-3 flex h-8 items-center gap-1 rounded-md pl-1 pr-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                  className='-ml-1.5 mb-3 flex h-8 items-center gap-1 rounded-md pl-1 pr-2.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
                 >
                   <ChevronLeft className='size-4' aria-hidden='true' />
                   Back
@@ -275,7 +275,7 @@ export default function FormPreview({
           aria-expanded={view !== 'closed'}
           aria-controls={view !== 'closed' ? panelId : undefined}
           onClick={() => onViewChange(view === 'closed' ? 'menu' : 'closed')}
-          className='relative flex h-10 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md transition-transform duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
+          className='relative flex h-10 shrink-0 items-center rounded-full bg-primary px-4 text-sm font-medium text-primary-foreground shadow-md transition-transform duration-150 ease-out-strong active:scale-[0.97] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2'
         >
           Feedback
         </button>
@@ -296,8 +296,8 @@ export function DynamicForm({
   return (
     <div className='min-w-0 space-y-6'>
       <div className='space-y-1.5 pr-6'>
-        <h2 className='break-words text-xl font-semibold'>{section.title}</h2>
-        <p className='break-words text-sm text-muted-foreground'>
+        <h2 className='wrap-break-word text-xl font-semibold'>{section.title}</h2>
+        <p className='wrap-break-word text-sm text-muted-foreground'>
           {section.description}
         </p>
       </div>
@@ -324,7 +324,7 @@ export function DynamicForm({
         </Button>
         <p
           role='status'
-          className='text-center text-sm text-muted-foreground empty:!mt-0'
+          className='text-center text-sm text-muted-foreground empty:mt-0!'
         >
           {submitted && 'This is a preview, so nothing was sent.'}
         </p>
@@ -425,7 +425,7 @@ export function DynamicField({ field }: { field: FormFieldData }) {
               href={field.url}
               target='_blank'
               rel='noopener noreferrer'
-              className='break-all rounded-sm text-sm text-brand underline dark:text-ring underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+              className='break-all rounded-sm text-sm text-brand underline dark:text-ring underline-offset-2 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
             >
               {field.url}
               <span className='sr-only'> (opens in a new tab)</span>

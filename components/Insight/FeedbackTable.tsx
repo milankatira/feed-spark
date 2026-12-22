@@ -145,7 +145,7 @@ function FieldValue({ field }: { field: Field }) {
   }
 
   return (
-    <span className='whitespace-pre-wrap [overflow-wrap:anywhere]'>
+    <span className='whitespace-pre-wrap wrap-anywhere'>
       {field.answer}
     </span>
   );
@@ -287,7 +287,7 @@ export default function FeedbackTable({
                 loading && 'opacity-60'
               )}
             >
-              <Table className='min-w-[36rem]'>
+              <Table className='min-w-xl'>
                 <TableHeader>
                   <TableRow className='hover:bg-transparent'>
                     <TableHead className='w-32'>Submission</TableHead>

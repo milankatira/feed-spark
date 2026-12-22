@@ -18,7 +18,7 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
       ref={ref}
       style={{ transitionDelay: inView ? `${delay}ms` : '0ms' }}
       className={cn(
-        'transition-[opacity,transform] ease-out-strong',
+        'transition-[opacity,transform,translate,scale,rotate] ease-out-strong',
         inView ? 'duration-700' : 'translate-y-5 opacity-0 duration-0',
         className
       )}

@@ -35,7 +35,7 @@ export default function Testimonials() {
         </div>
         <div className='grid md:grid-cols-3 gap-8'>
           {testimonials.map((testimonial, index) => (
-            <div key={index} className='bg-white p-8 rounded-lg shadow-sm'>
+            <div key={index} className='bg-white p-8 rounded-lg shadow-xs'>
               <p className='text-gray-600 mb-6'>{testimonial.quote}</p>
               <div>
                 <p className='font-semibold'>{testimonial.author}</p>

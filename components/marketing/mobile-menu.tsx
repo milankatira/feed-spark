@@ -54,7 +54,7 @@ const MobileMenu = () => {
                 <SheetClose asChild>
                   <a
                     href={link.href}
-                    className='flex min-h-12 items-center rounded-md text-base font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                    className='flex min-h-12 items-center rounded-md text-base font-medium focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
                   >
                     {link.name}
                   </a>

@@ -41,7 +41,7 @@ function Preview({ theme, className }: { theme: string; className?: string }) {
           {[45, 65, 50, 80, 100].map((height) => (
             <div
               key={height}
-              className='flex-1 rounded-sm bg-gradient-to-t from-brand/40 to-brand'
+              className='flex-1 rounded-sm bg-linear-to-t from-brand/40 to-brand'
               style={{ height: `${height}%` }}
             />
           ))}
@@ -83,7 +83,7 @@ const ThemeSettings = () => {
                 />
                 <div
                   aria-hidden='true'
-                  className='relative aspect-[4/3] overflow-hidden rounded-xl border outline outline-2 outline-offset-2 outline-transparent transition-[outline-color,border-color] duration-150 group-hover:border-foreground/30 peer-checked:outline-brand peer-focus-visible:outline-ring sm:aspect-[8/5]'
+                  className='relative aspect-4/3 overflow-hidden rounded-xl border outline-solid outline-2 outline-offset-2 outline-transparent transition-[outline-color,border-color] duration-150 group-hover:border-foreground/30 peer-checked:outline-brand peer-focus-visible:outline-ring sm:aspect-8/5'
                 >
                   <Preview theme={value === 'dark' ? 'dark' : 'light'} />
                   {value === 'system' && (
@@ -96,10 +96,10 @@ const ThemeSettings = () => {
                 <div className='mt-3 flex items-start gap-2 sm:gap-2.5'>
                   <span
                     aria-hidden='true'
-                    className='mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground/60 text-brand-foreground transition-colors group-has-[:checked]:border-brand group-has-[:checked]:bg-brand'
+                    className='mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground/60 text-brand-foreground transition-colors group-has-checked:border-brand group-has-checked:bg-brand'
                   >
                     <Check
-                      className='hidden size-3 group-has-[:checked]:block'
+                      className='hidden size-3 group-has-checked:block'
                       strokeWidth={3}
                     />
                   </span>

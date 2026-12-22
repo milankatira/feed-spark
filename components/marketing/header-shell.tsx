@@ -59,7 +59,7 @@ export function NavLinks() {
           <li
             aria-hidden='true'
             className={cn(
-              'absolute inset-y-0 left-0 rounded-full bg-brand/10 dark:bg-foreground/10 transition-[transform,width,opacity] duration-300 ease-out-strong',
+              'absolute inset-y-0 left-0 rounded-full bg-brand/10 dark:bg-foreground/10 transition-[transform,translate,scale,rotate,width,opacity] duration-300 ease-out-strong',
               !active && 'opacity-0'
             )}
             style={{ width: box.width, transform: `translateX(${box.left}px)` }}
@@ -84,7 +84,7 @@ export function NavLinks() {
               href={link.href}
               aria-current={active === link.href ? 'true' : undefined}
               className={cn(
-                'block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'block rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring',
                 active === link.href
                   ? 'text-foreground'
                   : 'text-muted-foreground'

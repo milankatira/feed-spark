@@ -169,7 +169,7 @@ export default function HowToUse() {
             {STEPS.map(({ title, description, visual }, index) => (
               <li
                 key={title}
-                className='lg:flex lg:h-[70vh] lg:min-h-[28rem] lg:items-center'
+                className='lg:flex lg:h-[70vh] lg:min-h-112 lg:items-center'
               >
                 <div
                   className={cn(
@@ -196,13 +196,13 @@ export default function HowToUse() {
           </ol>
 
           <div className='hidden lg:block'>
-            <div className='sticky top-[calc(50vh-15rem)] h-[32rem] overflow-hidden rounded-3xl border bg-foreground/[0.02]'>
+            <div className='sticky top-[calc(50vh-15rem)] h-128 overflow-hidden rounded-3xl border bg-foreground/2'>
               <div className='absolute inset-0 bg-[radial-gradient(ellipse_at_50%_120%,hsl(var(--brand)/0.45),transparent_65%)]' />
               {STEPS.map(({ title, visual }, index) => (
                 <div
                   key={title}
                   className={cn(
-                    'absolute inset-0 flex items-center justify-center p-6 transition-[opacity,transform,visibility] duration-500 ease-out-strong',
+                    'absolute inset-0 flex items-center justify-center p-6 transition-[opacity,transform,translate,scale,rotate,visibility] duration-500 ease-out-strong',
                     index === active
                       ? 'visible opacity-100'
                       : cn(

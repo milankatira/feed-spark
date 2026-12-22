@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma';
 import Stripe from 'stripe';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2025-01-27.acacia',
+  apiVersion: '2026-12-16.endive',
 });
 
 export async function createSubscription(planId: string) {
@@ -43,8 +43,12 @@ export async function createSubscription(planId: string) {
       items: [{ price: plan.stripePriceId }],
       payment_behavior: 'default_incomplete',
       payment_settings: { save_default_payment_method: 'on_subscription' },
-      expand: ['latest_invoice.payment_intent'],
+      // Newer API versions default to 'flexible', which changes prorations
+      billing_mode: { type: 'classic' },
+      expand: ['latest_invoice.confirmation_secret'],
     });
+    const { current_period_start, current_period_end } =
+      subscription.items.data[0];
 
     // Save to database
     await prisma.subscription.create({
@@ -54,17 +58,16 @@ export async function createSubscription(planId: string) {
         stripeCustomerId,
         stripeSubscriptionId: subscription.id,
         status: subscription.status,
-        currentPeriodStart: new Date(subscription.current_period_start * 1000),
-        currentPeriodEnd: new Date(subscription.current_period_end * 1000),
+        currentPeriodStart: new Date(current_period_start * 1000),
+        currentPeriodEnd: new Date(current_period_end * 1000),
       },
     });
 
     const invoice = subscription.latest_invoice as Stripe.Invoice;
-    const paymentIntent = invoice.payment_intent as Stripe.PaymentIntent;
 
     return {
       subscriptionId: subscription.id,
-      clientSecret: paymentIntent.client_secret,
+      clientSecret: invoice.confirmation_secret!.client_secret,
     };
   } catch (error) {
     console.error('Subscription creation error:', error);

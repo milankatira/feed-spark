@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { endOfDay, format, startOfDay, subDays } from 'date-fns';
+import { endOfDay, format, isSameDay, startOfDay, subDays } from 'date-fns';
 import { CalendarIcon, ClipboardList, MessageSquare } from 'lucide-react';
 import { DateRange } from 'react-day-picker';
 import {
@@ -64,7 +64,16 @@ function DateRangePicker({
   // Holds the start date until an end date is picked too.
   const [draft, setDraft] = useState<DateRange>(value);
 
-  const handleSelect = (range: DateRange | undefined) => {
+  const handleSelect = (range: DateRange | undefined, day: Date) => {
+    // With a full range, a click on its start does nothing, and a click on its
+    // end starts a new range there. DayPicker would select that single day.
+    if (draft.from && draft.to) {
+      if (isSameDay(day, draft.from)) return;
+      if (isSameDay(day, draft.to)) {
+        setDraft({ from: draft.to, to: undefined });
+        return;
+      }
+    }
     if (!range?.from) return;
     setDraft(range);
     if (range.to) {
@@ -92,7 +101,7 @@ function DateRangePicker({
       </PopoverTrigger>
       <PopoverContent className='w-auto p-0' align='end'>
         <Calendar
-          initialFocus
+          autoFocus
           mode='range'
           defaultMonth={isMobile ? draft.to : subDays(value.to, 28)}
           selected={draft}

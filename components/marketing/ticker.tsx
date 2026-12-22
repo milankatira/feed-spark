@@ -46,7 +46,7 @@ export function Ticker() {
         >
           What people tell you
         </h2>
-        <div className='flex min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]'>
+        <div className='flex min-w-0 flex-1 overflow-hidden mask-[linear-gradient(90deg,transparent,black_8%,black_92%,transparent)]'>
           <div
             className='flex animate-ticker hover:[animation-play-state:paused] motion-reduce:animate-none'
             style={{ animationPlayState: paused ? 'paused' : undefined }}

@@ -13,7 +13,7 @@ export default function SlackNode() {
       />
 
       <Card>
-        <div className='flex flex-row gap-4 items-center border-1 p-4 '>
+        <div className='flex flex-row gap-4 items-center border p-4 '>
           <div>
             <SlackIcon />
           </div>

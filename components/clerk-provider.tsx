@@ -14,12 +14,12 @@ export function ClerkThemeProvider({
   return (
     <ClerkProvider
       appearance={{
-        baseTheme: resolvedTheme === 'dark' ? dark : undefined,
+        theme: resolvedTheme === 'dark' ? dark : undefined,
         variables:
           resolvedTheme === 'dark'
             ? {
                 colorBackground: '#080c21',
-                colorInputBackground: '#10153a',
+                colorInput: '#10153a',
                 borderRadius: '0.75rem',
               }
             : { colorPrimary: '#0a0d29', borderRadius: '0.75rem' },

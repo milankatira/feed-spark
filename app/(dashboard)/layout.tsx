@@ -8,7 +8,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <div className='flex app-glow min-w-0 flex-1 flex-col'>
-        <header className='sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 bg-gradient-to-b from-background from-60% to-transparent px-4 sm:px-6'>
+        <header className='sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 bg-linear-to-b from-background from-60% to-transparent px-4 sm:px-6'>
           <SidebarTrigger className='-ml-2' />
           <DynamicBreadcrumb />
           {/* Page-wide actions go here, before the theme switch. */}

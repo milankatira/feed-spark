@@ -46,7 +46,7 @@ export default function HowItWorks() {
   return (
     <section
       id='how-it-works'
-      className='py-32 bg-gradient-to-b from-gray-50 to-white'
+      className='py-32 bg-linear-to-b from-gray-50 to-white'
     >
       <div className='container mx-auto px-4'>
         <motion.div
@@ -55,7 +55,7 @@ export default function HowItWorks() {
           viewport={{ once: true }}
           className='text-center mb-20'
         >
-          <h2 className='text-4xl font-bold mb-6 bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent'>
+          <h2 className='text-4xl font-bold mb-6 bg-linear-to-r from-primary to-primary/80 bg-clip-text text-transparent'>
             How FeedSpark Works
           </h2>
           <p className='text-gray-600 max-w-2xl mx-auto text-lg'>

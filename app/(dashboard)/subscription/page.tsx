@@ -33,7 +33,7 @@ export default async function SubscriptionPage() {
         description='See your plan and usage, or choose a different plan.'
       />
 
-      <dl className='grid divide-y rounded-xl border bg-card shadow-sm sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
+      <dl className='grid divide-y rounded-xl border bg-card shadow-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0'>
         {details.map(({ label, value }) => (
           <div key={label} className='p-5'>
             <dt className='text-sm text-muted-foreground'>{label}</dt>
