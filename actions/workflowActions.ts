@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use server';
+import { NOT_FOUND, parseId, requireSection } from '@/lib/ownership';
 import prisma from '@/lib/prisma';
 import { fetchCurrentUser } from './auth.action';
 export async function fetchUserWorkflows() {
@@ -48,21 +49,29 @@ export async function saveWorkflowAutomation(workflowData: {
       selectedFields,
       customMessage,
       conditions,
-      feedbackId,
     } = workflowData;
+
+    // The campaign is a section id. It decides the form, and every field has to
+    // belong to it.
+    const section = await requireSection(campaign);
+    const fieldIds = Array.from(new Set(selectedFields.map(parseId)));
+    const ownedFields = await prisma.formField.count({
+      where: { id: { in: fieldIds }, sectionId: section.id },
+    });
+    if (ownedFields !== fieldIds.length) throw new Error(NOT_FOUND);
 
     // Save workflow in the database
     await prisma.workflow.create({
       data: {
         title,
         alertType,
-        campaignId: campaign,
+        campaignId: section.id,
         destination,
-        selectedFields,
+        selectedFields: fieldIds,
         customMessage,
         userId: auth.id,
         publish: true,
-        feedbackId: feedbackId || '',
+        feedbackId: section.feedbackId,
         conditions: conditions && JSON.stringify(conditions), // Convert conditions to JSON
       },
     });
@@ -79,8 +88,9 @@ export async function toggleWorkflowPublishStatus(
   publish: boolean
 ) {
   try {
+    const auth = await fetchCurrentUser();
     const updatedWorkflow = await prisma.workflow.update({
-      where: { id: workflowId },
+      where: { id: parseId(workflowId), userId: auth.id },
       data: { publish },
     });
     return updatedWorkflow;
@@ -92,8 +102,9 @@ export async function toggleWorkflowPublishStatus(
 
 export async function deleteWorkflow(workflowId: string) {
   try {
+    const auth = await fetchCurrentUser();
     await prisma.workflow.delete({
-      where: { id: workflowId }
+      where: { id: parseId(workflowId), userId: auth.id },
     });
     return true;
   } catch (error) {
