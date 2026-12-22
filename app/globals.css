@@ -1,10 +1,158 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+@plugin 'tailwindcss-animate';
+
+@custom-variant dark (&:is(.dark *));
+
+@theme static {
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Inline, so a nested scope such as .paper can change the colors. */
+@theme inline {
+  --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+
+  --color-sky: hsl(var(--sky));
+  --color-spark: hsl(var(--spark));
+
+  --color-brand: hsl(var(--brand));
+  --color-brand-foreground: hsl(var(--brand-foreground));
+
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar-background));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-fade-up: fade-up 700ms var(--ease-out-strong) both;
+  --animate-ticker: ticker 48s linear infinite;
+  --animate-aurora-in: aurora-in 1800ms ease-out both;
+  --animate-stage-in: stage-in 1100ms 200ms var(--ease-out-strong) both;
+  --animate-rise: rise 800ms var(--ease-out-strong) both;
+  --animate-route-pulse: route-pulse 4.2s linear infinite;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+  --animate-shiny-text: shiny-text 8s infinite;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes aurora-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes stage-in {
+    from {
+      opacity: 0;
+      transform: perspective(1600px) translateY(48px) rotateX(16deg) scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  /* One dash crossing a path whose pathLength is 100, then resting. */
+  @keyframes route-pulse {
+    0% {
+      stroke-dashoffset: 16;
+    }
+    22%,
+    100% {
+      stroke-dashoffset: -102;
+    }
+  }
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+  @keyframes shiny-text {
+    0%,
+    90%,
+    100% {
+      background-position: calc(-100% - var(--shiny-width)) 0;
+    }
+    30%,
+    60% {
+      background-position: calc(100% + var(--shiny-width)) 0;
+    }
   }
 }
 
@@ -46,8 +194,6 @@
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
     --radius: 0.75rem;
-    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --sidebar-background: 226 50% 97.5%;
     --sidebar-foreground: 232 20% 32%;
     --sidebar-primary: 233 60% 10%;
@@ -57,54 +203,57 @@
     --sidebar-border: 228 28% 90%;
     --sidebar-ring: 221 83% 53%;
   }
-  @layer base {
-    .dark {
-      --background: 233 100% 5%;
-      --foreground: 225 40% 97%;
-      --card: 231 62% 8%;
-      --card-foreground: 225 40% 97%;
-      --popover: 231 55% 10%;
-      --popover-foreground: 225 40% 97%;
-      --primary: 0 0% 100%;
-      --primary-foreground: 233 100% 5%;
-      --secondary: 230 40% 15%;
-      --secondary-foreground: 225 40% 97%;
-      --muted: 230 40% 14%;
-      --muted-foreground: 227 24% 73%;
-      --accent: 230 40% 16%;
-      --accent-foreground: 225 40% 97%;
-      --brand: 221 90% 57%;
-      --brand-foreground: 0 0% 100%;
-      --sky: 200 95% 72%;
-      --spark: 28 95% 68%;
-      --ember: 28 95% 68%;
-      --line-end: 28 95% 68%;
-      --shade: 233 100% 3%;
-      --destructive: 0 72% 45%;
-      --destructive-foreground: 0 0% 98%;
-      --border: 230 38% 18%;
-      --input: 230 34% 24%;
-      --ring: 213 94% 72%;
-      --sidebar-background: 232 80% 6%;
-      --sidebar-foreground: 227 24% 76%;
-      --sidebar-primary: 0 0% 100%;
-      --sidebar-primary-foreground: 233 100% 5%;
-      --sidebar-accent: 230 40% 15%;
-      --sidebar-accent-foreground: 225 40% 97%;
-      --sidebar-border: 230 38% 15%;
-      --sidebar-ring: 213 94% 72%;
-      --chart-1: 220 70% 50%;
-      --chart-2: 160 60% 45%;
-      --chart-3: 30 80% 55%;
-      --chart-4: 280 65% 60%;
-      --chart-5: 340 75% 55%;
-    }
+  .dark {
+    --background: 233 100% 5%;
+    --foreground: 225 40% 97%;
+    --card: 231 62% 8%;
+    --card-foreground: 225 40% 97%;
+    --popover: 231 55% 10%;
+    --popover-foreground: 225 40% 97%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 233 100% 5%;
+    --secondary: 230 40% 15%;
+    --secondary-foreground: 225 40% 97%;
+    --muted: 230 40% 14%;
+    --muted-foreground: 227 24% 73%;
+    --accent: 230 40% 16%;
+    --accent-foreground: 225 40% 97%;
+    --brand: 221 90% 57%;
+    --brand-foreground: 0 0% 100%;
+    --sky: 200 95% 72%;
+    --spark: 28 95% 68%;
+    --ember: 28 95% 68%;
+    --line-end: 28 95% 68%;
+    --shade: 233 100% 3%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 230 38% 18%;
+    --input: 230 34% 24%;
+    --ring: 213 94% 72%;
+    --sidebar-background: 232 80% 6%;
+    --sidebar-foreground: 227 24% 76%;
+    --sidebar-primary: 0 0% 100%;
+    --sidebar-primary-foreground: 233 100% 5%;
+    --sidebar-accent: 230 40% 15%;
+    --sidebar-accent-foreground: 225 40% 97%;
+    --sidebar-border: 230 38% 15%;
+    --sidebar-ring: 213 94% 72%;
+    --chart-1: 220 70% 50%;
+    --chart-2: 160 60% 45%;
+    --chart-3: 30 80% 55%;
+    --chart-4: 280 65% 60%;
+    --chart-5: 340 75% 55%;
   }
 }
 
 @layer base {
   * {
     @apply border-border;
+  }
+  /* Tailwind 4 no longer sets this. */
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
   }
   body {
     @apply bg-background text-foreground;
@@ -113,21 +262,17 @@
 }
 
 .text-gradient {
-  @apply bg-gradient-to-r from-gray-400 via-black to-gray-500;
+  @apply bg-linear-to-r from-gray-400 via-black to-gray-500;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .dark .text-gradient {
-  @apply bg-gradient-to-r from-gray-700 via-white to-gray-600;
+  @apply bg-linear-to-r from-gray-700 via-white to-gray-600;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-}
-
-.cl-internal-1dauvpw {
-  display: none;
 }
 
 /* Fills the overscroll area too. */
@@ -200,7 +345,7 @@ html {
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 300ms var(--ease-out);
+  transition: opacity 300ms var(--ease-out-strong);
 }
 
 .spotlight::before {
