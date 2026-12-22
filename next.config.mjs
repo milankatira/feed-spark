@@ -1,5 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // On Vercel, vercel.json sends these to the Go function. Locally they go to
+  // `yarn dev:api`.
+  async rewrites() {
+    if (process.env.NODE_ENV !== 'development') return [];
+    const api = process.env.GO_API_URL ?? 'http://localhost:8080';
+    return ['/api/feedback/:id', '/api/submit'].map((source) => ({
+      source,
+      destination: api + source,
+    }));
+  },
   async headers() {
     return [
       {
