@@ -178,7 +178,7 @@ export default function DashboardPage() {
               <p
                 id='new-origin-error'
                 role='alert'
-                className='break-words text-sm text-destructive dark:text-red-400'
+                className='wrap-break-word text-sm text-destructive dark:text-red-400'
               >
                 {error}
               </p>
