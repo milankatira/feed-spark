@@ -46,7 +46,7 @@ function WorkflowMessage({ message }: { message: string }) {
     <div>
       <p
         className={cn(
-          'whitespace-pre-line break-words text-sm text-muted-foreground',
+          'whitespace-pre-line wrap-break-word text-sm text-muted-foreground',
           isLong && !expanded && 'line-clamp-3'
         )}
       >
@@ -202,7 +202,7 @@ export default function WorkflowPage() {
             return (
               <li key={workflow.id} className='min-w-0'>
                 <Card className='flex h-full flex-col gap-4 p-5'>
-                  <h2 className='break-words font-semibold'>
+                  <h2 className='wrap-break-word font-semibold'>
                     {workflow.title || 'Untitled automation'}
                   </h2>
                   <div className='flex items-center gap-2 text-sm font-medium'>

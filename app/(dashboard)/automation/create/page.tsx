@@ -472,7 +472,7 @@ export default function WorkflowDetailsPage() {
             <fieldset
               id='fields'
               tabIndex={-1}
-              className='space-y-1 focus:outline-none'
+              className='space-y-1 focus:outline-hidden'
               aria-describedby={errors.fields ? 'fields-error' : undefined}
             >
               <legend className='mb-2 text-sm font-medium leading-none'>
@@ -520,7 +520,7 @@ export default function WorkflowDetailsPage() {
                     />
                     <Label
                       htmlFor={`field-${field.id}`}
-                      className='min-w-0 flex-1 cursor-pointer break-words py-2.5 font-normal'
+                      className='min-w-0 flex-1 cursor-pointer wrap-break-word py-2.5 font-normal'
                     >
                       {field.label}
                     </Label>
@@ -576,7 +576,7 @@ export default function WorkflowDetailsPage() {
                         onMouseMove={() => setActiveSuggestion(index)}
                         onClick={() => insertSuggestion(field)}
                         className={cn(
-                          'cursor-pointer break-words rounded-sm px-2 py-2 text-sm',
+                          'cursor-pointer wrap-break-word rounded-sm px-2 py-2 text-sm',
                           index === activeSuggestion &&
                             'bg-accent text-accent-foreground'
                         )}
@@ -608,7 +608,7 @@ export default function WorkflowDetailsPage() {
           <CardContent
             id='conditions'
             tabIndex={-1}
-            className='space-y-4 focus:outline-none'
+            className='space-y-4 focus:outline-hidden'
           >
             {conditions.map((condition, index) => (
               <div
