@@ -1,6 +1,7 @@
 'use client';
 
-import { startTransition, useState } from 'react';
+import { useId, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogTrigger,
@@ -12,126 +13,145 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { createFeedback } from '@/actions/feedback.action';
 import { useToast } from '@/hooks/use-toast';
-import { LoadingSpinner } from '../ui/loading-spinner';
+
+const MAX_DESCRIPTION = 300;
 
 interface FeedbackDialogProps {
   children: React.ReactNode;
-  onSuccess?: (data: never) => void;
+  onSuccess?: (data: { id: string }) => void;
 }
 
 export default function FeedbackDialog({
   children,
   onSuccess,
 }: FeedbackDialogProps) {
+  const id = useId();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [charCount, setCharCount] = useState(0);
-  const [open, setOpen] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const maxChars = 300;
 
-  const { toast } = useToast();
+  const titleError = showErrors && !title.trim();
+  const descriptionError = showErrors && !description.trim();
 
-  const handleDescriptionChange = (
-    e: React.ChangeEvent<HTMLTextAreaElement>
-  ) => {
-    if (e.target.value.length <= maxChars) {
-      setDescription(e.target.value);
-      setCharCount(e.target.value.length);
-    }
-  };
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isLoading) return;
 
-  const handleSubmit = () => {
-    if (!title || !description) {
-      toast({
-        title: 'Missing Information',
-        description: 'Please fill out both the Title and Description fields.',
-        variant: 'destructive',
-      });
+    if (!title.trim() || !description.trim()) {
+      setShowErrors(true);
+      document
+        .getElementById(!title.trim() ? `${id}-title` : `${id}-description`)
+        ?.focus();
       return;
     }
 
     setIsLoading(true);
-
-    startTransition(async () => {
-      try {
-        const data = await createFeedback(title, description);
-
-        toast({
-          title: 'Feedback Created 🎉',
-          description: 'Your feedback has been successfully created!',
-        });
-
-        onSuccess?.(data as never);
-
-        setTitle('');
-        setDescription('');
-        setCharCount(0);
-        setOpen(false); // Close the dialog only after success
-      } catch (error) {
-        console.error('Error creating feedback:', error);
-        toast({
-          title: 'Error',
-          description: 'Something went wrong. Please try again later.',
-          variant: 'destructive',
-        });
-      } finally {
-        setIsLoading(false);
-      }
-    });
+    try {
+      const data = await createFeedback(title.trim(), description.trim());
+      toast({
+        title: 'Form created',
+        description: 'Next, choose the sections and questions to show.',
+      });
+      onSuccess?.(data);
+      setTitle('');
+      setDescription('');
+      setShowErrors(false);
+      setOpen(false);
+    } catch (error) {
+      console.error('Error creating feedback:', error);
+      toast({
+        title: 'Could not create the form',
+        description: 'Your text is still here. Please try again.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(next) => !isLoading && setOpen(next)}>
       <DialogTrigger asChild>{children}</DialogTrigger>
 
-      <DialogContent className='p-6 rounded-lg shadow-lg w-[400px]'>
+      <DialogContent className='sm:max-w-md'>
         <DialogHeader>
-          <DialogTitle>Details</DialogTitle>
+          <DialogTitle>Create a feedback form</DialogTitle>
           <DialogDescription>
-            Add basic details about your feedback.
+            Give it a name you will recognize. You can add questions next.
           </DialogDescription>
         </DialogHeader>
 
-        {/* Title Input */}
-        <div className='space-y-2'>
-          <label htmlFor='title' className='text-sm font-medium'>
-            Title <span className='text-red-500'>*</span>
-          </label>
-          <Input
-            id='title'
-            placeholder='Enter Title'
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </div>
+        <form onSubmit={handleSubmit} noValidate className='space-y-5'>
+          <div className='space-y-2'>
+            <Label htmlFor={`${id}-title`}>Title</Label>
+            <Input
+              id={`${id}-title`}
+              placeholder='Beta feedback'
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              aria-required='true'
+              aria-invalid={titleError}
+              aria-describedby={titleError ? `${id}-title-error` : undefined}
+            />
+            {titleError && (
+              <p
+                id={`${id}-title-error`}
+                className='text-sm text-destructive dark:text-red-400'
+              >
+                Enter a title.
+              </p>
+            )}
+          </div>
 
-        {/* Description Input */}
-        <div className='space-y-2'>
-          <label htmlFor='description' className='text-sm font-medium'>
-            Description <span className='text-red-500'>*</span>
-          </label>
-          <Textarea
-            id='description'
-            placeholder='Describe your feedback...'
-            value={description}
-            onChange={handleDescriptionChange}
-            rows={4}
-          />
-          <p className='text-xs text-right'>
-            {charCount}/{maxChars} characters
-          </p>
-        </div>
+          <div className='space-y-2'>
+            <Label htmlFor={`${id}-description`}>Description</Label>
+            <Textarea
+              id={`${id}-description`}
+              placeholder='What do you want to learn from this form?'
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              maxLength={MAX_DESCRIPTION}
+              rows={4}
+              aria-required='true'
+              aria-invalid={descriptionError}
+              aria-describedby={
+                descriptionError
+                  ? `${id}-description-error ${id}-count`
+                  : `${id}-count`
+              }
+            />
+            <div className='flex items-start justify-between gap-4'>
+              <p
+                id={`${id}-description-error`}
+                className='text-sm text-destructive dark:text-red-400'
+              >
+                {descriptionError && 'Enter a description.'}
+              </p>
+              <p
+                id={`${id}-count`}
+                className='shrink-0 text-xs tabular-nums text-muted-foreground'
+              >
+                {description.length}/{MAX_DESCRIPTION} characters
+              </p>
+            </div>
+          </div>
 
-        {/* Submit Button */}
-        <DialogFooter>
-          <Button onClick={handleSubmit} disabled={isLoading}>
-            {isLoading ? <LoadingSpinner /> : `Let's get creative!`}
-          </Button>
-        </DialogFooter>
+          <DialogFooter>
+            <Button type='submit' disabled={isLoading}>
+              {isLoading && (
+                <Loader2 className='animate-spin' aria-hidden='true' />
+              )}
+              {isLoading ? 'Creating form…' : 'Create form'}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
