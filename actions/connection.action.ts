@@ -1,5 +1,6 @@
 'use server';
 
+import { parseId } from '@/lib/ownership';
 import prisma from '@/lib/prisma';
 import { fetchCurrentUser } from './auth.action';
 
@@ -22,7 +23,7 @@ export async function removeEmailConnection(id: string) {
 
   return await prisma.connections.delete({
     where: {
-      id,
+      id: parseId(id),
       userId: auth.id,
     },
   });
