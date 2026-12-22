@@ -28,8 +28,8 @@ export function SubscribeButton({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast({
-        title: 'Error',
-        description: error.message || 'Failed to start subscription process',
+        title: 'Could not open checkout',
+        description: error.message || 'Please try again.',
         variant: 'destructive',
       });
     } finally {
@@ -41,8 +41,8 @@ export function SubscribeButton({
     <Button onClick={handleSubscribe} disabled={loading} className={className}>
       {loading ? (
         <>
-          <Loader2 className='mr-2 h-4 w-4 animate-spin' />
-          Processing...
+          <Loader2 className='animate-spin' aria-hidden='true' />
+          Opening checkout…
         </>
       ) : (
         `Upgrade to ${planName}`
