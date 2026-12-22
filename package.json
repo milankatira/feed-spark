@@ -83,7 +83,7 @@
     "react-resizable-panels": "^2.1.7",
     "react-syntax-highlighter": "^15.6.1",
     "reactflow": "^11.11.4",
-    "recharts": "^2.15.0",
+    "recharts": "^3.11.3",
     "rehype-highlight": "^7.0.1",
     "rehype-raw": "^7.0.0",
     "sonner": "^1.7.1",
