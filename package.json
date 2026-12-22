@@ -6,6 +6,7 @@
     "build": "prisma generate && next build",
     "postinstall": "prisma generate",
     "dev": "next dev --experimental-https",
+    "dev:api": "go run ./cmd/api",
     "me": "next dev",
     "start": "next start",
     "lint": "eslint .",
