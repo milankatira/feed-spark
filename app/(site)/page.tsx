@@ -7,6 +7,7 @@ import Hero from '@/components/marketing/hero';
 import Insights from '@/components/marketing/insights';
 import Integration from '@/components/marketing/integration';
 import { Header } from '@/components/marketing/navbar';
+import Responses from '@/components/marketing/responses';
 import { SmoothScroll } from '@/components/marketing/smooth-scroll';
 import { Ticker } from '@/components/marketing/ticker';
 import HowToUse from '@/components/Home/how-to-use';
@@ -33,8 +34,9 @@ export default function HomePage() {
       <main id='main' tabIndex={-1} className='focus:outline-hidden'>
         <Hero />
         <Ticker />
-        <Features />
         <Insights />
+        <Responses />
+        <Features />
         <HowToUse />
         <Integration />
         <PricingSection />
