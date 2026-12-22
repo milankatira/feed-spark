@@ -13,7 +13,7 @@ export default function DiscordNode() {
       />
 
       <Card>
-        <div className='flex flex-row gap-4 items-center border-1 p-4 '>
+        <div className='flex flex-row gap-4 items-center border p-4 '>
           <div>
             <DiscordIcon />
           </div>
