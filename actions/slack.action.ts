@@ -29,13 +29,13 @@ export interface Option {
 export async function storeSlackUserInfo(auth: SlackAuthInfo) {
   if (!auth.slackAccessToken) return;
 
-  // Check if the Slack account already exists
+  const user = await fetchCurrentUser();
+
+  // Check if this user already connected the Slack account
   const existingSlackAccount = await prisma.slack.findFirst({
-    where: { slackAccessToken: auth.slackAccessToken },
+    where: { slackAccessToken: auth.slackAccessToken, userId: user.id },
     include: { connections: true },
   });
-
-  const user = await fetchCurrentUser();
 
   // If the Slack account doesn't exist, create it
   if (!existingSlackAccount) {
