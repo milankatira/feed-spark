@@ -3,16 +3,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, MessageSquare } from 'lucide-react';
 import { Accent, SectionHeading } from '@/components/marketing/heading';
+import { getEmbedCode } from '@/constant/widget';
 import { cn } from '@/lib/utils';
 import { CodeSnippet } from './code-snippet';
 
-const SNIPPET = `<feed-spark-widget
-  project-id="YOUR_PROJECT_ID"
-></feed-spark-widget>
-
-<script
-  src="https://feed-spark-widget.vercel.app/widget.umd.js"
-></script>`;
+const SNIPPET = getEmbedCode('YOUR_PROJECT_ID');
 
 const MOCK =
   'w-full max-w-md rounded-2xl border bg-card p-6 text-left text-card-foreground shadow-[inset_0_1px_0_hsl(0_0%_100%/0.08),0_25px_50px_-12px_hsl(var(--shade))]';

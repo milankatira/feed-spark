@@ -45,6 +45,21 @@ The easiest way to deploy your Next.js app is to use the [Vercel Platform](https
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
 
+## Widget script
+
+The script people add to their site lives in `widget`. It has its own packages,
+because it ships React 18 and the app uses React 19. `yarn build` also builds
+it, to `public/widget.umd.js`, so each deploy serves it at
+`https://feed-spark.milankatira.com/widget.umd.js`.
+
+```bash
+yarn dev:widget    # work on the widget alone (it uses the live API)
+yarn build:widget  # build the script, so `yarn dev` can serve it
+```
+
+To use another API, set `VITE_API_URL`, for example
+`VITE_API_URL=http://localhost:3000/api`.
+
 ## Widget API (Go)
 
 `GET /api/feedback/:id` and `POST /api/submit` are written in Go, in `goapi`.

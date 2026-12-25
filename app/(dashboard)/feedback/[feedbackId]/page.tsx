@@ -27,6 +27,7 @@ import {
 } from '@/components/Feedback/theme-editor';
 import { CodeSnippet } from '@/components/Home/code-snippet';
 import { PageShell } from '@/components/page-header';
+import { getEmbedCode } from '@/constant/widget';
 import {
   Accordion,
   AccordionContent,
@@ -552,14 +553,6 @@ export default function FeedBackForm({ params, searchParams }: PageProps) {
     />
   );
 
-  const embedCode = `<feed-spark-widget
-  project-id="${feedbackId}"
-></feed-spark-widget>
-
-<script
-  src="https://feed-spark-widget.vercel.app/widget.umd.js"
-></script>`;
-
   return (
     <>
       <div className='sticky top-14 z-10 border-b bg-background'>
@@ -737,7 +730,7 @@ export default function FeedBackForm({ params, searchParams }: PageProps) {
                   Paste this before the closing body tag on every page where the
                   form should appear.
                 </p>
-                <CodeSnippet code={embedCode} />
+                <CodeSnippet code={getEmbedCode(feedbackId)} />
               </Card>
             </TabsContent>
           </Tabs>
