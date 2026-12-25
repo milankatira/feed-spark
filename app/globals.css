@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* The widget has its own CSS. */
+@source not '../widget';
 
 @plugin 'tailwindcss-animate';
 

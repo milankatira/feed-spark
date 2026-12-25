@@ -38,3 +38,9 @@ next-env.d.ts
 .env
 
 certificates
+
+# widget: built on every deploy
+/widget/node_modules
+/public/widget.umd.js
+# Only holds the public upload key, which ships inside the script
+!/widget/.env
