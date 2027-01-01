@@ -242,7 +242,7 @@ export default function Widget({ projectId }) {
                             <p className="credit">
                                 Powered by{' '}
                                 <a
-                                    href="https://feed-spark.vercel.app/"
+                                    href="https://feed-spark.milankatira.com/"
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >

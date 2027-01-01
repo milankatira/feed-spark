@@ -4,14 +4,10 @@ import { Toaster } from '@/components/ui/toaster';
 import { ProgressBarWrapper } from '@/components/progress-bar';
 
 import { ClerkThemeProvider } from '@/components/clerk-provider';
-import { constructMetadata } from '@/config/metadata';
+import { baseMetadata } from '@/config/metadata';
 import { satoshi } from '@/constant/fonts';
 
-export const metadata = constructMetadata({
-  title: 'FeedSpark - User Feedback Management Platform',
-  description:
-    "Transform your user feedback into actionable insights. Collect, analyze, and improve your product with FeedSpark's powerful feedback management platform.",
-});
+export const metadata = baseMetadata;
 
 export default function RootLayout({
   children,

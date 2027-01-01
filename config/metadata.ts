@@ -1,71 +1,58 @@
 import { Metadata } from 'next';
 import { generateFavicon } from '@/lib/generate-favicon';
 
-const siteConfig = {
+export const siteConfig = {
   name: 'FeedSpark',
-  url: 'https://feedspark.com',
-  ogImage: '/images/og-image.png',
+  url: 'https://feed-spark.milankatira.com',
+  title: 'Free User Feedback Widget for Websites | FeedSpark',
   description:
-    "Transform your user feedback into actionable insights. Collect, analyze, and improve your product with FeedSpark's powerful feedback management platform.",
-  keywords:
-    'user feedback, customer feedback, feedback management, product improvement, customer satisfaction',
+    'Add a feedback widget to your website with two HTML tags. Collect bug reports, feature requests and NPS, with alerts in Slack, Discord or email. Free in beta.',
 };
 
-export function constructMetadata({
-  title = siteConfig.name,
-  description = siteConfig.description,
-  image = siteConfig.ogImage,
-  noIndex = false,
-}: {
-  title?: string;
-  description?: string;
-  image?: string;
-  noIndex?: boolean;
-} = {}): Metadata {
-  const favicon = generateFavicon();
+/** For pages people only reach by signing in, or that have nothing to rank for. */
+export const NO_INDEX: Metadata['robots'] = { index: false, follow: true };
 
+/**
+ * Title, description, canonical URL and social tags for one public page. The
+ * canonical is set page by page, because a layout would pass its own on to
+ * every page below it.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+}: {
+  title: string;
+  description: string;
+  path: string;
+}): Metadata {
+  const images = [
+    { url: '/opengraph-image', width: 1200, height: 630, alt: siteConfig.name },
+  ];
   return {
     title,
     description,
-    keywords: siteConfig.keywords,
-    authors: [{ name: 'FeedSpark Team' }],
-    icons: {
-      icon: favicon,
-      shortcut: favicon,
-      apple: favicon,
-      other: {
-        rel: 'mask-icon',
-        url: favicon,
-      },
-    },
+    alternates: { canonical: path },
     openGraph: {
-      title: title,
-      description: description,
-      images: [image],
+      title,
+      description,
+      url: path,
+      images,
       type: 'website',
       siteName: siteConfig.name,
-      url: siteConfig.url,
       locale: 'en_US',
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: title,
-      description: description,
-      images: [image],
-      creator: '@feedspark',
-      site: '@feedspark',
-    },
-    metadataBase: new URL(siteConfig.url),
-    ...(noIndex && {
-      robots: {
-        index: false,
-        follow: false,
-      },
-    }),
-    verification: {
-      google: 'your-google-verification-code',
-      yandex: 'your-yandex-verification-code',
-      yahoo: 'your-yahoo-verification-code',
-    },
+    twitter: { card: 'summary_large_image', title, description, images },
   };
 }
+
+const favicon = generateFavicon();
+
+/** What every page starts from. */
+export const baseMetadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
+  title: siteConfig.title,
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
+  icons: { icon: favicon, shortcut: favicon },
+};

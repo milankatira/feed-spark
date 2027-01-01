@@ -58,7 +58,10 @@ export function Faq() {
                 <AccordionTrigger className='rounded-md py-5 text-left text-lg font-medium hover:no-underline focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring'>
                   {question}
                 </AccordionTrigger>
-                <AccordionContent className='max-w-prose pb-5 text-base text-muted-foreground'>
+                <AccordionContent
+                  keepInPage
+                  className='max-w-prose pb-5 text-base text-muted-foreground'
+                >
                   {answer}
                 </AccordionContent>
               </AccordionItem>

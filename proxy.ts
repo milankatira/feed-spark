@@ -4,6 +4,11 @@ const publicRoutes = createRouteMatcher([
   '/',
   '/sign-in(.*)',
   '/sign-up(.*)',
+  '/docs(.*)',
+  // Crawlers and link previews are never signed in.
+  '/robots.txt',
+  '/sitemap.xml',
+  '/opengraph-image(.*)',
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

@@ -1,5 +1,7 @@
 import { SignUp } from '@clerk/nextjs';
 
+export const metadata = { title: 'Create an account | FeedSpark' };
+
 const Page = () => {
   return (
     <SignUp

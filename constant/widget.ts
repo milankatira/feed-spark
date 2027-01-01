@@ -1,5 +1,5 @@
 /** Built from `widget/` on every deploy, and served by this app. */
-const WIDGET_SCRIPT_URL = 'https://feed-spark.milankatira.com/widget.umd.js';
+export const WIDGET_SCRIPT_URL = 'https://feed-spark.milankatira.com/widget.umd.js';
 
 /** The code people paste into their site. */
 export const getEmbedCode = (projectId: string) => `<feed-spark-widget
