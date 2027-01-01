@@ -12,6 +12,42 @@ import { SmoothScroll } from '@/components/marketing/smooth-scroll';
 import { Ticker } from '@/components/marketing/ticker';
 import HowToUse from '@/components/Home/how-to-use';
 import PricingSection from '@/components/Home/Pricing';
+import { JsonLd } from '@/components/json-ld';
+import { pageMetadata, siteConfig } from '@/config/metadata';
+
+export const metadata = pageMetadata({
+  title: siteConfig.title,
+  description: siteConfig.description,
+  path: '/',
+});
+
+const STRUCTURED_DATA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteConfig.url}/#website`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${siteConfig.url}/#app`,
+      name: siteConfig.name,
+      url: siteConfig.url,
+      description: siteConfig.description,
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires JavaScript',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+      author: {
+        '@type': 'Person',
+        name: 'Milan Katira',
+        url: 'https://milankatira.com',
+      },
+    },
+  ],
+};
 
 const serif = Instrument_Serif({
   subsets: ['latin'],
@@ -29,6 +65,7 @@ export default function HomePage() {
       >
         Skip to content
       </a>
+      <JsonLd data={STRUCTURED_DATA} />
       <SmoothScroll />
       <Header />
       <main id='main' tabIndex={-1} className='focus:outline-hidden'>
