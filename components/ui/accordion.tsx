@@ -42,14 +42,32 @@ AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 
 const AccordionContent = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content> & {
+    /**
+     * Keeps closed text in the HTML, so search engines can read it. It stays
+     * hidden from everyone else, screen readers included.
+     */
+    keepInPage?: boolean;
+  }
+>(({ className, children, keepInPage, ...props }, ref) => (
   <AccordionPrimitive.Content
     ref={ref}
-    className='overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down'
+    forceMount={keepInPage || undefined}
+    className={cn(
+      'overflow-hidden text-sm',
+      keepInPage
+        ? 'grid transition-[grid-template-rows,visibility] duration-200 ease-out data-[state=closed]:invisible data-[state=closed]:grid-rows-[0fr] data-[state=open]:grid-rows-[1fr]'
+        : 'data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down'
+    )}
     {...props}
   >
-    <div className={cn('pb-4 pt-0', className)}>{children}</div>
+    {keepInPage ? (
+      <div className='min-h-0 overflow-hidden'>
+        <div className={cn('pb-4 pt-0', className)}>{children}</div>
+      </div>
+    ) : (
+      <div className={cn('pb-4 pt-0', className)}>{children}</div>
+    )}
   </AccordionPrimitive.Content>
 ));
 AccordionContent.displayName = AccordionPrimitive.Content.displayName;
