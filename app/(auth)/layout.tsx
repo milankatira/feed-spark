@@ -1,6 +1,9 @@
 import { ReactNode } from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
+import { NO_INDEX } from '@/config/metadata';
+
+export const metadata = { robots: NO_INDEX };
 
 const Layout = ({ children }: { children: ReactNode }) => {
   return (

@@ -2,6 +2,9 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { AppSidebar } from '@/components/app-sidebar';
 import DynamicBreadcrumb from '@/components/ui/dynamic-breadcrumb';
+import { NO_INDEX } from '@/config/metadata';
+
+export const metadata = { robots: NO_INDEX };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
