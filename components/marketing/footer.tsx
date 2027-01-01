@@ -27,11 +27,16 @@ export function Footer() {
               <ul>
                 {NAV_LINKS.map((link) => (
                   <li key={link.href}>
-                    <a href={link.href} className={linkClass}>
+                    <a href={`/${link.href}`} className={linkClass}>
                       {link.name}
                     </a>
                   </li>
                 ))}
+                <li>
+                  <Link href='/docs/install-widget' className={linkClass}>
+                    Install guide
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>

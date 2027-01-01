@@ -41,7 +41,13 @@ function highlight(code: string) {
   return [...parts, code.slice(end)];
 }
 
-export function CodeSnippet({ code }: { code: string }) {
+export function CodeSnippet({
+  code,
+  label = 'HTML',
+}: {
+  code: string;
+  label?: string;
+}) {
   const [status, setStatus] = useState<Status>('idle');
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -61,7 +67,7 @@ export function CodeSnippet({ code }: { code: string }) {
   return (
     <div className='overflow-hidden rounded-xl border bg-card text-card-foreground'>
       <div className='flex items-center justify-between gap-4 border-b py-1.5 pl-4 pr-1.5 sm:pl-6'>
-        <span className='text-sm text-muted-foreground'>HTML</span>
+        <span className='text-sm text-muted-foreground'>{label}</span>
         <Button
           variant='ghost'
           onClick={handleCopy}
